@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
+import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
 import { useI18n } from '../i18n';
 import type { Progress, TrainingSession } from '../types';
 
@@ -86,6 +87,11 @@ export function ProgressPage() {
               <span className="stat__label">{t('progress.distinct')}</span>
             </li>
           </ul>
+
+          {/* Récords y evolución del ejercicio que se elija. Se vuelve a pedir cada vez que cambia el progreso */}
+          {progress.exercises.length > 0 && (
+            <ExerciseStatsPanel exercises={progress.exercises.map((item) => item.exercise)} refreshKey={progress} />
+          )}
 
           {progress.exercises.length > 0 && (
             <>

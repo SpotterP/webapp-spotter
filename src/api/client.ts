@@ -4,6 +4,7 @@ import { translate } from '../i18n';
 import type {
   Exercise,
   ExerciseCategory,
+  ExerciseStats,
   LoginResponse,
   PageInfo,
   Progress,
@@ -152,6 +153,9 @@ export const api = {
     request<null>('/users/me/password', { method: 'PUT', body: JSON.stringify(input) }),
   myWorkouts: () => request<{ workouts: Workout[] }>('/users/me/workouts'),
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
+  // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
+  exerciseStats: (exerciseId: string) =>
+    request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
