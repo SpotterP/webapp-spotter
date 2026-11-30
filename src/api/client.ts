@@ -11,6 +11,7 @@ import type {
   TrainingSession,
   User,
   Workout,
+  WorkoutTemplate,
 } from '../types';
 
 export class ApiError extends Error {
@@ -164,6 +165,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ name }),
     }),
+  // Las plantillas de rutina (full body, empuje...)
+  workoutTemplates: () => request<{ templates: WorkoutTemplate[] }>('/workout-templates'),
+  // Copia una plantilla a las rutinas del usuario: crea una rutina nueva suya, con "(2)" si ya tiene una con ese nombre
+  copyWorkoutTemplate: (id: string) =>
+    request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
   exercise: (id: string) => request<{ exercise: Exercise }>(`/exercises/${id}`),
   updateMyWorkout: (
