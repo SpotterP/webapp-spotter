@@ -10,6 +10,10 @@ interface AuthValue {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  // Cambia el usuario guardado en la sesión (por ejemplo, tras editar el perfil)
+  updateUser: (user: User) => void;
+  // Borra la sesión de este navegador sin avisar al servidor: para cuando el servidor ya la ha cerrado
+  forgetSession: () => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -45,9 +49,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const updateUser = useCallback((user: User) => {
+    const current = loadSession();
+    if (current) saveSession({ ...current, user });
+  }, []);
+
+  const forgetSession = useCallback(() => {
+    saveSession(null);
+  }, []);
+
   const value = useMemo(
-    () => ({ user: session?.user ?? null, login, logout }),
-    [session, login, logout],
+    () => ({ user: session?.user ?? null, login, logout, updateUser, forgetSession }),
+    [session, login, logout, updateUser, forgetSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

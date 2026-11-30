@@ -137,6 +137,13 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
+  // Edita el nombre y/o el email del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
+  updateMe: (input: { name?: string; email?: string }) =>
+    request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
+  // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
+  // Si va bien, el servidor cierra todas las sesiones, también esta.
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<null>('/users/me/password', { method: 'PUT', body: JSON.stringify(input) }),
   myWorkouts: () => request<{ workouts: Workout[] }>('/users/me/workouts'),
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
   // 100 es el máximo que da la API en una página

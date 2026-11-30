@@ -56,7 +56,7 @@ Sin sesión, cualquier página protegida redirige a `/login`.
 | `/rutinas` | Mis rutinas | con sesión | Lista de rutinas del usuario, creación y eliminación |
 | `/rutinas/:id` | Editar rutina | con sesión | Detalle y edición de rutina (en desarrollo) |
 | `/progreso` | Progreso | con sesión | Resumen del progreso (`GET /users/me/progress`) y lista de entrenamientos realizados (`GET /users/me/sessions`). Se actualiza sola en tiempo real, ver más abajo |
-| `/perfil` | Perfil | con sesión | Muestra el nombre y el correo del usuario autenticado |
+| `/perfil` | Perfil | con sesión | Muestra el nombre y el correo del usuario. Tiene dos formularios: **Editar perfil** (nombre y email, `PUT /users/me`; un email repetido da error y el perfil no cambia) y **Cambiar contraseña** (`PUT /users/me/password`: la actual, la nueva dos veces y el indicador de fortaleza; si la actual no es correcta sale junto a su campo y la sesión sigue abierta). Al cambiar la contraseña el servidor cierra todas las sesiones: la web borra la sesión y vuelve al login con el aviso "Contraseña cambiada" |
 | cualquier otra | — | — | Redirige a `/rutinas` (o a `/login` si no hay sesión) |
 
 ## Tiempo real (Socket.IO)

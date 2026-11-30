@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { setLoginNotice } from '../auth/loginNotice';
+import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { EditProfileForm } from '../components/EditProfileForm';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
 
 export function ProfilePage() {
-  const { user: cachedUser, logout } = useAuth();
+  const { user: cachedUser, logout, updateUser, forgetSession } = useAuth();
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(cachedUser);
   const [loading, setLoading] = useState(!cachedUser);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +36,14 @@ export function ProfilePage() {
       cancelled = true;
     };
   }, [t]);
+
+  // El servidor cierra todas las sesiones al cambiar la contraseña, también esta: se borra la sesión
+  // de este navegador y se va al login con un aviso (sin llamar a /auth/logout, que ya no valdría)
+  function onPasswordChanged() {
+    setLoginNotice('passwordChanged');
+    forgetSession();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <>
@@ -60,6 +73,17 @@ export function ProfilePage() {
           </button>
         </div>
       )}
+
+      {user && (
+        <EditProfileForm
+          user={user}
+          onSaved={(updated) => {
+            setUser(updated);
+            updateUser(updated);
+          }}
+        />
+      )}
+      {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
     </>
   );
 }
