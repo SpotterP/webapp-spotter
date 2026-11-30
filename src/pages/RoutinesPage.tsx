@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { TemplatePicker } from '../components/TemplatePicker';
 import { useI18n } from '../i18n';
 import type { Workout } from '../types';
 
@@ -15,6 +16,10 @@ export function RoutinesPage() {
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // Elegir una plantilla de rutina para copiarla a las propias
+  const [pickingTemplate, setPickingTemplate] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
 
   const [toDelete, setToDelete] = useState<Workout | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -50,6 +55,17 @@ export function RoutinesPage() {
       setCreateError(e instanceof ApiError ? e.message : t('errors.createRoutine'));
       setCreating(false);
     }
+  }
+
+  // Se ha copiado una plantilla: la rutina nueva sale en la lista (se vuelve a pedir, con su nombre final, que
+  // puede llevar un "(2)") y se avisa
+  function onTemplateCopied(workout: Workout) {
+    setPickingTemplate(false);
+    setCopiedNotice(t('templates.copied', { name: workout.name }));
+    api
+      .myWorkouts()
+      .then(({ workouts }) => setWorkouts(workouts))
+      .catch((e) => setLoadError(e instanceof ApiError ? e.message : t('errors.loadRoutines')));
   }
 
   async function onConfirmDelete() {
@@ -88,7 +104,22 @@ export function RoutinesPage() {
         <button type="submit" className="button button--primary" disabled={creating || !name.trim()}>
           {creating ? t('routines.creating') : t('routines.create')}
         </button>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => {
+            setCopiedNotice(null);
+            setPickingTemplate(true);
+          }}
+        >
+          {t('routines.fromTemplate')}
+        </button>
       </form>
+      {copiedNotice && (
+        <p className="notice notice--ok" role="status">
+          {copiedNotice}
+        </p>
+      )}
       {createError && (
         <p className="notice notice--error" role="alert">
           {createError}
@@ -132,6 +163,8 @@ export function RoutinesPage() {
           ))}
         </ul>
       )}
+
+      <TemplatePicker open={pickingTemplate} onCopied={onTemplateCopied} onClose={() => setPickingTemplate(false)} />
 
       <ConfirmDialog
         open={toDelete !== null}

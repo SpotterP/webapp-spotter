@@ -119,3 +119,11 @@ export interface ExerciseStats {
   // Un punto por entrenamiento, del más antiguo al más reciente
   points: ExerciseStatsPoint[];
 }
+
+// Una plantilla de rutina (GET /workout-templates): una rutina ya hecha que se copia a las propias
+export interface WorkoutTemplate {
+  _id: string;
+  name: string;
+  description?: string;
+  exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
+}
