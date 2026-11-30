@@ -52,6 +52,8 @@ Sin sesión, cualquier página protegida redirige a `/login`.
 | Ruta | Pantalla | Quién puede | Qué hace |
 |---|---|---|---|
 | `/login` | Iniciar sesión | solo sin sesión | Pide email y contraseña a `POST /auth/login`, guarda los tokens y el usuario, y redirige a la app |
+| `/olvide-contrasena` | Recuperar contraseña | solo sin sesión | Pide el email (`POST /auth/forgot-password`) y dice lo mismo exista la cuenta o no. Se llega desde el enlace "¿Has olvidado la contraseña?" del login |
+| `/restablecer?token=...` | Contraseña nueva | solo sin sesión | La página a la que lleva el enlace del correo: elige la contraseña nueva (`POST /auth/reset-password`) y vuelve al login con el aviso. Si el enlace no vale, ya se usó o ha caducado (1 hora), lo dice y ofrece pedir otro |
 | `/registro` | Crear cuenta | solo sin sesión | Registra un usuario nuevo con rol `USER` (`POST /auth/register`), sin token, y lleva al login con aviso de confirmación |
 | `/rutinas` | Mis rutinas | con sesión | Lista de rutinas del usuario, creación y eliminación |
 | `/rutinas/:id` | Editar rutina | con sesión | Detalle y edición de rutina (en desarrollo) |

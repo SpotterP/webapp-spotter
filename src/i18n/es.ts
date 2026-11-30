@@ -30,6 +30,8 @@ export const es = {
   'errors.loadProfile': 'No se ha podido cargar el perfil',
   'errors.saveProfile': 'No se han podido guardar los cambios del perfil',
   'errors.changePassword': 'No se ha podido cambiar la contraseña',
+  'errors.forgot': 'No se ha podido enviar el enlace',
+  'errors.reset': 'No se ha podido cambiar la contraseña',
   'errors.loadProgress': 'No se ha podido cargar el progreso',
   'errors.loadRoutines': 'No se han podido cargar las rutinas',
   'errors.createRoutine': 'No se ha podido crear la rutina',
@@ -46,6 +48,23 @@ export const es = {
   'login.busy': 'Entrando…',
   'login.noAccount': '¿No tienes cuenta?',
   'login.toRegister': 'Regístrate',
+  'login.forgot': '¿Has olvidado la contraseña?',
+
+  'forgot.title': 'Recupera tu contraseña',
+  'forgot.intro': 'Escribe tu email y te enviaremos un enlace para elegir una contraseña nueva.',
+  'forgot.submit': 'Enviar enlace',
+  'forgot.busy': 'Enviando…',
+  'forgot.sent':
+    'Si hay una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña. Caduca en 1 hora.',
+  'forgot.back': 'Volver a iniciar sesión',
+
+  'reset.title': 'Elige una contraseña nueva',
+  'reset.intro': 'Escribe la contraseña nueva para tu cuenta.',
+  'reset.invalidIntro': 'No hemos podido usar este enlace.',
+  'reset.invalid': 'El enlace no es válido o ha caducado.',
+  'reset.askAgain': 'Pedir un enlace nuevo',
+  'reset.submit': 'Cambiar contraseña',
+  'reset.busy': 'Cambiando…',
 
   'register.title': 'Crea tu cuenta',
   'register.intro': 'Regístrate para empezar con tus rutinas.',

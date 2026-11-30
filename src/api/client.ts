@@ -132,6 +132,12 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
+  // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
+  forgotPassword: (input: { email: string }) =>
+    publicRequest<null>('/auth/forgot-password', input),
+  // Elige la contraseña nueva con el token del correo. 400 si el token no vale, ya se usó o ha caducado
+  resetPassword: (input: { token: string; newPassword: string }) =>
+    publicRequest<null>('/auth/reset-password', input),
   // Cerrar sesión en el servidor sube el `tokenVersion` del usuario, así que deja de
   // servir tanto el access token como el refresh token. Sin esta llamada, el refresh
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
