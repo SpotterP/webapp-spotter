@@ -98,3 +98,24 @@ export interface TrainingSession {
   finishedAt: string;
   exercises: SessionExercise[];
 }
+
+// Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
+// el peso más alto y el volumen (repeticiones × peso)
+export interface ExerciseStatsPoint {
+  date: string;
+  sets: number;
+  maxWeight: number;
+  volume: number;
+}
+
+// Récords y evolución de un ejercicio (GET /users/me/progress/exercises/:id)
+export interface ExerciseStats {
+  exercise: { _id: string; name: string; category?: ExerciseCategory };
+  maxWeight: number;
+  bestSet: { reps: number; weight: number; date: string } | null;
+  totalVolume: number;
+  totalSets: number;
+  sessions: number;
+  // Un punto por entrenamiento, del más antiguo al más reciente
+  points: ExerciseStatsPoint[];
+}
