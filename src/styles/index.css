@@ -512,6 +512,9 @@ a {
   max-width: 480px;
   gap: var(--space-6);
 }
+.profile + .profile {
+  margin-top: var(--space-6);
+}
 .profile dd {
   margin: 0;
   font-size: 1.125rem;

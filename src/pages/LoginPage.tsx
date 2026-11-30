@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { clearLoginNotice, readLoginNotice } from '../auth/loginNotice';
 import { AuthShell } from '../components/AuthShell';
 import { useI18n } from '../i18n';
 
@@ -16,6 +17,13 @@ export function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const state = (useLocation().state ?? {}) as LocationState;
+
+  // Aviso pendiente (por ejemplo, tras cambiar la contraseña). Se lee al abrir y se borra enseguida:
+  // se enseña solo una vez, y no vuelve si se recarga la página
+  const [notice] = useState(readLoginNotice);
+  useEffect(() => {
+    clearLoginNotice();
+  }, []);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,6 +48,11 @@ export function LoginPage() {
       {state.registered && (
         <p className="notice notice--ok" role="status">
           {t('login.registered')}
+        </p>
+      )}
+      {notice === 'passwordChanged' && (
+        <p className="notice notice--ok" role="status">
+          {t('login.passwordChanged')}
         </p>
       )}
       <form className="form" onSubmit={onSubmit}>
