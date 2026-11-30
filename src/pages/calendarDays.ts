@@ -45,15 +45,45 @@ export function countAssigned(workouts: Workout[]): number {
   return workouts.filter((workout) => (workout.days ?? []).length > 0).length;
 }
 
+/** Los días de una rutina después de añadirle un día: sin repetirlo y en el orden de la semana. */
+export function addDay(days: DayOfWeek[], day: DayOfWeek): DayOfWeek[] {
+  const next = new Set(days);
+  next.add(day);
+  return WEEK_DAYS.filter((other) => next.has(other));
+}
+
+/** Los días de una rutina después de quitarle un día (en el orden de la semana). */
+export function removeDay(days: DayOfWeek[], day: DayOfWeek): DayOfWeek[] {
+  return WEEK_DAYS.filter((other) => other !== day && days.includes(other));
+}
+
 /**
  * Los días de una rutina después de moverla de un día a otro: se quita `from`, se pone `to` (sin
  * repetirlo si ya estaba) y los días quedan en el orden de la semana. Si `from` y `to` son el mismo
  * día, no cambia nada.
  */
 export function moveDay(days: DayOfWeek[], from: DayOfWeek, to: DayOfWeek): DayOfWeek[] {
-  const next = new Set(days.filter((day) => day !== from));
-  next.add(to);
-  return WEEK_DAYS.filter((day) => next.has(day));
+  return addDay(removeDay(days, from), to);
+}
+
+/** Si dos listas de días son las mismas, da igual el orden en que vengan. */
+export function sameDays(a: DayOfWeek[], b: DayOfWeek[]): boolean {
+  const order = (days: DayOfWeek[]) => WEEK_DAYS.filter((day) => days.includes(day)).join();
+  return order(a) === order(b);
+}
+
+/** Las rutinas que no están en ningún día, ordenadas por nombre. */
+export function unassigned(workouts: Workout[]): Workout[] {
+  return workouts
+    .filter((workout) => (workout.days ?? []).length === 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Las rutinas que se pueden añadir a un día: las que todavía no están en él, ordenadas por nombre. */
+export function availableFor(workouts: Workout[], day: DayOfWeek): Workout[] {
+  return workouts
+    .filter((workout) => !(workout.days ?? []).includes(day))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** La misma lista de rutinas, con los días de una cambiados. El resto no se toca. */

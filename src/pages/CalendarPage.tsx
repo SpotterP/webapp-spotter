@@ -4,12 +4,30 @@ import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import type { DayOfWeek, Workout } from '../types';
-import { countAssigned, dayOfWeekOf, groupByDay, moveDay, WEEK_DAYS, withDays } from './calendarDays';
+import {
+  addDay,
+  availableFor,
+  countAssigned,
+  dayOfWeekOf,
+  groupByDay,
+  moveDay,
+  removeDay,
+  sameDays,
+  unassigned,
+  WEEK_DAYS,
+  withDays,
+} from './calendarDays';
+
+// Lo que se suelta encima de la zona "Sin día"
+const NO_DAY = 'NO_DAY';
+type DropTarget = DayOfWeek | typeof NO_DAY;
 
 // Calendario de la semana: de lunes a domingo, con las rutinas que el usuario tiene asignadas a cada
-// día (GET /users/me/workouts). Una rutina se cambia de día arrastrándola a otro día, o con el selector
-// "Mover a…" que tiene cada una (para el teclado y el móvil, donde arrastrar no funciona bien).
-// Al pulsar una rutina se abre su edición.
+// día (GET /users/me/workouts). Desde aquí se organiza la semana entera:
+// - mover una rutina a otro día: arrastrándola, o con el selector "Mover a…";
+// - añadir una rutina a un día: con el selector "Añadir rutina…" de ese día, o arrastrándola desde "Sin día";
+// - quitar una rutina de un día (no se borra la rutina): con la ×, o arrastrándola a "Sin día".
+// "Sin día" es la zona con las rutinas que no están en ningún día. Al pulsar una rutina se abre su edición.
 export function CalendarPage() {
   const { t } = useI18n();
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
@@ -17,13 +35,13 @@ export function CalendarPage() {
   // El día de hoy, calculado al abrir la página (no cambia si se deja abierta pasada la medianoche)
   const [today] = useState(() => dayOfWeekOf(new Date()));
 
-  // Lo que se está arrastrando (la rutina y el día del que sale) y el día por el que pasa
-  const [dragging, setDragging] = useState<{ id: string; from: DayOfWeek } | null>(null);
-  const [over, setOver] = useState<DayOfWeek | null>(null);
-  // Rutinas que se están guardando: mientras tanto no se pueden volver a mover
+  // Lo que se está arrastrando (la rutina y el día del que sale; null si sale de "Sin día") y dónde está encima
+  const [dragging, setDragging] = useState<{ id: string; from: DayOfWeek | null } | null>(null);
+  const [over, setOver] = useState<DropTarget | null>(null);
+  // Rutinas que se están guardando: mientras tanto no se pueden volver a tocar
   const [saving, setSaving] = useState<string[]>([]);
   const [status, setStatus] = useState<string | null>(null);
-  const [moveError, setMoveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,14 +60,13 @@ export function CalendarPage() {
     };
   }, [t]);
 
-  // Cambia una rutina de día: se ve al instante y se guarda en la API (solo el nombre y los días: la API
-  // deja los ejercicios como están). Si falla, la rutina vuelve a su día de antes y se avisa.
-  async function move(workout: Workout, from: DayOfWeek, to: DayOfWeek) {
-    if (from === to || saving.includes(workout._id)) return;
+  // Guarda los días nuevos de una rutina: se ven al instante y se mandan a la API (solo el nombre y los
+  // días: la API deja los ejercicios como están). Si falla, la rutina vuelve a como estaba y se avisa.
+  async function save(workout: Workout, days: DayOfWeek[], message: string) {
+    if (sameDays(days, workout.days) || saving.includes(workout._id)) return;
 
-    const days = moveDay(workout.days, from, to);
     setStatus(null);
-    setMoveError(null);
+    setSaveError(null);
     setWorkouts((current) => current && withDays(current, workout._id, days));
     setSaving((current) => [...current, workout._id]);
 
@@ -57,31 +74,78 @@ export function CalendarPage() {
       const { workout: saved } = await api.updateMyWorkout(workout._id, { name: workout.name, days });
       // Los días que ha guardado la API son los que valen
       setWorkouts((current) => current && withDays(current, workout._id, saved.days));
-      setStatus(t('calendar.moved', { name: workout.name, day: t(`day.${to}`) }));
+      setStatus(message);
     } catch (e) {
       setWorkouts((current) => current && withDays(current, workout._id, workout.days));
-      setMoveError(e instanceof ApiError ? e.message : t('errors.moveRoutine'));
+      setSaveError(e instanceof ApiError ? e.message : t('errors.saveCalendar'));
     } finally {
       setSaving((current) => current.filter((id) => id !== workout._id));
     }
   }
 
-  function onDrop(event: DragEvent<HTMLLIElement>, day: DayOfWeek) {
+  const dayName = (day: DayOfWeek) => t(`day.${day}`);
+
+  const move = (workout: Workout, from: DayOfWeek, to: DayOfWeek) =>
+    save(workout, moveDay(workout.days, from, to), t('calendar.moved', { name: workout.name, day: dayName(to) }));
+  const add = (workout: Workout, day: DayOfWeek) =>
+    save(workout, addDay(workout.days, day), t('calendar.added', { name: workout.name, day: dayName(day) }));
+  const remove = (workout: Workout, day: DayOfWeek) =>
+    save(workout, removeDay(workout.days, day), t('calendar.removed', { name: workout.name, day: dayName(day) }));
+
+  // Se suelta una rutina en un día (la mueve, o la añade si venía de "Sin día") o en la zona "Sin día" (la quita del día de donde sale)
+  function onDrop(event: DragEvent<HTMLElement>, target: DropTarget) {
     event.preventDefault();
     const dropped = dragging;
     setDragging(null);
     setOver(null);
 
     const workout = dropped && workouts?.find((item) => item._id === dropped.id);
-    if (dropped && workout) void move(workout, dropped.from, day);
+    if (!dropped || !workout) return;
+
+    if (target === NO_DAY) {
+      if (dropped.from) void remove(workout, dropped.from);
+    } else if (dropped.from) {
+      void move(workout, dropped.from, target);
+    } else {
+      void add(workout, target);
+    }
   }
 
-  function onDragLeave(event: DragEvent<HTMLLIElement>) {
-    // Al pasar de un día a un elemento que está dentro de él no se ha salido del día
+  // Una zona solo deja soltar encima si se está arrastrando una rutina que puede ir ahí
+  function onDragOver(event: DragEvent<HTMLElement>, target: DropTarget) {
+    if (!dragging || (target === NO_DAY && !dragging.from)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (over !== target) setOver(target);
+  }
+
+  function onDragLeave(event: DragEvent<HTMLElement>) {
+    // Al pasar de una zona a un elemento que está dentro de ella no se ha salido de la zona
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null);
   }
 
+  // Lo que hace falta para arrastrar una rutina desde un día (from) o desde "Sin día" (from = null)
+  function dragProps(workout: Workout, from: DayOfWeek | null) {
+    return {
+      draggable: !saving.includes(workout._id),
+      onDragStart: (event: DragEvent<HTMLElement>) => {
+        event.dataTransfer.effectAllowed = 'move';
+        // Firefox no empieza a arrastrar si no se guarda algún dato
+        event.dataTransfer.setData('text/plain', workout._id);
+        setDragging({ id: workout._id, from });
+      },
+      onDragEnd: () => {
+        setDragging(null);
+        setOver(null);
+      },
+    };
+  }
+
+  const itemClass = (workout: Workout, from: DayOfWeek | null) =>
+    `day__item${dragging?.id === workout._id && dragging.from === from ? ' is-dragging' : ''}${saving.includes(workout._id) ? ' is-saving' : ''}`;
+
   const week = workouts ? groupByDay(workouts) : null;
+  const withoutDay = workouts ? unassigned(workouts) : [];
 
   return (
     <>
@@ -100,11 +164,11 @@ export function CalendarPage() {
           {workouts.length === 0 ? t('routines.empty') : t('calendar.noneAssigned')}
         </p>
       )}
-      {workouts && countAssigned(workouts) > 0 && <p className="body-sm muted">{t('calendar.dragHint')}</p>}
+      {workouts && workouts.length > 0 && <p className="body-sm muted">{t('calendar.dragHint')}</p>}
 
-      {moveError && (
+      {saveError && (
         <p className="notice notice--error" role="alert">
-          {moveError}
+          {saveError}
         </p>
       )}
       {status && (
@@ -113,59 +177,46 @@ export function CalendarPage() {
         </p>
       )}
 
-      {week && (
+      {week && workouts && (
         <ul className="week">
-          {WEEK_DAYS.map((day) => (
-            <li
-              key={day}
-              className={`card day${day === today ? ' day--today' : ''}${over === day ? ' day--over' : ''}`}
-              aria-current={day === today ? 'date' : undefined}
-              onDragOver={(event) => {
-                // Solo se puede soltar si se está arrastrando una rutina
-                if (!dragging) return;
-                event.preventDefault();
-                event.dataTransfer.dropEffect = 'move';
-                if (over !== day) setOver(day);
-              }}
-              onDragLeave={onDragLeave}
-              onDrop={(event) => onDrop(event, day)}
-            >
-              <h2 className="display-sm day__name">
-                {t(`day.${day}`)}
-                {day === today && <span className="day__badge">{t('calendar.today')}</span>}
-              </h2>
-              {week[day].length === 0 ? (
-                <p className="body-sm muted">{t('calendar.empty')}</p>
-              ) : (
-                <ul className="day__routines">
-                  {week[day].map((workout) => {
-                    const busy = saving.includes(workout._id);
-                    const isDragged = dragging?.id === workout._id && dragging.from === day;
-                    return (
-                      <li
-                        key={workout._id}
-                        className={`day__item${isDragged ? ' is-dragging' : ''}${busy ? ' is-saving' : ''}`}
-                        draggable={!busy}
-                        onDragStart={(event) => {
-                          event.dataTransfer.effectAllowed = 'move';
-                          // Firefox no empieza a arrastrar si no se guarda algún dato
-                          event.dataTransfer.setData('text/plain', workout._id);
-                          setDragging({ id: workout._id, from: day });
-                        }}
-                        onDragEnd={() => {
-                          setDragging(null);
-                          setOver(null);
-                        }}
-                      >
+          {WEEK_DAYS.map((day) => {
+            const canAdd = availableFor(workouts, day);
+            return (
+              <li
+                key={day}
+                className={`card day${day === today ? ' day--today' : ''}${over === day ? ' day--over' : ''}`}
+                aria-current={day === today ? 'date' : undefined}
+                onDragOver={(event) => onDragOver(event, day)}
+                onDragLeave={onDragLeave}
+                onDrop={(event) => onDrop(event, day)}
+              >
+                <h2 className="display-sm day__name">
+                  {dayName(day)}
+                  {day === today && <span className="day__badge">{t('calendar.today')}</span>}
+                </h2>
+                <div className="day__body">
+                  <ul className="day__routines">
+                    {week[day].map((workout) => (
+                      <li key={workout._id} className={itemClass(workout, day)} {...dragProps(workout, day)}>
                         {/* draggable=false: si no, el navegador arrastra el enlace en vez de la rutina */}
                         <Link to={`/rutinas/${workout._id}`} className="day__routine" draggable={false}>
                           {workout.name}
                         </Link>
+                        <button
+                          type="button"
+                          className="day__remove"
+                          aria-label={t('calendar.removeAria', { name: workout.name, day: dayName(day) })}
+                          title={t('calendar.removeAria', { name: workout.name, day: dayName(day) })}
+                          disabled={saving.includes(workout._id)}
+                          onClick={() => void remove(workout, day)}
+                        >
+                          ×
+                        </button>
                         <select
                           className="day__move"
                           aria-label={t('calendar.moveAria', { name: workout.name })}
                           value=""
-                          disabled={busy}
+                          disabled={saving.includes(workout._id)}
                           onChange={(event) => void move(workout, day, event.target.value as DayOfWeek)}
                         >
                           <option value="" disabled>
@@ -173,18 +224,87 @@ export function CalendarPage() {
                           </option>
                           {WEEK_DAYS.filter((other) => other !== day).map((other) => (
                             <option key={other} value={other}>
-                              {t(`day.${other}`)}
+                              {dayName(other)}
                             </option>
                           ))}
                         </select>
                       </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </li>
-          ))}
+                    ))}
+                    {week[day].length === 0 && (
+                      <li className="body-sm muted">{t('calendar.empty')}</li>
+                    )}
+                    {canAdd.length > 0 && (
+                      <li>
+                        <select
+                          className="day__add"
+                          aria-label={t('calendar.addAria', { day: dayName(day) })}
+                          value=""
+                          onChange={(event) => {
+                            const workout = workouts.find((item) => item._id === event.target.value);
+                            if (workout) void add(workout, day);
+                          }}
+                        >
+                          <option value="" disabled>
+                            {t('calendar.add')}
+                          </option>
+                          {canAdd.map((workout) => (
+                            <option key={workout._id} value={workout._id}>
+                              {workout.name}
+                            </option>
+                          ))}
+                        </select>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </li>
+            );
+          })}
         </ul>
+      )}
+
+      {workouts && workouts.length > 0 && (
+        <section
+          className={`card unassigned${over === NO_DAY ? ' day--over' : ''}`}
+          aria-labelledby="unassigned-title"
+          onDragOver={(event) => onDragOver(event, NO_DAY)}
+          onDragLeave={onDragLeave}
+          onDrop={(event) => onDrop(event, NO_DAY)}
+        >
+          <h2 id="unassigned-title" className="display-sm">
+            {t('calendar.unassigned')}
+          </h2>
+          <p className="body-sm muted">
+            {withoutDay.length === 0 ? t('calendar.allAssigned') : t('calendar.unassignedHint')}
+          </p>
+          {withoutDay.length > 0 && (
+            <ul className="unassigned__list">
+              {withoutDay.map((workout) => (
+                <li key={workout._id} className={itemClass(workout, null)} {...dragProps(workout, null)}>
+                  <Link to={`/rutinas/${workout._id}`} className="day__routine" draggable={false}>
+                    {workout.name}
+                  </Link>
+                  <select
+                    className="day__add"
+                    aria-label={t('calendar.assignAria', { name: workout.name })}
+                    value=""
+                    disabled={saving.includes(workout._id)}
+                    onChange={(event) => void add(workout, event.target.value as DayOfWeek)}
+                  >
+                    <option value="" disabled>
+                      {t('calendar.assignTo')}
+                    </option>
+                    {WEEK_DAYS.map((day) => (
+                      <option key={day} value={day}>
+                        {dayName(day)}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
     </>
   );

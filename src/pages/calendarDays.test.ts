@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { DayOfWeek, Workout } from '../types';
-import { countAssigned, dayOfWeekOf, groupByDay, moveDay, WEEK_DAYS, withDays } from './calendarDays';
+import {
+  addDay,
+  availableFor,
+  countAssigned,
+  dayOfWeekOf,
+  groupByDay,
+  moveDay,
+  removeDay,
+  sameDays,
+  unassigned,
+  WEEK_DAYS,
+  withDays,
+} from './calendarDays';
 
 function workout(name: string, days: DayOfWeek[]): Workout {
   return { _id: name.toLowerCase(), name, days, exercises: [] };
@@ -136,5 +148,94 @@ describe('withDays', () => {
     const a = workout('A', ['MONDAY']);
 
     expect(withDays([a], 'no-existe', ['FRIDAY'])).toEqual([a]);
+  });
+});
+
+describe('addDay', () => {
+  it('añade el día, sin repetirlo, y deja los días en el orden de la semana', () => {
+    expect(addDay([], 'TUESDAY')).toEqual(['TUESDAY']);
+    expect(addDay(['MONDAY'], 'THURSDAY')).toEqual(['MONDAY', 'THURSDAY']);
+    expect(addDay(['FRIDAY'], 'MONDAY')).toEqual(['MONDAY', 'FRIDAY']);
+    expect(addDay(['MONDAY', 'THURSDAY'], 'MONDAY')).toEqual(['MONDAY', 'THURSDAY']);
+  });
+
+  it('no cambia la lista que recibe', () => {
+    const days: DayOfWeek[] = ['MONDAY'];
+
+    addDay(days, 'TUESDAY');
+
+    expect(days).toEqual(['MONDAY']);
+  });
+});
+
+describe('removeDay', () => {
+  it('quita el día y deja los demás, en el orden de la semana', () => {
+    expect(removeDay(['MONDAY', 'THURSDAY'], 'MONDAY')).toEqual(['THURSDAY']);
+    expect(removeDay(['THURSDAY', 'MONDAY', 'FRIDAY'], 'THURSDAY')).toEqual(['MONDAY', 'FRIDAY']);
+  });
+
+  it('quitar el último día deja la lista vacía', () => {
+    expect(removeDay(['MONDAY'], 'MONDAY')).toEqual([]);
+  });
+
+  it('quitar un día que no estaba no cambia nada', () => {
+    expect(removeDay(['MONDAY'], 'FRIDAY')).toEqual(['MONDAY']);
+  });
+
+  it('no cambia la lista que recibe', () => {
+    const days: DayOfWeek[] = ['MONDAY', 'FRIDAY'];
+
+    removeDay(days, 'MONDAY');
+
+    expect(days).toEqual(['MONDAY', 'FRIDAY']);
+  });
+});
+
+describe('sameDays', () => {
+  it('son las mismas aunque vengan en otro orden', () => {
+    expect(sameDays(['MONDAY', 'THURSDAY'], ['THURSDAY', 'MONDAY'])).toBe(true);
+    expect(sameDays([], [])).toBe(true);
+  });
+
+  it('no son las mismas si falta o sobra un día', () => {
+    expect(sameDays(['MONDAY'], ['MONDAY', 'THURSDAY'])).toBe(false);
+    expect(sameDays(['MONDAY'], ['TUESDAY'])).toBe(false);
+    expect(sameDays([], ['MONDAY'])).toBe(false);
+  });
+});
+
+describe('unassigned', () => {
+  it('da las rutinas sin ningún día, ordenadas por nombre', () => {
+    const lista = [workout('Pierna', ['MONDAY']), workout('Cardio', []), workout('Abdomen', [])];
+
+    expect(unassigned(lista).map((w) => w.name)).toEqual(['Abdomen', 'Cardio']);
+  });
+
+  it('si todas tienen día, no hay ninguna', () => {
+    expect(unassigned([workout('Pierna', ['MONDAY'])])).toEqual([]);
+    expect(unassigned([])).toEqual([]);
+  });
+
+  it('no cambia la lista que recibe', () => {
+    const lista = [workout('B', []), workout('A', [])];
+
+    unassigned(lista);
+
+    expect(lista.map((w) => w.name)).toEqual(['B', 'A']);
+  });
+});
+
+describe('availableFor', () => {
+  it('da las rutinas que todavía no están en ese día, incluidas las de otros días y las sin día', () => {
+    const pierna = workout('Pierna', ['MONDAY']);
+    const pecho = workout('Pecho', ['TUESDAY']);
+    const cardio = workout('Cardio', []);
+
+    expect(availableFor([pierna, pecho, cardio], 'MONDAY').map((w) => w.name)).toEqual(['Cardio', 'Pecho']);
+    expect(availableFor([pierna, pecho, cardio], 'SUNDAY').map((w) => w.name)).toEqual(['Cardio', 'Pecho', 'Pierna']);
+  });
+
+  it('si todas están ya en ese día, no queda ninguna', () => {
+    expect(availableFor([workout('Pierna', ['MONDAY'])], 'MONDAY')).toEqual([]);
   });
 });
