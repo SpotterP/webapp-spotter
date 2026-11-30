@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayOfWeek, Workout } from '../types';
-import { countAssigned, dayOfWeekOf, groupByDay, WEEK_DAYS } from './calendarDays';
+import { countAssigned, dayOfWeekOf, groupByDay, moveDay, WEEK_DAYS, withDays } from './calendarDays';
 
 function workout(name: string, days: DayOfWeek[]): Workout {
   return { _id: name.toLowerCase(), name, days, exercises: [] };
@@ -86,5 +86,55 @@ describe('countAssigned', () => {
   it('cuenta las rutinas que tienen algún día', () => {
     expect(countAssigned([])).toBe(0);
     expect(countAssigned([workout('A', []), workout('B', ['MONDAY']), workout('C', ['TUESDAY', 'FRIDAY'])])).toBe(2);
+  });
+});
+
+describe('moveDay', () => {
+  it('quita el día de origen y pone el de destino', () => {
+    expect(moveDay(['MONDAY'], 'MONDAY', 'WEDNESDAY')).toEqual(['WEDNESDAY']);
+  });
+
+  it('con varios días, solo cambia el que se mueve', () => {
+    expect(moveDay(['MONDAY', 'THURSDAY'], 'MONDAY', 'TUESDAY')).toEqual(['TUESDAY', 'THURSDAY']);
+  });
+
+  it('si el destino ya estaba, no se repite: queda solo ese día', () => {
+    expect(moveDay(['MONDAY', 'THURSDAY'], 'MONDAY', 'THURSDAY')).toEqual(['THURSDAY']);
+  });
+
+  it('deja los días en el orden de la semana, vengan como vengan', () => {
+    expect(moveDay(['FRIDAY', 'MONDAY'], 'FRIDAY', 'WEDNESDAY')).toEqual(['MONDAY', 'WEDNESDAY']);
+    expect(moveDay(['THURSDAY', 'MONDAY'], 'MONDAY', 'SUNDAY')).toEqual(['THURSDAY', 'SUNDAY']);
+  });
+
+  it('con el mismo día de origen y destino no cambia nada', () => {
+    expect(moveDay(['MONDAY', 'THURSDAY'], 'MONDAY', 'MONDAY')).toEqual(['MONDAY', 'THURSDAY']);
+  });
+
+  it('no cambia la lista que recibe', () => {
+    const days: DayOfWeek[] = ['MONDAY'];
+
+    moveDay(days, 'MONDAY', 'TUESDAY');
+
+    expect(days).toEqual(['MONDAY']);
+  });
+});
+
+describe('withDays', () => {
+  it('cambia los días de la rutina indicada y deja las demás igual', () => {
+    const a = workout('A', ['MONDAY']);
+    const b = workout('B', ['TUESDAY']);
+
+    const result = withDays([a, b], a._id, ['FRIDAY']);
+
+    expect(result[0].days).toEqual(['FRIDAY']);
+    expect(result[1]).toBe(b);
+    expect(a.days).toEqual(['MONDAY']);
+  });
+
+  it('un id que no existe no cambia nada', () => {
+    const a = workout('A', ['MONDAY']);
+
+    expect(withDays([a], 'no-existe', ['FRIDAY'])).toEqual([a]);
   });
 });

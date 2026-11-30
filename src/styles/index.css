@@ -445,6 +445,8 @@ a {
 }
 .topbar__nav {
   display: flex;
+  /* Si los enlaces no caben en una línea pasan a la siguiente, en vez de partirse por la mitad */
+  flex-wrap: wrap;
   gap: var(--space-2);
   flex: 1;
 }
@@ -453,8 +455,16 @@ a {
   align-items: center;
   gap: var(--space-4);
 }
+/* Un nombre largo se recorta con "…" en vez de apretar el menú */
+.topbar__user {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .navlink {
-  padding: var(--space-2) var(--space-4);
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-full);
   color: var(--ink-muted);
   font-family: var(--font-display);
@@ -524,18 +534,20 @@ a {
   gap: var(--space-4);
 }
 
-@media (max-width: 640px) {
-  .topbar__user {
-    display: none;
-  }
+/* Con cinco enlaces, el menú ya no cabe al lado del logo y de la sesión: pasa a su propia fila */
+@media (max-width: 1200px) {
   .topbar__session {
     margin-left: auto;
   }
   .topbar__nav {
     order: 3;
     flex-basis: 100%;
-    /* Con cinco enlaces no caben en una línea en un móvil: pasan a la siguiente */
-    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar__user {
+    display: none;
   }
 }
 
@@ -566,6 +578,8 @@ a {
 .day {
   display: grid;
   align-content: start;
+  /* Las rutinas ocupan todo el ancho del día (la tarjeta normal las alinea a la izquierda, encogidas) */
+  justify-items: stretch;
   gap: var(--space-3);
 }
 .day--today {
@@ -593,6 +607,47 @@ a {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* El día sobre el que se está soltando una rutina */
+.day--over {
+  border-color: var(--spot);
+  background: var(--spot-tint);
+}
+.day__item {
+  display: grid;
+  gap: var(--space-2);
+  cursor: grab;
+}
+.day__item.is-dragging {
+  opacity: 0.4;
+}
+.day__item.is-saving {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* El selector "Mover a…" es para el teclado y el móvil. Con ratón no se ve hasta que se enfoca con el teclado */
+.day__move {
+  width: 100%;
+  min-height: var(--space-10, 40px);
+  padding: 0 var(--space-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .day__move:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
 }
 .day__routine {
   display: block;

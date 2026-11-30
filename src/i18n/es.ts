@@ -23,6 +23,10 @@ export const es = {
   'calendar.today': 'Hoy',
   'calendar.noneAssigned':
     'Todavía no has asignado ningún día a tus rutinas. Puedes hacerlo desde la app.',
+  'calendar.dragHint': 'Arrastra una rutina a otro día para cambiarla de día.',
+  'calendar.moveTo': 'Mover a…',
+  'calendar.moveAria': 'Mover «{name}» a otro día',
+  'calendar.moved': '«{name}» movida a {day}.',
 
   'day.MONDAY': 'Lunes',
   'day.TUESDAY': 'Martes',
@@ -48,6 +52,7 @@ export const es = {
   'errors.changePassword': 'No se ha podido cambiar la contraseña',
   'errors.forgot': 'No se ha podido enviar el enlace',
   'errors.reset': 'No se ha podido cambiar la contraseña',
+  'errors.moveRoutine': 'No se ha podido mover la rutina',
   'errors.loadProgress': 'No se ha podido cargar el progreso',
   'errors.loadRoutines': 'No se han podido cargar las rutinas',
   'errors.createRoutine': 'No se ha podido crear la rutina',
