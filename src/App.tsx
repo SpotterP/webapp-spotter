@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
+import { CalendarPage } from './pages/CalendarPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -24,6 +25,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route path="/rutinas" element={<RoutinesPage />} />
           <Route path="/rutinas/:id" element={<RoutineEditPage />} />
+          <Route path="/calendario" element={<CalendarPage />} />
           <Route path="/progreso" element={<ProgressPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
