@@ -31,6 +31,8 @@ export const ca: Record<MessageKey, string> = {
   'errors.loadProfile': "No s'ha pogut carregar el perfil",
   'errors.saveProfile': "No s'han pogut desar els canvis del perfil",
   'errors.changePassword': "No s'ha pogut canviar la contrasenya",
+  'errors.forgot': "No s'ha pogut enviar l'enllaç",
+  'errors.reset': "No s'ha pogut canviar la contrasenya",
   'errors.loadProgress': "No s'ha pogut carregar el progrés",
   'errors.loadRoutines': "No s'han pogut carregar les rutines",
   'errors.createRoutine': "No s'ha pogut crear la rutina",
@@ -47,6 +49,23 @@ export const ca: Record<MessageKey, string> = {
   'login.busy': 'Entrant…',
   'login.noAccount': 'No tens compte?',
   'login.toRegister': 'Registra-te',
+  'login.forgot': 'Has oblidat la contrasenya?',
+
+  'forgot.title': 'Recupera la contrasenya',
+  'forgot.intro': "Escriu el teu correu electrònic i t'enviarem un enllaç per triar una contrasenya nova.",
+  'forgot.submit': 'Envia l’enllaç',
+  'forgot.busy': 'Enviant…',
+  'forgot.sent':
+    "Si hi ha un compte amb aquest correu, t'hem enviat un enllaç per restablir la contrasenya. Caduca en 1 hora.",
+  'forgot.back': 'Torna a iniciar la sessió',
+
+  'reset.title': 'Tria una contrasenya nova',
+  'reset.intro': 'Escriu la contrasenya nova per al teu compte.',
+  'reset.invalidIntro': "No hem pogut fer servir aquest enllaç.",
+  'reset.invalid': "L'enllaç no és vàlid o ha caducat.",
+  'reset.askAgain': 'Demana un enllaç nou',
+  'reset.submit': 'Canvia la contrasenya',
+  'reset.busy': 'Canviant…',
 
   'register.title': 'Crea el teu compte',
   'register.intro': 'Registra-te per començar amb les teves rutines.',

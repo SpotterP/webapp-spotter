@@ -88,6 +88,9 @@ export function LoginPage() {
         </button>
       </form>
       <p className="auth__alt body-sm muted">
+        <Link to="/olvide-contrasena">{t('login.forgot')}</Link>
+      </p>
+      <p className="auth__alt body-sm muted">
         {t('login.noAccount')} <Link to="/registro">{t('login.toRegister')}</Link>
       </p>
     </AuthShell>

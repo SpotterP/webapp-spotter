@@ -31,6 +31,8 @@ export const en: Record<MessageKey, string> = {
   'errors.loadProfile': 'Could not load the profile',
   'errors.saveProfile': 'Could not save the profile changes',
   'errors.changePassword': 'Could not change the password',
+  'errors.forgot': 'Could not send the link',
+  'errors.reset': 'Could not change the password',
   'errors.loadProgress': 'Could not load your progress',
   'errors.loadRoutines': 'Could not load the routines',
   'errors.createRoutine': 'Could not create the routine',
@@ -47,6 +49,23 @@ export const en: Record<MessageKey, string> = {
   'login.busy': 'Logging in…',
   'login.noAccount': "Don't have an account?",
   'login.toRegister': 'Sign up',
+  'login.forgot': 'Forgot your password?',
+
+  'forgot.title': 'Recover your password',
+  'forgot.intro': 'Enter your email and we will send you a link to choose a new password.',
+  'forgot.submit': 'Send link',
+  'forgot.busy': 'Sending…',
+  'forgot.sent':
+    'If there is an account with that email, we have sent you a link to reset your password. It expires in 1 hour.',
+  'forgot.back': 'Back to log in',
+
+  'reset.title': 'Choose a new password',
+  'reset.intro': 'Enter the new password for your account.',
+  'reset.invalidIntro': 'We could not use this link.',
+  'reset.invalid': 'The link is not valid or has expired.',
+  'reset.askAgain': 'Ask for a new link',
+  'reset.submit': 'Change password',
+  'reset.busy': 'Changing…',
 
   'register.title': 'Create your account',
   'register.intro': 'Sign up to get started with your routines.',
