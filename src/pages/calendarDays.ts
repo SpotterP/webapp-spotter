@@ -44,3 +44,19 @@ export function dayOfWeekOf(date: Date): DayOfWeek {
 export function countAssigned(workouts: Workout[]): number {
   return workouts.filter((workout) => (workout.days ?? []).length > 0).length;
 }
+
+/**
+ * Los días de una rutina después de moverla de un día a otro: se quita `from`, se pone `to` (sin
+ * repetirlo si ya estaba) y los días quedan en el orden de la semana. Si `from` y `to` son el mismo
+ * día, no cambia nada.
+ */
+export function moveDay(days: DayOfWeek[], from: DayOfWeek, to: DayOfWeek): DayOfWeek[] {
+  const next = new Set(days.filter((day) => day !== from));
+  next.add(to);
+  return WEEK_DAYS.filter((day) => next.has(day));
+}
+
+/** La misma lista de rutinas, con los días de una cambiados. El resto no se toca. */
+export function withDays(workouts: Workout[], id: string, days: DayOfWeek[]): Workout[] {
+  return workouts.map((workout) => (workout._id === id ? { ...workout, days } : workout));
+}

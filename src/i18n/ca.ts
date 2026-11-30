@@ -24,6 +24,10 @@ export const ca: Record<MessageKey, string> = {
   'calendar.today': 'Avui',
   'calendar.noneAssigned':
     "Encara no has assignat cap dia a les teves rutines. Ho pots fer des de l'app.",
+  'calendar.dragHint': 'Arrossega una rutina a un altre dia per canviar-la de dia.',
+  'calendar.moveTo': 'Mou a…',
+  'calendar.moveAria': 'Mou «{name}» a un altre dia',
+  'calendar.moved': '«{name}» moguda a {day}.',
 
   'day.MONDAY': 'Dilluns',
   'day.TUESDAY': 'Dimarts',
@@ -49,6 +53,7 @@ export const ca: Record<MessageKey, string> = {
   'errors.changePassword': "No s'ha pogut canviar la contrasenya",
   'errors.forgot': "No s'ha pogut enviar l'enllaç",
   'errors.reset': "No s'ha pogut canviar la contrasenya",
+  'errors.moveRoutine': "No s'ha pogut moure la rutina",
   'errors.loadProgress': "No s'ha pogut carregar el progrés",
   'errors.loadRoutines': "No s'han pogut carregar les rutines",
   'errors.createRoutine': "No s'ha pogut crear la rutina",

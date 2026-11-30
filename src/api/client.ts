@@ -168,7 +168,8 @@ export const api = {
       name: string;
       description?: string;
       days?: string[];
-      exercises: Array<{ exercise: string; sets: number; reps: number }>;
+      // Si no se manda, la API deja los ejercicios como estaban
+      exercises?: Array<{ exercise: string; sets: number; reps: number }>;
     },
   ) =>
     request<{ workout: Workout }>(`/users/me/workouts/${id}`, {

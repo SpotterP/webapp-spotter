@@ -24,6 +24,10 @@ export const en: Record<MessageKey, string> = {
   'calendar.today': 'Today',
   'calendar.noneAssigned':
     'You have not assigned any day to your routines yet. You can do it from the app.',
+  'calendar.dragHint': 'Drag a routine to another day to change its day.',
+  'calendar.moveTo': 'Move to…',
+  'calendar.moveAria': 'Move “{name}” to another day',
+  'calendar.moved': '“{name}” moved to {day}.',
 
   'day.MONDAY': 'Monday',
   'day.TUESDAY': 'Tuesday',
@@ -49,6 +53,7 @@ export const en: Record<MessageKey, string> = {
   'errors.changePassword': 'Could not change the password',
   'errors.forgot': 'Could not send the link',
   'errors.reset': 'Could not change the password',
+  'errors.moveRoutine': 'Could not move the routine',
   'errors.loadProgress': 'Could not load your progress',
   'errors.loadRoutines': 'Could not load the routines',
   'errors.createRoutine': 'Could not create the routine',
