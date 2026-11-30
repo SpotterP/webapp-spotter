@@ -14,8 +14,24 @@ export const ca: Record<MessageKey, string> = {
   'nav.main': 'Principal',
   'nav.routines': 'Les meves rutines',
   'nav.progress': 'Progrés',
+  'nav.calendar': 'Calendari',
   'nav.profile': 'Perfil',
   'nav.settings': 'Ajustos',
+
+  'calendar.title': 'Calendari',
+  'calendar.intro': 'Les rutines que tens assignades a cada dia de la setmana.',
+  'calendar.empty': 'Sense rutines',
+  'calendar.today': 'Avui',
+  'calendar.noneAssigned':
+    "Encara no has assignat cap dia a les teves rutines. Ho pots fer des de l'app.",
+
+  'day.MONDAY': 'Dilluns',
+  'day.TUESDAY': 'Dimarts',
+  'day.WEDNESDAY': 'Dimecres',
+  'day.THURSDAY': 'Dijous',
+  'day.FRIDAY': 'Divendres',
+  'day.SATURDAY': 'Dissabte',
+  'day.SUNDAY': 'Diumenge',
 
   'theme.toLight': 'Canvia a tema clar',
   'theme.toDark': 'Canvia a tema fosc',

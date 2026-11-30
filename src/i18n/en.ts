@@ -14,8 +14,24 @@ export const en: Record<MessageKey, string> = {
   'nav.main': 'Main',
   'nav.routines': 'My routines',
   'nav.progress': 'Progress',
+  'nav.calendar': 'Calendar',
   'nav.profile': 'Profile',
   'nav.settings': 'Settings',
+
+  'calendar.title': 'Calendar',
+  'calendar.intro': 'The routines you have assigned to each day of the week.',
+  'calendar.empty': 'No routines',
+  'calendar.today': 'Today',
+  'calendar.noneAssigned':
+    'You have not assigned any day to your routines yet. You can do it from the app.',
+
+  'day.MONDAY': 'Monday',
+  'day.TUESDAY': 'Tuesday',
+  'day.WEDNESDAY': 'Wednesday',
+  'day.THURSDAY': 'Thursday',
+  'day.FRIDAY': 'Friday',
+  'day.SATURDAY': 'Saturday',
+  'day.SUNDAY': 'Sunday',
 
   'theme.toLight': 'Switch to light theme',
   'theme.toDark': 'Switch to dark theme',

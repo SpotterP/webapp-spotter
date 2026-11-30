@@ -13,8 +13,24 @@ export const es = {
   'nav.main': 'Principal',
   'nav.routines': 'Mis rutinas',
   'nav.progress': 'Progreso',
+  'nav.calendar': 'Calendario',
   'nav.profile': 'Perfil',
   'nav.settings': 'Ajustes',
+
+  'calendar.title': 'Calendario',
+  'calendar.intro': 'Las rutinas que tienes asignadas a cada día de la semana.',
+  'calendar.empty': 'Sin rutinas',
+  'calendar.today': 'Hoy',
+  'calendar.noneAssigned':
+    'Todavía no has asignado ningún día a tus rutinas. Puedes hacerlo desde la app.',
+
+  'day.MONDAY': 'Lunes',
+  'day.TUESDAY': 'Martes',
+  'day.WEDNESDAY': 'Miércoles',
+  'day.THURSDAY': 'Jueves',
+  'day.FRIDAY': 'Viernes',
+  'day.SATURDAY': 'Sábado',
+  'day.SUNDAY': 'Domingo',
 
   'theme.toLight': 'Cambiar a tema claro',
   'theme.toDark': 'Cambiar a tema oscuro',

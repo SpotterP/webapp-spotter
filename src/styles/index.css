@@ -534,6 +534,8 @@ a {
   .topbar__nav {
     order: 3;
     flex-basis: 100%;
+    /* Con cinco enlaces no caben en una línea en un móvil: pasan a la siguiente */
+    flex-wrap: wrap;
   }
 }
 
@@ -543,6 +545,64 @@ a {
   *::after {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Calendario */
+.week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* En pantallas anchas, los siete días en una sola fila (de lunes a domingo) */
+@media (min-width: 960px) {
+  .week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+.day {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.day--today {
+  border-color: var(--spot);
+}
+.day__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.day__badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--spot);
+  color: var(--on-spot);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.day__routines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day__routine {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.day__routine:hover {
+  border-color: var(--spot);
 }
 
 /* Mis rutinas */

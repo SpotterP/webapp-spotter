@@ -57,6 +57,7 @@ Sin sesión, cualquier página protegida redirige a `/login`.
 | `/registro` | Crear cuenta | solo sin sesión | Registra un usuario nuevo con rol `USER` (`POST /auth/register`), sin token, y lleva al login con aviso de confirmación |
 | `/rutinas` | Mis rutinas | con sesión | Lista de rutinas del usuario, creación y eliminación |
 | `/rutinas/:id` | Editar rutina | con sesión | Detalle y edición de rutina (en desarrollo) |
+| `/calendario` | Calendario | con sesión | La semana de lunes a domingo con las rutinas que el usuario tiene asignadas a cada día (`GET /users/me/workouts`). El día de hoy sale marcado. Un día sin rutinas sale vacío; al pulsar una rutina se abre su edición (`/rutinas/:id`). Es de solo lectura: los días se asignan desde la app |
 | `/progreso` | Progreso | con sesión | Resumen del progreso (`GET /users/me/progress`) y lista de entrenamientos realizados (`GET /users/me/sessions`). Se actualiza sola en tiempo real, ver más abajo |
 | `/perfil` | Perfil | con sesión | Muestra el nombre y el correo del usuario. Tiene dos formularios: **Editar perfil** (nombre y email, `PUT /users/me`; un email repetido da error y el perfil no cambia) y **Cambiar contraseña** (`PUT /users/me/password`: la actual, la nueva dos veces y el indicador de fortaleza; si la actual no es correcta sale junto a su campo y la sesión sigue abierta). Al cambiar la contraseña el servidor cierra todas las sesiones: la web borra la sesión y vuelve al login con el aviso "Contraseña cambiada" |
 | cualquier otra | — | — | Redirige a `/rutinas` (o a `/login` si no hay sesión) |
@@ -72,4 +73,4 @@ Usa Socket.IO (`socket.io-client`, en `src/api/realtime.ts`) con la misma URL qu
 
 ## Qué queda fuera de la demo
 
-Esta demo web cubre el flujo de autenticación, renovación de token por refresh, navegación protegida, listado y edición de rutinas, perfil y progreso con avisos en tiempo real. El seguimiento de entrenamientos activos, el registro de series y el calendario quedan en la app móvil.
+Esta demo web cubre el flujo de autenticación, renovación de token por refresh, navegación protegida, listado y edición de rutinas, calendario de la semana, perfil y progreso con avisos en tiempo real. El seguimiento de entrenamientos activos, el registro de series y la asignación de días a las rutinas quedan en la app móvil.
