@@ -53,11 +53,11 @@
 /* Tema claro */
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f5f3ea;
-  --surface: #ffffff;
-  --surface-raised: #ece9dc;
-  --border: #dad6c7;
-  --border-strong: #77746a;
+  --bg: #ffffff;
+  --surface: #f6f6f6;
+  --surface-raised: #ececec;
+  --border: #dcdcdc;
+  --border-strong: #767676;
   --ink: #12110d;
   --ink-muted: #5a584e;
   --spot-text: #725500;
