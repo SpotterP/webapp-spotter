@@ -1,0 +1,220 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { SyntheticEvent } from 'react';
+import { api, ApiError } from '../api/client';
+import { useI18n } from '../i18n';
+import type { DayMeals, Food } from '../types';
+import { mealCalories, parseGrams, todayLocal } from './mealsMath';
+
+// Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
+export function MealsPage() {
+  const { t } = useI18n();
+  const [date, setDate] = useState(todayLocal);
+  const [day, setDay] = useState<DayMeals | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Buscador de alimentos
+  const [text, setText] = useState('');
+  const [search, setSearch] = useState('');
+  const [foods, setFoods] = useState<Food[] | null>(null);
+  const [foodsError, setFoodsError] = useState<string | null>(null);
+
+  // El alimento elegido y los gramos que escribe
+  const [picked, setPicked] = useState<Food | null>(null);
+  const [gramsText, setGramsText] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadDay = useCallback(
+    (forDate: string) =>
+      api
+        .myMeals(forDate)
+        .then((result) => {
+          setDay(result);
+          setError(null);
+        })
+        .catch((e) => setError(e instanceof ApiError ? e.message : t('errors.loadMeals'))),
+    [t],
+  );
+
+  // Al cambiar el día se vuelven a pedir sus comidas
+  useEffect(() => {
+    void loadDay(date);
+  }, [date, loadDay]);
+
+  // Mientras llegan las comidas del día nuevo, no se enseñan las del anterior
+  const current = day && day.date === date ? day : null;
+
+  // Espera un momento a que termine de escribir para buscar
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(text.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .foods(search)
+      .then((result) => {
+        if (!cancelled) {
+          setFoods(result.foods);
+          setFoodsError(null);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setFoodsError(e instanceof ApiError ? e.message : t('errors.loadFoods'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [search, t]);
+
+  const grams = parseGrams(gramsText);
+
+  async function onAdd(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!picked) return;
+    if (grams === null) {
+      setFormError(t('meals.gramsInvalid'));
+      return;
+    }
+    setFormError(null);
+    setBusy(true);
+    try {
+      await api.addMeal({ food: picked._id, grams, date });
+      setPicked(null);
+      setGramsText('');
+      await loadDay(date);
+    } catch (e) {
+      setFormError(e instanceof ApiError ? e.message : t('errors.saveMeal'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDelete(mealId: string) {
+    try {
+      await api.deleteMeal(mealId);
+      await loadDay(date);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t('errors.deleteMeal'));
+    }
+  }
+
+  return (
+    <>
+      <h1 className="display-lg">{t('meals.title')}</h1>
+      <p className="muted">{t('meals.intro')}</p>
+
+      <div className="field">
+        <label htmlFor="meals-date">{t('meals.date')}</label>
+        <input
+          id="meals-date"
+          type="date"
+          required
+          value={date}
+          onChange={(e) => e.target.value && setDate(e.target.value)}
+        />
+      </div>
+
+      <h2 className="display-sm section-title">{t('meals.add')}</h2>
+      <div className="field">
+        <label htmlFor="meals-search">{t('meals.search')}</label>
+        <input
+          id="meals-search"
+          type="search"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </div>
+      {foodsError && (
+        <p className="notice notice--error" role="alert">
+          {foodsError}
+        </p>
+      )}
+      {foods && foods.length === 0 && !foodsError && <p className="empty">{t('meals.noResults')}</p>}
+      {foods && foods.length > 0 && (
+        <ul className="cards">
+          {foods.map((food) => (
+            <li key={food._id} className="card card--row">
+              <span>
+                {food.name} <span className="muted body-sm">· {t('meals.per100', { n: food.caloriesPer100g })}</span>
+              </span>
+              <button
+                type="button"
+                className="button button--secondary button--small"
+                aria-pressed={picked?._id === food._id}
+                onClick={() => {
+                  setPicked(food);
+                  setFormError(null);
+                }}
+              >
+                {t('meals.pick')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {picked && (
+        <form className="card profile" onSubmit={onAdd} noValidate>
+          <h3 className="display-sm">{picked.name}</h3>
+          <div className="field">
+            <label htmlFor="meals-grams">{t('meals.grams')}</label>
+            <input
+              id="meals-grams"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              autoFocus
+              value={gramsText}
+              onChange={(e) => setGramsText(e.target.value)}
+            />
+          </div>
+          {grams !== null && (
+            <p role="status">
+              <strong>{t('meals.preview', { n: mealCalories(picked.caloriesPer100g, grams) })}</strong>
+            </p>
+          )}
+          {formError && (
+            <p className="notice notice--error" role="alert">
+              {formError}
+            </p>
+          )}
+          <button type="submit" className="button button--primary" disabled={busy}>
+            {busy ? t('meals.adding') : t('meals.addButton')}
+          </button>
+        </form>
+      )}
+
+      <h2 className="display-sm section-title">{t('meals.day')}</h2>
+      {error && (
+        <p className="notice notice--error" role="alert">
+          {error}
+        </p>
+      )}
+      {!error && !current && <p className="muted">{t('common.loading')}</p>}
+      {current && current.meals.length === 0 && <p className="empty">{t('meals.empty')}</p>}
+      {current && current.meals.length > 0 && (
+        <>
+          <ul className="cards">
+            {current.meals.map((meal) => (
+              <li key={meal._id} className="card card--row">
+                <span>
+                  {meal.food.name} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}</span>
+                </span>
+                <span className="status">{t('meals.kcal', { n: meal.calories })}</span>
+                <button type="button" className="button button--secondary button--small" onClick={() => void onDelete(meal._id)}>
+                  {t('meals.delete')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="stat__value" aria-live="polite">
+            {t('meals.total')}: {t('meals.kcal', { n: current.totalCalories })}
+          </p>
+        </>
+      )}
+    </>
+  );
+}

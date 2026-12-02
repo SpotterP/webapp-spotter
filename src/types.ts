@@ -127,3 +127,28 @@ export interface WorkoutTemplate {
   description?: string;
   exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
 }
+
+/** Un alimento del catálogo (GET /foods), con sus calorías por cada 100 g. */
+export interface Food {
+  _id: string;
+  name: string;
+  caloriesPer100g: number;
+}
+
+/** Una comida que el usuario ha apuntado (POST y GET /users/me/meals). */
+export interface Meal {
+  _id: string;
+  food: Food;
+  grams: number;
+  /** Día en el que lo comió (AAAA-MM-DD). */
+  date: string;
+  /** Calorías ya calculadas por la API. */
+  calories: number;
+}
+
+/** Las comidas de un día con el total de calorías. */
+export interface DayMeals {
+  date: string;
+  meals: Meal[];
+  totalCalories: number;
+}

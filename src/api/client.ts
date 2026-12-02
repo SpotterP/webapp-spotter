@@ -5,7 +5,10 @@ import type {
   Exercise,
   ExerciseCategory,
   ExerciseStats,
+  Food,
   LoginResponse,
+  Meal,
+  DayMeals,
   PageInfo,
   Progress,
   TrainingSession,
@@ -160,6 +163,17 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Busca alimentos del catálogo por nombre (sin mayúsculas ni tildes). Sin texto, da los primeros por orden alfabético
+  foods: (search: string, limit = 8) =>
+    request<{ foods: Food[]; pagination: PageInfo }>(
+      `/foods?${new URLSearchParams({ search, limit: String(limit) })}`,
+    ),
+  // Las comidas de un día (AAAA-MM-DD) con el total de calorías
+  myMeals: (date: string) => request<DayMeals>(`/users/me/meals?${new URLSearchParams({ date })}`),
+  // Apunta una comida: la API calcula las calorías. 404 si el alimento no existe, 422 si los gramos no valen
+  addMeal: (input: { food: string; grams: number; date: string }) =>
+    request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),
+  deleteMeal: (mealId: string) => request<void>(`/users/me/meals/${mealId}`, { method: 'DELETE' }),
   createMyWorkout: (name: string) =>
     request<{ workout: Workout }>('/users/me/workouts', {
       method: 'POST',
