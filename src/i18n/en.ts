@@ -57,6 +57,8 @@ export const en: Record<MessageKey, string> = {
   'errors.storage':
     "The browser wouldn't let us save the session. Check the site's storage settings.",
   'errors.login': 'Could not log in',
+  'errors.google': 'Could not log in with Google',
+  'errors.googleScript': 'Could not load Google. Please try again.',
   'errors.register': 'Could not create the account',
   'errors.loadProfile': 'Could not load the profile',
   'errors.saveProfile': 'Could not save the profile changes',
@@ -84,6 +86,7 @@ export const en: Record<MessageKey, string> = {
   'login.noAccount': "Don't have an account?",
   'login.toRegister': 'Sign up',
   'login.forgot': 'Forgot your password?',
+  'login.or': 'or',
 
   'forgot.title': 'Recover your password',
   'forgot.intro': 'Enter your email and we will send you a link to choose a new password.',

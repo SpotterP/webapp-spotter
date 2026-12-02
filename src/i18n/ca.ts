@@ -57,6 +57,8 @@ export const ca: Record<MessageKey, string> = {
   'errors.storage':
     "El navegador no ha deixat desar la sessió. Revisa l'emmagatzematge del lloc.",
   'errors.login': "No s'ha pogut iniciar la sessió",
+  'errors.google': "No s'ha pogut entrar amb Google",
+  'errors.googleScript': "No s'ha pogut carregar Google. Torna-ho a provar.",
   'errors.register': "No s'ha pogut crear el compte",
   'errors.loadProfile': "No s'ha pogut carregar el perfil",
   'errors.saveProfile': "No s'han pogut desar els canvis del perfil",
@@ -84,6 +86,7 @@ export const ca: Record<MessageKey, string> = {
   'login.noAccount': 'No tens compte?',
   'login.toRegister': 'Registra-te',
   'login.forgot': 'Has oblidat la contrasenya?',
+  'login.or': 'o',
 
   'forgot.title': 'Recupera la contrasenya',
   'forgot.intro': "Escriu el teu correu electrònic i t'enviarem un enllaç per triar una contrasenya nova.",

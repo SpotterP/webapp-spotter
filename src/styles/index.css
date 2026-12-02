@@ -1108,3 +1108,15 @@ a {
   padding: 0;
   list-style: none;
 }
+
+/* Entrar con Google */
+.google-section {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.google-section__or {
+  margin: 0;
+}
