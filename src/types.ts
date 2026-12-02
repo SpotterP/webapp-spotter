@@ -5,6 +5,8 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  /** Peso en kg, si el usuario lo ha puesto. Sirve para calcular las calorías. */
+  weightKg?: number;
   createdAt?: string;
 }
 
@@ -97,6 +99,8 @@ export interface TrainingSession {
   startedAt: string;
   finishedAt: string;
   exercises: SessionExercise[];
+  /** Calorías aproximadas del entrenamiento. Es null si el usuario no ha puesto su peso. */
+  caloriesBurned?: number | null;
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,

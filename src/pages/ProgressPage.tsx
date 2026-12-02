@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
@@ -118,6 +119,16 @@ export function ProgressPage() {
                 <li key={session._id} className="card">
                   <h3 className="display-sm">{routineName(session)}</h3>
                   <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
+                  {typeof session.caloriesBurned === 'number' ? (
+                    <p className="body-sm">
+                      <strong>{t('progress.calories', { n: session.caloriesBurned })}</strong>{' '}
+                      <span className="muted">{t('progress.caloriesNote')}</span>
+                    </p>
+                  ) : (
+                    <p className="body-sm muted">
+                      {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+                    </p>
+                  )}
                   {session.exercises
                     .filter((item) => item.exercise)
                     .map((item) => (
