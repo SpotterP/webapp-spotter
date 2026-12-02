@@ -134,7 +134,7 @@ export function MealsPage() {
       )}
       {foods && foods.length === 0 && !foodsError && <p className="empty">{t('meals.noResults')}</p>}
       {foods && foods.length > 0 && (
-        <ul className="cards">
+        <ul className="cards meals__list">
           {foods.map((food) => (
             <li key={food._id} className="card card--row">
               <span>
@@ -197,7 +197,7 @@ export function MealsPage() {
       {current && current.meals.length === 0 && <p className="empty">{t('meals.empty')}</p>}
       {current && current.meals.length > 0 && (
         <>
-          <ul className="cards">
+          <ul className="cards meals__list">
             {current.meals.map((meal) => (
               <li key={meal._id} className="card card--row">
                 <span>
