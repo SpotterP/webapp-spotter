@@ -31,6 +31,19 @@
   --on-danger: #12110d;
   --focus: #f5f3ea;
 
+  /* Figura del cuerpo (los mismos colores que la app: app-spotter/lib/theme/app_colors.dart).
+     Sin entrenar, gris; entrenado, 4 tonos del amarillo de Spotter, del más suave al más fuerte */
+  --figure-body: #3a3a35;
+  --figure-skin: #2c2c28;
+  --figure-silhouette: #0b0b0a;
+  --figure-edge: #4a4a44;
+  --figure-level-1: #5c4c09;
+  --figure-level-2: #9b7c06;
+  --figure-level-3: #dcb00c;
+  --figure-level-4: #ffd84a;
+  --figure-light: rgb(255 255 255 / 0.16);
+  --figure-shade: rgb(0 0 0 / 0.45);
+
   --font-display: 'Spotter Display', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-text: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -66,6 +79,17 @@
   --danger: #b92718;
   --on-danger: #ffffff;
   --focus: #12110d;
+
+  --figure-body: #dddcd6;
+  --figure-skin: #cbcac3;
+  --figure-silhouette: #b9b8b1;
+  --figure-edge: #9e9d95;
+  --figure-level-1: #ffeea0;
+  --figure-level-2: #ffd84a;
+  --figure-level-3: #f5b300;
+  --figure-level-4: #d98600;
+  --figure-light: rgb(255 255 255 / 0.55);
+  --figure-shade: rgb(0 0 0 / 0.16);
 }
 
 *,
@@ -1107,4 +1131,305 @@ a {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Figura del cuerpo: frente y espalda siempre una al lado de la otra, cada una a la mitad del ancho */
+.body-figure {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+.body-figure__side {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  min-width: 0;
+}
+.body-figure__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.body-figure__caption {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.body-figure__base,
+.body-figure__overlay {
+  pointer-events: none;
+}
+.body-figure__silhouette {
+  fill: var(--figure-silhouette);
+}
+.body-figure__edge {
+  fill: none;
+  stroke: var(--figure-edge);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.body-figure__skin {
+  fill: var(--figure-skin);
+}
+.body-figure__light {
+  stop-color: var(--figure-light);
+}
+.body-figure__light--clear {
+  stop-opacity: 0;
+}
+.body-figure__shade {
+  stop-color: var(--figure-shade);
+}
+.body-figure__detail {
+  fill: none;
+  stroke: var(--figure-edge);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.body-figure__selection {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.body-muscle {
+  cursor: pointer;
+  outline: none;
+}
+.body-muscle__fill {
+  fill: var(--tone);
+  transition: fill var(--motion);
+}
+.body-muscle:hover .body-muscle__fill {
+  filter: brightness(1.12);
+}
+/* Con el teclado, el músculo con el foco se marca con un contorno grueso */
+.body-muscle:focus-visible .body-muscle__volume {
+  stroke: var(--focus);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* El color de cada tono, para la figura y para los cuadrados de la leyenda */
+.tone--none {
+  --tone: var(--figure-body);
+}
+.tone--level1 {
+  --tone: var(--figure-level-1);
+}
+.tone--level2 {
+  --tone: var(--figure-level-2);
+}
+.tone--level3 {
+  --tone: var(--figure-level-3);
+}
+.tone--level4 {
+  --tone: var(--figure-level-4);
+}
+.swatch {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--tone);
+}
+
+/* Leyenda de la figura: la escala de tonos y los grupos */
+.muscle-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+.muscle-scale li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.muscle-groups {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+.muscle-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion),
+    border-color var(--motion);
+}
+.muscle-group:hover {
+  background: var(--surface-raised);
+}
+.muscle-group.is-active {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+}
+.muscle-group__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.muscle-group__value {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.muscle-group__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+}
+
+/* El detalle de un grupo, al pulsar un músculo */
+.muscle-detail {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.muscle-detail__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.muscle-detail__close {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  font-family: var(--font-text);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.muscle-detail .stats {
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+.muscle-detail .stat__value {
+  font-size: 1.25rem;
+}
+.muscle-detail__exercises {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+.muscle-detail__exercises li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.muscle-detail__exercises li:last-child {
+  border-bottom: 0;
+}
+
+/* Detalle de un entrenamiento */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--ink);
+}
+.session-detail__header {
+  display: grid;
+  gap: var(--space-2);
+}
+.session-detail {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .session-detail {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+.muscles-card {
+  justify-items: stretch;
+  gap: var(--space-4);
+}
+.session-exercises {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+.session-exercise {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.session-exercise:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.session-exercise__sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.session-exercise__sets li {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.card__link:hover h3 {
+  color: var(--spot-text);
+}
+
+@media (max-width: 640px) {
+  .muscles-card {
+    padding: var(--space-4);
+  }
+  .body-figure {
+    gap: var(--space-2);
+  }
 }
