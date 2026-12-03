@@ -160,6 +160,9 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
+  mySession: (id: string) =>
+    request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
   createMyWorkout: (name: string) =>
     request<{ workout: Workout }>('/users/me/workouts', {
       method: 'POST',

@@ -10,6 +10,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { RoutineEditPage } from './pages/RoutineEditPage';
 import { RoutinesPage } from './pages/RoutinesPage';
+import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/rutinas/:id" element={<RoutineEditPage />} />
           <Route path="/calendario" element={<CalendarPage />} />
           <Route path="/progreso" element={<ProgressPage />} />
+          <Route path="/progreso/:id" element={<SessionDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/rutinas" replace />} />
