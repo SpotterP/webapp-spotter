@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { RoutineHistory } from '../components/RoutineHistory';
 import { useI18n } from '../i18n';
 import type { Exercise } from '../types';
 import {
@@ -243,6 +244,9 @@ export function RoutineEditPage() {
           </div>
         </form>
       )}
+
+      {/* El historial de esta rutina: lo que levantó las veces anteriores */}
+      {loaded && id && <RoutineHistory workoutId={id} />}
 
       <ExercisePicker
         open={picking}

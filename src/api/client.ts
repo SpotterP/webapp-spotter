@@ -171,6 +171,9 @@ export const api = {
   copyWorkoutTemplate: (id: string) =>
     request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
+  workoutHistory: (id: string) =>
+    request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),
   exercise: (id: string) => request<{ exercise: Exercise }>(`/exercises/${id}`),
   updateMyWorkout: (
     id: string,
