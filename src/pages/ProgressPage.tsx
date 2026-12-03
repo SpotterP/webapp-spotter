@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
-import { PeriodMusclesCard } from '../components/PeriodMusclesCard';
+import { MusclesCard } from '../components/MusclesCard';
 import { useI18n } from '../i18n';
 import type { MessageKey } from '../i18n';
 import type { Progress, TrainingSession } from '../types';
@@ -98,8 +98,9 @@ export function ProgressPage() {
             </li>
           </ul>
 
-          {/* Músculos trabajados en la semana o el mes, en la figura del cuerpo. Se vuelven a pedir cuando cambia el progreso */}
-          <PeriodMusclesCard refreshKey={progress} />
+          {/* La figura del cuerpo, con dos pestañas: músculos trabajados en la semana o el mes, y recuperación por el
+              tiempo desde su último entrenamiento. Se vuelven a pedir cuando cambia el progreso */}
+          <MusclesCard refreshKey={progress} />
 
           {/* Récords y evolución del ejercicio que se elija. Se vuelve a pedir cada vez que cambia el progreso */}
           {progress.exercises.length > 0 && (

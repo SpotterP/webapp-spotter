@@ -43,6 +43,10 @@
   --figure-level-4: #ffd84a;
   --figure-light: rgb(255 255 255 / 0.16);
   --figure-shade: rgb(0 0 0 / 0.45);
+  /* Recuperación: rojo, naranja y verde que se distinguen entre sí y del gris */
+  --recovery-loaded: #ff5f52;
+  --recovery-almost: #ffa133;
+  --recovery-recovered: #3fcf8e;
 
   --font-display: 'Spotter Display', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-text: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -90,6 +94,9 @@
   --figure-level-4: #d98600;
   --figure-light: rgb(255 255 255 / 0.55);
   --figure-shade: rgb(0 0 0 / 0.16);
+  --recovery-loaded: #d7301f;
+  --recovery-almost: #ee8a00;
+  --recovery-recovered: #1e9e5e;
 }
 
 *,
@@ -1233,6 +1240,15 @@ a {
 .tone--level4 {
   --tone: var(--figure-level-4);
 }
+.tone--loaded {
+  --tone: var(--recovery-loaded);
+}
+.tone--almost {
+  --tone: var(--recovery-almost);
+}
+.tone--recovered {
+  --tone: var(--recovery-recovered);
+}
 .swatch {
   flex: none;
   display: inline-block;
@@ -1336,10 +1352,15 @@ a {
 }
 .muscle-detail .stats {
   margin: 0;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
-.muscle-detail .stat__value {
-  font-size: 1.25rem;
+.muscle-detail .stat {
+  min-width: 0;
+  padding: var(--space-3);
+}
+.muscle-detail .stats--compact .stat__value {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
 }
 .muscle-detail__exercises {
   display: grid;
@@ -1447,6 +1468,26 @@ a {
   gap: var(--space-3) var(--space-4);
   width: 100%;
 }
+/* Las dos pestañas de la figura, una encima de la otra en la misma celda: la tarjeta mide lo que la más alta y no
+   salta al cambiar. La que no se ve se esconde con visibility, que también la saca del teclado y del lector */
+.muscles-panels {
+  display: grid;
+  width: 100%;
+}
+.muscles-panel {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.muscles-panel.is-hidden {
+  visibility: hidden;
+}
+/* La explicación de Recuperación ocupa lo mismo que la fila Semana / Mes: la figura no se mueve al cambiar */
+.muscles-panel__intro {
+  min-height: 2.5rem;
+}
 .period-muscles__body {
   display: grid;
   gap: var(--space-6);
@@ -1473,6 +1514,50 @@ a {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* Recuperación muscular: cada estado lleva su icono además del color */
+.recovery-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--tone);
+}
+.recovery-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.recovery-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.recovery-group__state {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+.recovery-group__state strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.recovery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--tone);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 /* Historial de una rutina: una tarjeta por entrenamiento, con la fecha y los ejercicios */
