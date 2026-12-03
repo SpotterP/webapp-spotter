@@ -74,6 +74,7 @@ export const es = {
   'errors.createRoutine': 'No se ha podido crear la rutina',
   'errors.deleteRoutine': 'No se ha podido borrar la rutina',
   'errors.loadRoutine': 'No se ha podido cargar la rutina',
+  'errors.loadHistory': 'No se ha podido cargar el historial',
   'errors.saveRoutine': 'No se han podido guardar los cambios',
   'errors.loadCatalog': 'No se ha podido cargar el catálogo',
 
@@ -188,6 +189,9 @@ export const es = {
   'edit.saved': 'Cambios guardados.',
   'edit.save': 'Guardar cambios',
   'edit.saving': 'Guardando…',
+
+  'history.title': 'Historial',
+  'history.empty': 'Todavía no has hecho esta rutina. Cuando la hagas, aquí verás el peso de cada ejercicio.',
 
   'picker.title': 'Añadir ejercicio',
   'picker.search': 'Buscar',

@@ -75,6 +75,7 @@ export const ca: Record<MessageKey, string> = {
   'errors.createRoutine': "No s'ha pogut crear la rutina",
   'errors.deleteRoutine': "No s'ha pogut esborrar la rutina",
   'errors.loadRoutine': "No s'ha pogut carregar la rutina",
+  'errors.loadHistory': "No s'ha pogut carregar l'historial",
   'errors.saveRoutine': "No s'han pogut desar els canvis",
   'errors.loadCatalog': "No s'ha pogut carregar el catàleg",
 
@@ -189,6 +190,9 @@ export const ca: Record<MessageKey, string> = {
   'edit.saved': 'Canvis desats.',
   'edit.save': 'Desa els canvis',
   'edit.saving': 'Desant…',
+
+  'history.title': 'Historial',
+  'history.empty': "Encara no has fet aquesta rutina. Quan la facis, aquí veuràs el pes de cada exercici.",
 
   'picker.title': 'Afegeix un exercici',
   'picker.search': 'Cerca',
