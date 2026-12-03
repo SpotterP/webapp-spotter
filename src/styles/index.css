@@ -1474,3 +1474,38 @@ a {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* Historial de una rutina: una tarjeta por entrenamiento, con la fecha y los ejercicios */
+.history {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 720px;
+  margin-top: var(--space-8);
+}
+.history__list,
+.history__exercises {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history__item {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.history__date {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+.history__exercises li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.history__name {
+  font-weight: 600;
+}

@@ -74,6 +74,7 @@ export const en: Record<MessageKey, string> = {
   'errors.createRoutine': 'Could not create the routine',
   'errors.deleteRoutine': 'Could not delete the routine',
   'errors.loadRoutine': 'Could not load the routine',
+  'errors.loadHistory': 'Could not load the history',
   'errors.saveRoutine': 'Could not save the changes',
   'errors.loadCatalog': 'Could not load the catalogue',
 
@@ -188,6 +189,9 @@ export const en: Record<MessageKey, string> = {
   'edit.saved': 'Changes saved.',
   'edit.save': 'Save changes',
   'edit.saving': 'Saving…',
+
+  'history.title': 'History',
+  'history.empty': "You haven't done this routine yet. Once you do, you'll see the weight of each exercise here.",
 
   'picker.title': 'Add exercise',
   'picker.search': 'Search',
