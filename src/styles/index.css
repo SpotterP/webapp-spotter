@@ -1433,3 +1433,44 @@ a {
     gap: var(--space-2);
   }
 }
+
+/* Músculos trabajados en Progreso: la figura a un lado y la leyenda al otro en pantallas anchas */
+.period-muscles {
+  max-width: none;
+  margin-top: var(--space-8);
+}
+.period-muscles__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  width: 100%;
+}
+.period-muscles__body {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+.period-muscles__figure,
+.period-muscles__side {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .period-muscles__body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
