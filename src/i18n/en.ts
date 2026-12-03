@@ -270,6 +270,10 @@ export const en: Record<MessageKey, string> = {
   'muscles.notTrainedMonth': "You haven't worked this group this month.",
   'muscles.lastDate': 'Last time',
   'muscles.retry': 'Try again',
+  'muscles.heading': 'Muscles',
+  'muscles.mode': 'What to show on the figure',
+  'muscles.modeTrained': 'Trained',
+  'muscles.modeRecovery': 'Recovery',
 
   'recovery.title': 'Muscle recovery',
   'recovery.intro': 'Based on the hours since you last trained each group (last 7 days).',

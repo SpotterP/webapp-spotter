@@ -269,6 +269,10 @@ export const es = {
   'muscles.notTrainedMonth': 'No has trabajado este grupo este mes.',
   'muscles.lastDate': 'Última vez',
   'muscles.retry': 'Reintentar',
+  'muscles.heading': 'Músculos',
+  'muscles.mode': 'Qué ver en la figura',
+  'muscles.modeTrained': 'Trabajados',
+  'muscles.modeRecovery': 'Recuperación',
 
   'recovery.title': 'Recuperación muscular',
   'recovery.intro': 'Según las horas que han pasado desde la última vez que entrenaste cada grupo (últimos 7 días).',

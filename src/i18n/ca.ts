@@ -270,6 +270,10 @@ export const ca: Record<MessageKey, string> = {
   'muscles.notTrainedMonth': 'No has treballat aquest grup aquest mes.',
   'muscles.lastDate': 'Última vegada',
   'muscles.retry': 'Torna-ho a provar',
+  'muscles.heading': 'Músculs',
+  'muscles.mode': 'Què veure a la figura',
+  'muscles.modeTrained': 'Treballats',
+  'muscles.modeRecovery': 'Recuperació',
 
   'recovery.title': 'Recuperació muscular',
   'recovery.intro': "Segons les hores que han passat des de l'última vegada que vas entrenar cada grup (últims 7 dies).",
