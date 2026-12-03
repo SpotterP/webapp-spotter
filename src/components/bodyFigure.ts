@@ -110,9 +110,13 @@ export function intensityRanges(period: IntensityPeriod): string[] {
   return steps.map((step, index) => (index < steps.length - 1 ? `${step}-${steps[index + 1] - 1}` : `${step}+`));
 }
 
-// Los tonos con que se puede pintar un grupo en la figura. Modo "entrenado": 4 tonos del amarillo de Spotter,
-// del más suave al más fuerte. Un grupo sin tono se ve en gris. Los colores están en src/styles/index.css (--figure-*)
-export type BodyTone = 'level1' | 'level2' | 'level3' | 'level4';
+// Los tonos con que se puede pintar un grupo en la figura. Un grupo sin tono se ve en gris.
+// Los colores están en src/styles/index.css (--figure-*), para el tema claro y el oscuro.
+// Modo "entrenado": 4 tonos del amarillo de Spotter, del más suave al más fuerte
+export type TrainedTone = 'level1' | 'level2' | 'level3' | 'level4';
+// Modo "recuperación": rojo (cargado), naranja (casi recuperado) y verde (recuperado)
+export type RecoveryTone = 'loaded' | 'almost' | 'recovered';
+export type BodyTone = TrainedTone | RecoveryTone;
 
 // El tono "entrenado" de cada grupo según sus series. Los grupos sin series y el cardio (sin músculo) no salen
 export function trainedTones(
