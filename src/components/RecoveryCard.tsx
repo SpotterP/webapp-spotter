@@ -13,6 +13,10 @@ import { MuscleDetail } from './MuscleDetail';
 interface RecoveryCardProps {
   // Cambia cada vez que se vuelve a pedir el progreso (al llegar un entrenamiento nuevo): se recalcula
   refreshKey: unknown;
+  // Es una pestaña de MusclesCard: su id, el de la pestaña que la nombra y si es la que se ve
+  id: string;
+  tabId: string;
+  active: boolean;
 }
 
 interface Selection {
@@ -61,11 +65,11 @@ export function RecoveryIcon({ state }: { state: RecoveryState }) {
   );
 }
 
-// Recuperación muscular en Progreso: la figura del cuerpo con cada grupo en rojo (cargado), naranja (casi
+// Recuperación muscular en Progreso (pestaña "Recuperación" de MusclesCard): la figura del cuerpo con cada grupo en rojo (cargado), naranja (casi
 // recuperado), verde (recuperado) o gris (sin entrenar en 7 días), según las horas que han pasado desde la última
 // vez que se entrenó (src/pages/recovery.ts). Los datos son los de los últimos 7 días de
 // GET /users/me/progress/muscles; no depende del selector Semana / Mes.
-export function RecoveryCard({ refreshKey }: RecoveryCardProps) {
+export function RecoveryCard({ refreshKey, id, tabId, active }: RecoveryCardProps) {
   const { t, lang } = useI18n();
   const locale = LANGUAGES[lang].locale;
   // Los datos y el momento en que se pidieron: los estados se calculan con esa hora
@@ -127,15 +131,8 @@ export function RecoveryCard({ refreshKey }: RecoveryCardProps) {
     new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <section className="card muscles-card period-muscles" aria-labelledby="recovery-title">
-      <div className="period-muscles__header">
-        <div>
-          <h2 id="recovery-title" className="display-sm">
-            {t('recovery.title')}
-          </h2>
-          <p className="body-sm muted">{t('recovery.intro')}</p>
-        </div>
-      </div>
+    <div className={`muscles-panel${active ? '' : ' is-hidden'}`} role="tabpanel" id={id} aria-labelledby={tabId}>
+      <p className="body-sm muted muscles-panel__intro">{t('recovery.intro')}</p>
 
       {error && (
         <div className="notice notice--error" role="alert">
@@ -224,6 +221,6 @@ export function RecoveryCard({ refreshKey }: RecoveryCardProps) {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

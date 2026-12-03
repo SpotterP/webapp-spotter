@@ -1468,6 +1468,26 @@ a {
   gap: var(--space-3) var(--space-4);
   width: 100%;
 }
+/* Las dos pestañas de la figura, una encima de la otra en la misma celda: la tarjeta mide lo que la más alta y no
+   salta al cambiar. La que no se ve se esconde con visibility, que también la saca del teclado y del lector */
+.muscles-panels {
+  display: grid;
+  width: 100%;
+}
+.muscles-panel {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.muscles-panel.is-hidden {
+  visibility: hidden;
+}
+/* La explicación de Recuperación ocupa lo mismo que la fila Semana / Mes: la figura no se mueve al cambiar */
+.muscles-panel__intro {
+  min-height: 2.5rem;
+}
 .period-muscles__body {
   display: grid;
   gap: var(--space-6);

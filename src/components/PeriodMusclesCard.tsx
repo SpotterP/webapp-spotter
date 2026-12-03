@@ -14,6 +14,10 @@ interface PeriodMusclesCardProps {
   // Cambia cada vez que se vuelve a pedir el progreso (por ejemplo, al llegar un entrenamiento nuevo):
   // entonces los músculos se piden otra vez
   refreshKey: unknown;
+  // Es una pestaña de MusclesCard: su id, el de la pestaña que la nombra y si es la que se ve
+  id: string;
+  tabId: string;
+  active: boolean;
 }
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
@@ -22,11 +26,11 @@ interface Selection {
   muscle?: MuscleId;
 }
 
-// Músculos trabajados en Progreso: selector Semana / Mes, la figura del cuerpo con cada grupo en amarillo según
+// Músculos trabajados en Progreso (pestaña "Trabajados" de MusclesCard): selector Semana / Mes, la figura del cuerpo con cada grupo en amarillo según
 // sus series en el periodo, la leyenda y, al pulsar un músculo, el detalle de su grupo. Los datos vienen de
 // GET /users/me/progress/muscles, con el periodo en la hora del navegador.
 // Si falla una recarga, se sigue enseñando lo último que se cargó.
-export function PeriodMusclesCard({ refreshKey }: PeriodMusclesCardProps) {
+export function PeriodMusclesCard({ refreshKey, id, tabId, active }: PeriodMusclesCardProps) {
   const { t, lang } = useI18n();
   const locale = LANGUAGES[lang].locale;
   const [period, setPeriod] = useState<MusclePeriod>('week');
@@ -100,14 +104,9 @@ export function PeriodMusclesCard({ refreshKey }: PeriodMusclesCardProps) {
   const selectedMuscles = selection ? (selection.muscle ? [selection.muscle] : musclesOf(selection.category)) : [];
 
   return (
-    <section className="card muscles-card period-muscles" aria-labelledby="period-muscles-title">
+    <div className={`muscles-panel${active ? '' : ' is-hidden'}`} role="tabpanel" id={id} aria-labelledby={tabId}>
       <div className="period-muscles__header">
-        <div>
-          <h2 id="period-muscles-title" className="display-sm">
-            {t('muscles.title')}
-          </h2>
-          {rangeText && <p className="body-sm muted">{rangeText}</p>}
-        </div>
+        <p className="body-sm muted">{rangeText}</p>
         <div className="segmented" role="group" aria-label={t('muscles.period')}>
           {(['week', 'month'] as const).map((option) => (
             <button
@@ -178,6 +177,6 @@ export function PeriodMusclesCard({ refreshKey }: PeriodMusclesCardProps) {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
