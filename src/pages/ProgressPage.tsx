@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
 import { useI18n } from '../i18n';
+import type { MessageKey } from '../i18n';
 import type { Progress, TrainingSession } from '../types';
 
 // Las series de un ejercicio, por ejemplo "10 × 60 kg · 8 × 65 kg"
@@ -18,6 +20,8 @@ export function ProgressPage() {
   // Nombre de cada rutina por su id, para enseñar la rutina de cada entrenamiento
   const [workoutNames, setWorkoutNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  // Un aviso que llega de otra pantalla, por ejemplo al abrir un entrenamiento que no existe
+  const notice = (useLocation().state as { notice?: MessageKey } | null)?.notice;
 
   // Pide el resumen, los entrenamientos y los nombres de las rutinas a la vez
   const load = useCallback(
@@ -64,6 +68,11 @@ export function ProgressPage() {
     <>
       <h1 className="display-lg">{t('progress.title')}</h1>
 
+      {notice && (
+        <p className="notice notice--error" role="alert">
+          {t(notice)}
+        </p>
+      )}
       {error && (
         <p className="notice notice--error" role="alert">
           {error}
@@ -116,16 +125,19 @@ export function ProgressPage() {
             <ul className="cards">
               {sessions.map((session) => (
                 <li key={session._id} className="card">
-                  <h3 className="display-sm">{routineName(session)}</h3>
-                  <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
-                  {session.exercises
-                    .filter((item) => item.exercise)
-                    .map((item) => (
-                      <p key={item.exercise!._id} className="body-sm">
-                        <strong>{item.exercise!.name}</strong>
-                        {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
-                      </p>
-                    ))}
+                  {/* Cada entrenamiento abre su detalle, con los músculos trabajados */}
+                  <Link to={`/progreso/${session._id}`} className="card__link">
+                    <h3 className="display-sm">{routineName(session)}</h3>
+                    <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
+                    {session.exercises
+                      .filter((item) => item.exercise)
+                      .map((item) => (
+                        <p key={item.exercise!._id} className="body-sm">
+                          <strong>{item.exercise!.name}</strong>
+                          {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
+                        </p>
+                      ))}
+                  </Link>
                 </li>
               ))}
             </ul>
