@@ -7,6 +7,7 @@ import type {
   ExerciseStats,
   LoginResponse,
   PageInfo,
+  PeriodMuscles,
   Progress,
   TrainingSession,
   User,
@@ -157,6 +158,11 @@ export const api = {
   // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
   exerciseStats: (exerciseId: string) =>
     request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
+  // Los músculos trabajados entre `from` (incluido) y `to` (excluido). El periodo se calcula en la hora del navegador
+  muscles: (from: Date, to: Date) =>
+    request<{ muscles: PeriodMuscles }>(
+      `/users/me/progress/muscles?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
+    ),
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
