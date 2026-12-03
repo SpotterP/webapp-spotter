@@ -127,3 +127,22 @@ export interface WorkoutTemplate {
   description?: string;
   exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
 }
+
+// Un grupo muscular trabajado en un periodo (GET /users/me/progress/muscles): sus series, su volumen
+// (repeticiones × peso), la última vez que se entrenó y los ejercicios que lo trabajaron
+export interface MuscleGroup {
+  category: ExerciseCategory;
+  sets: number;
+  volume: number;
+  lastDate: string;
+  exercises: Array<{ _id: string; name: string; sets: number }>;
+}
+
+// Los músculos trabajados entre `from` (incluido) y `to` (excluido). Cada grupo sale una sola vez,
+// de más a menos series. Sin entrenamientos, `groups` va vacío
+export interface PeriodMuscles {
+  from: string;
+  to: string;
+  totalSessions: number;
+  groups: MuscleGroup[];
+}
