@@ -243,6 +243,8 @@ export const es = {
 
   'session.back': 'Volver a Progreso',
   'session.duration': '{n} min',
+  'session.rating': 'Valoración: {n} de 5',
+  'session.note': 'Nota',
   'session.exercises': 'Ejercicios',
   'session.noExercises': 'Este entrenamiento no tiene ejercicios.',
   'session.notFound': 'No encontramos ese entrenamiento.',

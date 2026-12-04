@@ -97,6 +97,9 @@ export interface TrainingSession {
   startedAt: string;
   finishedAt: string;
   exercises: SessionExercise[];
+  /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
+  note?: string;
+  rating?: number;
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
