@@ -8,6 +8,7 @@ import { MuscleDetail } from '../components/MuscleDetail';
 import { IntensityScale, TrainedGroupList } from '../components/TrainedLegend';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
+import { ratingStars } from './sessionFeel';
 import { sessionGroups } from './sessionMuscles';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
@@ -104,6 +105,18 @@ export function SessionDetailPage() {
           {formatDateTime(session.startedAt)} · {t('session.duration', { n: minutes })}
         </p>
       </header>
+
+      {/* La valoración y la nota, solo si el entrenamiento las tiene (los antiguos no) */}
+      {(session.rating || session.note) && (
+        <section className="card session-feel" aria-label={t('session.note')}>
+          {session.rating && (
+            <p className="session-feel__stars" role="img" aria-label={t('session.rating', { n: session.rating })}>
+              {ratingStars(session.rating)}
+            </p>
+          )}
+          {session.note && <p className="session-feel__note">{session.note}</p>}
+        </section>
+      )}
 
       <div className="session-detail">
         <section className="card muscles-card" aria-labelledby="session-muscles">

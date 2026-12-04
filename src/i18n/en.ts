@@ -244,6 +244,8 @@ export const en: Record<MessageKey, string> = {
 
   'session.back': 'Back to Progress',
   'session.duration': '{n} min',
+  'session.rating': 'Rating: {n} out of 5',
+  'session.note': 'Note',
   'session.exercises': 'Exercises',
   'session.noExercises': 'This workout has no exercises.',
   'session.notFound': "We can't find that workout.",

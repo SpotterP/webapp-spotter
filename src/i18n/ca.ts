@@ -244,6 +244,8 @@ export const ca: Record<MessageKey, string> = {
 
   'session.back': 'Torna a Progrés',
   'session.duration': '{n} min',
+  'session.rating': 'Valoració: {n} de 5',
+  'session.note': 'Nota',
   'session.exercises': 'Exercicis',
   'session.noExercises': 'Aquest entrenament no té exercicis.',
   'session.notFound': 'No trobem aquest entrenament.',
