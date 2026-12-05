@@ -210,6 +210,9 @@ export const ca: Record<MessageKey, string> = {
   'picker.prev': 'Anterior',
   'picker.next': 'Següent',
   'picker.page': 'Pàgina {page} de {total}',
+  'media.alt': 'Com es fa «{name}»',
+  'media.none': 'Aquest exercici no té imatge',
+  'media.error': 'No s\'ha pogut carregar la imatge',
 
   'category.CHEST': 'Pit',
   'category.BACK': 'Esquena',

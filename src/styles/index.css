@@ -1664,3 +1664,39 @@ a {
   padding: 0;
   list-style: none;
 }
+
+/* Foto o GIF de un ejercicio: con hueco y nombre cuando no hay imagen o falla */
+.exercise-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.exercise-media--large {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+}
+.exercise-media--thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.exercise-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exercise-media__placeholder {
+  padding: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.exercise-media--large .exercise-media__placeholder {
+  font-size: 1rem;
+}
