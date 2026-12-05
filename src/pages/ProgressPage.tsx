@@ -155,6 +155,9 @@ export function ProgressPage() {
                         <p key={item.exercise!._id} className="body-sm">
                           <strong>{item.exercise!.name}</strong>
                           {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
+                          {typeof item.caloriesBurned === 'number' && (
+                            <span className="muted"> · {t('progress.calories', { n: item.caloriesBurned })}</span>
+                          )}
                         </p>
                       ))}
                   </Link>

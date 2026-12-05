@@ -99,6 +99,8 @@ export interface SessionExercise {
   /** Es null si el ejercicio ya no existe en el catálogo. */
   exercise: Exercise | null;
   sets: SessionSet[];
+  /** Calorías aproximadas de este ejercicio. Es null si el usuario no ha puesto su peso. */
+  caloriesBurned?: number | null;
 }
 
 /** Un entrenamiento realizado (GET /users/me/sessions). */
