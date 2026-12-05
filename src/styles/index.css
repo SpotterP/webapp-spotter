@@ -825,6 +825,7 @@ a {
 .exercise-row__name {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
