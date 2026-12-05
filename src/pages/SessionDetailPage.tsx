@@ -1,0 +1,198 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { api, ApiError } from '../api/client';
+import { BodyMuscles } from '../components/BodyMuscles';
+import { BODY_MUSCLES, musclesOf, trainedTones } from '../components/bodyFigure';
+import type { MuscleId } from '../components/bodyFigure';
+import { MuscleDetail } from '../components/MuscleDetail';
+import { IntensityScale, TrainedGroupList } from '../components/TrainedLegend';
+import { LANGUAGES, useI18n } from '../i18n';
+import type { ExerciseCategory, TrainingSession } from '../types';
+import { ratingStars } from './sessionFeel';
+import { sessionGroups } from './sessionMuscles';
+
+// Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
+interface Selection {
+  category: ExerciseCategory;
+  muscle?: MuscleId;
+}
+
+// El detalle de un entrenamiento hecho (GET /users/me/sessions/:id): la fecha, la rutina, los ejercicios con
+// sus series y la figura del cuerpo con los músculos que se trabajaron, en amarillo según las series de cada
+// grupo (los mismos tonos que la semana: 1, 4, 7 y 10 series). Si el entrenamiento no existe o es de otro
+// usuario, se vuelve a Progreso con un aviso.
+export function SessionDetailPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const { t, lang, formatDateTime } = useI18n();
+  const [session, setSession] = useState<TrainingSession | null>(null);
+  const [routine, setRoutine] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.mySession(id), api.myWorkouts()])
+      .then(([{ session }, { workouts }]) => {
+        if (cancelled) return;
+        // Sin rutina, es un entrenamiento libre. Si tiene rutina pero ya no está en la lista, es que se borró
+        const name = session.workout ? workouts.find((workout) => workout._id === session.workout)?.name : null;
+        setRoutine(session.workout ? (name ?? t('progress.deleted')) : t('progress.free'));
+        setSession(session);
+        setSelection(null);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        // 404: no existe o es de otro usuario. 400: el id de la URL no es un id válido
+        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) {
+          navigate('/progreso', { replace: true, state: { notice: 'session.notFound' } });
+          return;
+        }
+        setError(e instanceof ApiError ? e.message : t('errors.loadSession'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate, t]);
+
+  const groups = useMemo(() => (session ? sessionGroups(session) : []), [session]);
+  const tones = useMemo(() => trainedTones(groups, 'week'), [groups]);
+  const number = useMemo(() => new Intl.NumberFormat(LANGUAGES[lang].locale, { maximumFractionDigits: 1 }), [lang]);
+
+  const sets = (n: number) => t(n === 1 ? 'progress.stats.setOne' : 'progress.stats.setMany', { n });
+  const setsOf = (category: ExerciseCategory) => groups.find((group) => group.category === category)?.sets ?? 0;
+
+  function describe(muscle: MuscleId) {
+    const category = BODY_MUSCLES[muscle];
+    const done = setsOf(category);
+    return t('muscles.aria', {
+      muscle: t(`body.muscle.${muscle}`),
+      group: t(`category.${category}`),
+      value: done > 0 ? sets(done) : t('muscles.untrained'),
+    });
+  }
+
+  const back = (
+    <Link to="/progreso" className="back-link">
+      <span aria-hidden="true">←</span> {t('session.back')}
+    </Link>
+  );
+
+  if (error) {
+    return (
+      <>
+        {back}
+        <p className="notice notice--error" role="alert">
+          {error}
+        </p>
+      </>
+    );
+  }
+  if (!session) return <p className="muted">{t('common.loading')}</p>;
+
+  const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
+  const exercises = session.exercises.filter((item) => item.exercise);
+  const selectedGroup = selection ? groups.find((group) => group.category === selection.category) : undefined;
+  // Se marca el músculo pulsado, o todos los del grupo si se eligió en la lista
+  const selectedMuscles = selection ? (selection.muscle ? [selection.muscle] : musclesOf(selection.category)) : [];
+
+  return (
+    <>
+      {back}
+      <header className="session-detail__header">
+        <h1 className="display-lg">{routine}</h1>
+        <p className="muted">
+          {formatDateTime(session.startedAt)} · {t('session.duration', { n: minutes })}
+        </p>
+      </header>
+
+      {/* La valoración y la nota, solo si el entrenamiento las tiene (los antiguos no) */}
+      {(session.rating || session.note) && (
+        <section className="card session-feel" aria-label={t('session.note')}>
+          {session.rating && (
+            <p className="session-feel__stars" role="img" aria-label={t('session.rating', { n: session.rating })}>
+              {ratingStars(session.rating)}
+            </p>
+          )}
+          {session.note && <p className="session-feel__note">{session.note}</p>}
+        </section>
+      )}
+
+      <div className="session-detail">
+        <section className="card muscles-card" aria-labelledby="session-muscles">
+          <h2 id="session-muscles" className="display-sm">
+            {t('session.muscles')}
+          </h2>
+
+          <BodyMuscles
+            tones={tones}
+            selected={selectedMuscles}
+            onSelect={(muscle) => setSelection({ category: BODY_MUSCLES[muscle], muscle })}
+            describe={describe}
+            label={t('session.musclesLabel')}
+          />
+          <IntensityScale period="week" caption={t('session.scale')} />
+
+          {groups.length === 0 ? (
+            <p className="empty">{t('session.noExercises')}</p>
+          ) : (
+            <>
+              <TrainedGroupList
+                groups={groups}
+                tones={tones}
+                active={selection?.category}
+                onSelect={(category) => setSelection({ category })}
+              />
+              {!selection && <p className="body-sm muted">{t('muscles.hint')}</p>}
+            </>
+          )}
+
+          {selection && (
+            <MuscleDetail
+              title={t(`category.${selection.category}`)}
+              subtitle={selection.muscle ? t(`body.muscle.${selection.muscle}`) : undefined}
+              stats={
+                selectedGroup
+                  ? [
+                      { value: number.format(selectedGroup.sets), label: t('muscles.sets') },
+                      { value: `${number.format(selectedGroup.volume)} kg`, label: t('muscles.volume') },
+                    ]
+                  : []
+              }
+              exercises={(selectedGroup?.exercises ?? []).map((exercise) => ({ ...exercise, sets: sets(exercise.sets) }))}
+              empty={selectedGroup ? undefined : t('session.notTrained')}
+              onClose={() => setSelection(null)}
+            />
+          )}
+        </section>
+
+        <section className="card" aria-labelledby="session-exercises">
+          <h2 id="session-exercises" className="display-sm">
+            {t('session.exercises')}
+          </h2>
+          {exercises.length === 0 ? (
+            <p className="muted">{t('session.noExercises')}</p>
+          ) : (
+            <ul className="session-exercises">
+              {exercises.map((item, index) => (
+                <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
+                  <strong>{item.exercise!.name}</strong>
+                  {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
+                  {item.sets.length > 0 && (
+                    <ul className="session-exercise__sets" aria-label={sets(item.sets.length)}>
+                      {item.sets.map((set, setIndex) => (
+                        <li key={setIndex}>
+                          {set.reps} × {number.format(set.weight)} kg
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

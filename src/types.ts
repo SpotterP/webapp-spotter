@@ -78,6 +78,16 @@ export interface Progress {
   exercises: ProgressExercise[];
 }
 
+/** Racha, récords y volumen por semana del usuario (GET /users/me/progress/summary). */
+export interface ProgressSummary {
+  /** Días seguidos entrenando hasta hoy. */
+  streak: number;
+  /** El mejor peso de cada ejercicio, del más alto al más bajo. */
+  records: Array<{ exercise: { _id: string; name: string }; weight: number; date: string }>;
+  /** Lo levantado cada semana (repeticiones × peso), de la más antigua a la más reciente. `weekStart` es el lunes (AAAA-MM-DD). */
+  weeks: Array<{ weekStart: string; volume: number }>;
+}
+
 export interface SessionSet {
   reps: number;
   weight: number;
@@ -97,6 +107,9 @@ export interface TrainingSession {
   startedAt: string;
   finishedAt: string;
   exercises: SessionExercise[];
+  /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
+  note?: string;
+  rating?: number;
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
@@ -126,4 +139,23 @@ export interface WorkoutTemplate {
   name: string;
   description?: string;
   exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
+}
+
+// Un grupo muscular trabajado en un periodo (GET /users/me/progress/muscles): sus series, su volumen
+// (repeticiones × peso), la última vez que se entrenó y los ejercicios que lo trabajaron
+export interface MuscleGroup {
+  category: ExerciseCategory;
+  sets: number;
+  volume: number;
+  lastDate: string;
+  exercises: Array<{ _id: string; name: string; sets: number }>;
+}
+
+// Los músculos trabajados entre `from` (incluido) y `to` (excluido). Cada grupo sale una sola vez,
+// de más a menos series. Sin entrenamientos, `groups` va vacío
+export interface PeriodMuscles {
+  from: string;
+  to: string;
+  totalSessions: number;
+  groups: MuscleGroup[];
 }

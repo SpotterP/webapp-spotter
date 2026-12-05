@@ -7,7 +7,9 @@ import type {
   ExerciseStats,
   LoginResponse,
   PageInfo,
+  PeriodMuscles,
   Progress,
+  ProgressSummary,
   TrainingSession,
   User,
   Workout,
@@ -157,12 +159,22 @@ export const api = {
     request<null>('/users/me/password', { method: 'PUT', body: JSON.stringify(input) }),
   myWorkouts: () => request<{ workouts: Workout[] }>('/users/me/workouts'),
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
+  // La racha de días, el récord de cada ejercicio y lo levantado cada semana
+  progressSummary: () => request<{ summary: ProgressSummary }>('/users/me/progress/summary'),
   // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
   exerciseStats: (exerciseId: string) =>
     request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
+  // Los músculos trabajados entre `from` (incluido) y `to` (excluido). El periodo se calcula en la hora del navegador
+  muscles: (from: Date, to: Date) =>
+    request<{ muscles: PeriodMuscles }>(
+      `/users/me/progress/muscles?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
+    ),
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
+  mySession: (id: string) =>
+    request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
   createMyWorkout: (name: string) =>
     request<{ workout: Workout }>('/users/me/workouts', {
       method: 'POST',
@@ -174,6 +186,9 @@ export const api = {
   copyWorkoutTemplate: (id: string) =>
     request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
+  workoutHistory: (id: string) =>
+    request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),
   exercise: (id: string) => request<{ exercise: Exercise }>(`/exercises/${id}`),
   updateMyWorkout: (
     id: string,
