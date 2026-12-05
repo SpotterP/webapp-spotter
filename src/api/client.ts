@@ -8,6 +8,7 @@ import type {
   Food,
   LoginResponse,
   Meal,
+  MealTime,
   DayMeals,
   PageInfo,
   PeriodMuscles,
@@ -180,7 +181,7 @@ export const api = {
   // Las comidas de un día (AAAA-MM-DD) con el total de calorías
   myMeals: (date: string) => request<DayMeals>(`/users/me/meals?${new URLSearchParams({ date })}`),
   // Apunta una comida: la API calcula las calorías. 404 si el alimento no existe, 422 si los gramos no valen
-  addMeal: (input: { food: string; grams: number; date: string }) =>
+  addMeal: (input: { food: string; grams: number; date: string; mealTime?: MealTime }) =>
     request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),
   deleteMeal: (mealId: string) => request<void>(`/users/me/meals/${mealId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario

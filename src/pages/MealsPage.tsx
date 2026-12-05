@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
-import type { DayMeals, Food } from '../types';
-import { goalStatus, mealCalories, parseGrams, todayLocal } from './mealsMath';
+import { MEAL_TIMES } from '../types';
+import type { DayMeals, Food, MealTime } from '../types';
+import { goalStatus, groupByMealTime, mealCalories, parseGrams, todayLocal } from './mealsMath';
 
 // Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
 export function MealsPage() {
@@ -24,6 +25,8 @@ export function MealsPage() {
   // El alimento elegido y los gramos que escribe
   const [picked, setPicked] = useState<Food | null>(null);
   const [gramsText, setGramsText] = useState('');
+  // La franja donde se apunta. Si no se toca, es snack (igual que en la API)
+  const [mealTime, setMealTime] = useState<MealTime>('snack');
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -93,7 +96,7 @@ export function MealsPage() {
     setFormError(null);
     setBusy(true);
     try {
-      await api.addMeal({ food: picked._id, grams, date });
+      await api.addMeal({ food: picked._id, grams, date, mealTime });
       setPicked(null);
       setGramsText('');
       await loadDay(date);
@@ -184,6 +187,16 @@ export function MealsPage() {
               onChange={(e) => setGramsText(e.target.value)}
             />
           </div>
+          <div className="field">
+            <label htmlFor="meals-time">{t('meals.time')}</label>
+            <select id="meals-time" value={mealTime} onChange={(e) => setMealTime(e.target.value as MealTime)}>
+              {MEAL_TIMES.map((time) => (
+                <option key={time} value={time}>
+                  {t(`meals.time.${time}`)}
+                </option>
+              ))}
+            </select>
+          </div>
           {grams !== null && (
             <p role="status">
               <strong>{t('meals.preview', { n: mealCalories(picked.caloriesPer100g, grams) })}</strong>
@@ -210,19 +223,27 @@ export function MealsPage() {
       {current && current.meals.length === 0 && <p className="empty">{t('meals.empty')}</p>}
       {current && current.meals.length > 0 && (
         <>
-          <ul className="cards meals__list">
-            {current.meals.map((meal) => (
-              <li key={meal._id} className="card card--row">
-                <span>
-                  {meal.food.name} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}</span>
-                </span>
-                <span className="status">{t('meals.kcal', { n: meal.calories })}</span>
-                <button type="button" className="button button--secondary button--small" onClick={() => void onDelete(meal._id)}>
-                  {t('meals.delete')}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {/* Las comidas del día, separadas por franja y con lo que suma cada una */}
+          {groupByMealTime(current.meals).map((group) => (
+            <section key={group.time} aria-labelledby={`meals-group-${group.time}`}>
+              <h3 id={`meals-group-${group.time}`} className="display-sm section-title">
+                {t(`meals.time.${group.time}`)} · {t('meals.kcal', { n: group.calories })}
+              </h3>
+              <ul className="cards meals__list">
+                {group.meals.map((meal) => (
+                  <li key={meal._id} className="card card--row">
+                    <span>
+                      {meal.food.name} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}</span>
+                    </span>
+                    <span className="status">{t('meals.kcal', { n: meal.calories })}</span>
+                    <button type="button" className="button button--secondary button--small" onClick={() => void onDelete(meal._id)}>
+                      {t('meals.delete')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
           <p className="stat__value" aria-live="polite">
             {t('meals.total')}: {t('meals.kcal', { n: current.totalCalories })}
           </p>
