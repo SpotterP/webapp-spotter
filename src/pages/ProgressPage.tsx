@@ -143,6 +143,12 @@ export function ProgressPage() {
                   <Link to={`/progreso/${session._id}`} className="card__link">
                     <h3 className="display-sm">{routineName(session)}</h3>
                     <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
+                    {typeof session.caloriesBurned === 'number' && (
+                      <p className="body-sm">
+                        <strong>{t('progress.calories', { n: session.caloriesBurned })}</strong>{' '}
+                        <span className="muted">{t('progress.caloriesNote')}</span>
+                      </p>
+                    )}
                     {session.exercises
                       .filter((item) => item.exercise)
                       .map((item) => (
@@ -152,6 +158,12 @@ export function ProgressPage() {
                         </p>
                       ))}
                   </Link>
+                  {/* El aviso lleva un enlace, y un enlace no puede ir dentro de otro */}
+                  {typeof session.caloriesBurned !== 'number' && (
+                    <p className="body-sm muted">
+                      {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
