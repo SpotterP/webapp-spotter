@@ -1140,6 +1140,17 @@ a {
   list-style: none;
 }
 
+/* Entrar con Google */
+.google-section {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.google-section__or {
+  margin: 0;
+
 /* Figura del cuerpo: frente y espalda siempre una al lado de la otra, cada una a la mitad del ancho */
 .body-figure {
   display: grid;
