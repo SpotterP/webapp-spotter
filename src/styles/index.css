@@ -1450,20 +1450,33 @@ a {
   padding-bottom: 0;
   border-bottom: 0;
 }
-.session-exercise__sets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
-  list-style: none;
-}
-.session-exercise__sets li {
-  padding: 2px var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--ink-muted);
+.session-exercise__table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+}
+.session-exercise__table th,
+.session-exercise__table td {
+  padding: 2px var(--space-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  text-align: left;
+  font-weight: 400;
+}
+.session-exercise__table thead th {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* La mejor serie del ejercicio */
+.session-exercise__table .is-best th,
+.session-exercise__table .is-best td {
+  color: var(--ink);
+  font-weight: 600;
+}
+.session-exercise__best {
+  color: var(--spot-text);
 }
 .card__link:hover h3 {
   color: var(--spot-text);
