@@ -7,6 +7,8 @@ export interface User {
   role: UserRole;
   /** Peso en kg, si el usuario lo ha puesto. Sirve para calcular las calorías. */
   weightKg?: number;
+  /** Objetivo de calorías al día, si el usuario lo ha puesto. */
+  calorieGoal?: number;
   createdAt?: string;
 }
 
