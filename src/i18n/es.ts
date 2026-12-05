@@ -246,7 +246,6 @@ export const es = {
   'progress.summary.records': 'Récords',
   'progress.summary.weeks': 'Volumen por semana',
   'progress.summary.chart': 'Lo que has levantado cada semana (repeticiones × peso)',
-  'progress.summary.weekOf': 'Semana del {date}',
   'progress.summary.empty': 'Todavía no has entrenado. Haz tu primer entreno y aquí verás tu racha y tus récords.',
   'progress.summary.retry': 'Reintentar',
   'errors.loadSummary': 'No se ha podido cargar tu resumen',

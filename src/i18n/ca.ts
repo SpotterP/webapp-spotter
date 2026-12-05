@@ -247,7 +247,6 @@ export const ca: Record<MessageKey, string> = {
   'progress.summary.records': 'Rècords',
   'progress.summary.weeks': 'Volum per setmana',
   'progress.summary.chart': 'El que has aixecat cada setmana (repeticions × pes)',
-  'progress.summary.weekOf': 'Setmana del {date}',
   'progress.summary.empty': 'Encara no has entrenat. Fes el teu primer entrenament i aquí veuràs la ratxa i els rècords.',
   'progress.summary.retry': 'Torna-ho a provar',
   'errors.loadSummary': "No s'ha pogut carregar el teu resum",

@@ -247,7 +247,6 @@ export const en: Record<MessageKey, string> = {
   'progress.summary.records': 'Records',
   'progress.summary.weeks': 'Volume per week',
   'progress.summary.chart': 'What you have lifted each week (reps × weight)',
-  'progress.summary.weekOf': 'Week of {date}',
   'progress.summary.empty': "You haven't trained yet. Do your first workout and your streak and records will show up here.",
   'progress.summary.retry': 'Try again',
   'errors.loadSummary': 'Could not load your summary',

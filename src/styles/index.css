@@ -1606,3 +1606,29 @@ a {
 .history__name {
   font-weight: 600;
 }
+
+/* Resumen del Progreso: racha, récords y volumen por semana */
+.summary-card {
+  justify-items: stretch;
+  margin-top: var(--space-6);
+  max-width: none;
+}
+.summary-card__streak {
+  margin: var(--space-3) 0 0;
+}
+.summary-card__heading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-weight: 600;
+}
+.summary-card__records {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summary-card__records li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
