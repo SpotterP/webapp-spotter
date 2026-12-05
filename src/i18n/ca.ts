@@ -307,6 +307,8 @@ export const ca: Record<MessageKey, string> = {
   'session.musclesLabel': 'Músculs treballats en aquest entrenament',
   'session.scale': "sèries a l'entrenament",
   'session.notTrained': 'No vas treballar aquest grup en aquest entrenament.',
+  'session.soreness': 'Molèsties',
+  'session.sorenessLevel': '{n} de 5',
   'session.total': 'Total aixecat: {n} kg',
   'session.more': "{n} kg més que l'última vegada",
   'session.less': "{n} kg menys que l'última vegada",

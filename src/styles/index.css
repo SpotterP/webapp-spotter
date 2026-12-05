@@ -1656,3 +1656,11 @@ a {
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+/* Las molestias de un entrenamiento: una línea por grupo */
+.session-soreness {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
