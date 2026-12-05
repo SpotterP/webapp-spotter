@@ -9,6 +9,7 @@ import type {
   PageInfo,
   PeriodMuscles,
   Progress,
+  ProgressSummary,
   TrainingSession,
   User,
   Workout,
@@ -155,6 +156,8 @@ export const api = {
     request<null>('/users/me/password', { method: 'PUT', body: JSON.stringify(input) }),
   myWorkouts: () => request<{ workouts: Workout[] }>('/users/me/workouts'),
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
+  // La racha de días, el récord de cada ejercicio y lo levantado cada semana
+  progressSummary: () => request<{ summary: ProgressSummary }>('/users/me/progress/summary'),
   // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
   exerciseStats: (exerciseId: string) =>
     request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
