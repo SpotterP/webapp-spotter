@@ -203,6 +203,20 @@ export interface FriendsData {
   sent: FriendRequest[];
 }
 
+/** El volumen (repeticiones × peso) de un músculo, el mío y el de mi amiga. */
+export interface MuscleVolume {
+  category: ExerciseCategory;
+  me: number;
+  friend: number;
+}
+
+/** Lo que devuelve GET /users/me/friends/:friendId/compare: la amiga y el volumen de cada músculo. */
+export interface MuscleComparison {
+  friend: Friend;
+  days: number;
+  muscles: MuscleVolume[];
+}
+
 /** Las comidas de un día con el total de calorías. */
 export interface DayMeals {
   date: string;

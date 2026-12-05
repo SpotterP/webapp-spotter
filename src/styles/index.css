@@ -1714,3 +1714,65 @@ a {
   font-family: var(--font-display);
   font-weight: 700;
 }
+
+/* Comparar con una amiga: por cada músculo, una barra mía y otra de mi amiga */
+.compare {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.compare__legend {
+  display: flex;
+  gap: var(--space-4);
+}
+.compare__key::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+}
+.compare__key--me::before {
+  background: var(--spot);
+}
+.compare__key--friend::before {
+  background: var(--success);
+}
+.compare__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare__row {
+  display: grid;
+  gap: var(--space-2);
+}
+.compare__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.compare__bars {
+  display: grid;
+  gap: var(--space-1);
+}
+.compare__line {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+.compare__track {
+  height: 0.75rem;
+}
+.compare__bar {
+  height: 100%;
+  border-radius: 0.375rem;
+}
+.compare__bar--me {
+  background: var(--spot);
+}
+.compare__bar--friend {
+  background: var(--success);
+}
