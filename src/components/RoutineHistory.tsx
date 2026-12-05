@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react';
+import { api, ApiError } from '../api/client';
+import { LANGUAGES, useI18n } from '../i18n';
+import type { TrainingSession } from '../types';
+
+interface RoutineHistoryProps {
+  workoutId: string;
+}
+
+// Historial de una rutina: las veces que se ha hecho, con la fecha y el peso de cada ejercicio
+// (GET /users/me/workouts/:id/history). Así Marta ve lo que levantó la última vez antes de entrenar.
+export function RoutineHistory({ workoutId }: RoutineHistoryProps) {
+  const { t, lang } = useI18n();
+  const locale = LANGUAGES[lang].locale;
+  const [sessions, setSessions] = useState<TrainingSession[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .workoutHistory(workoutId)
+      .then(({ sessions }) => {
+        if (!cancelled) setSessions(sessions);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof ApiError ? e.message : t('errors.loadHistory'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workoutId, t]);
+
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  return (
+    <section className="history" aria-labelledby="history-title">
+      <h2 id="history-title" className="display-sm">
+        {t('history.title')}
+      </h2>
+
+      {error && (
+        <p className="notice notice--error" role="alert">
+          {error}
+        </p>
+      )}
+      {!error && !sessions && <p className="muted">{t('common.loading')}</p>}
+
+      {/* Si nunca ha hecho la rutina, un mensaje en vez de la lista vacía */}
+      {sessions && sessions.length === 0 && <p className="empty">{t('history.empty')}</p>}
+
+      {sessions && sessions.length > 0 && (
+        <ol className="history__list">
+          {sessions.map((session) => (
+            <li key={session._id} className="history__item">
+              <h3 className="history__date">{day(session.startedAt)}</h3>
+              <ul className="history__exercises">
+                {session.exercises.map((item, index) => (
+                  <li key={item.exercise?._id ?? `missing-${index}`}>
+                    <span className="history__name">
+                      {item.exercise?.name ?? t('edit.missingName')}
+                    </span>
+                    {/* Cada serie como "10 × 80 kg" */}
+                    <span className="muted">
+                      {item.sets.map((set) => `${set.reps} × ${set.weight} kg`).join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

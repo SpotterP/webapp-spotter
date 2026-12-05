@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
+import { MusclesCard } from '../components/MusclesCard';
+import { ProgressSummaryCard } from '../components/ProgressSummaryCard';
 import { useI18n } from '../i18n';
+import type { MessageKey } from '../i18n';
 import type { Progress, TrainingSession } from '../types';
 
 // Las series de un ejercicio, por ejemplo "10 × 60 kg · 8 × 65 kg"
@@ -18,6 +22,8 @@ export function ProgressPage() {
   // Nombre de cada rutina por su id, para enseñar la rutina de cada entrenamiento
   const [workoutNames, setWorkoutNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  // Un aviso que llega de otra pantalla, por ejemplo al abrir un entrenamiento que no existe
+  const notice = (useLocation().state as { notice?: MessageKey } | null)?.notice;
 
   // Pide el resumen, los entrenamientos y los nombres de las rutinas a la vez
   const load = useCallback(
@@ -64,15 +70,28 @@ export function ProgressPage() {
     <>
       <h1 className="display-lg">{t('progress.title')}</h1>
 
-      {error && (
+      {notice && (
         <p className="notice notice--error" role="alert">
-          {error}
+          {t(notice)}
         </p>
+      )}
+      {error && (
+        <>
+          <p className="notice notice--error" role="alert">
+            {error}
+          </p>
+          <button type="button" className="button button--secondary" onClick={() => void load()}>
+            {t('progress.summary.retry')}
+          </button>
+        </>
       )}
       {!error && !progress && <p className="muted">{t('common.loading')}</p>}
 
       {progress && (
         <>
+          {/* Arriba del todo: la racha, los récords y el volumen por semana. Se vuelve a pedir cuando cambia el progreso */}
+          <ProgressSummaryCard refreshKey={progress} />
+
           <ul className="stats">
             <li className="stat">
               <span className="stat__value">{progress.totalSessions}</span>
@@ -87,6 +106,10 @@ export function ProgressPage() {
               <span className="stat__label">{t('progress.distinct')}</span>
             </li>
           </ul>
+
+          {/* La figura del cuerpo, con dos pestañas: músculos trabajados en la semana o el mes, y recuperación por el
+              tiempo desde su último entrenamiento. Se vuelven a pedir cuando cambia el progreso */}
+          <MusclesCard refreshKey={progress} />
 
           {/* Récords y evolución del ejercicio que se elija. Se vuelve a pedir cada vez que cambia el progreso */}
           {progress.exercises.length > 0 && (
@@ -116,16 +139,19 @@ export function ProgressPage() {
             <ul className="cards">
               {sessions.map((session) => (
                 <li key={session._id} className="card">
-                  <h3 className="display-sm">{routineName(session)}</h3>
-                  <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
-                  {session.exercises
-                    .filter((item) => item.exercise)
-                    .map((item) => (
-                      <p key={item.exercise!._id} className="body-sm">
-                        <strong>{item.exercise!.name}</strong>
-                        {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
-                      </p>
-                    ))}
+                  {/* Cada entrenamiento abre su detalle, con los músculos trabajados */}
+                  <Link to={`/progreso/${session._id}`} className="card__link">
+                    <h3 className="display-sm">{routineName(session)}</h3>
+                    <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
+                    {session.exercises
+                      .filter((item) => item.exercise)
+                      .map((item) => (
+                        <p key={item.exercise!._id} className="body-sm">
+                          <strong>{item.exercise!.name}</strong>
+                          {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
+                        </p>
+                      ))}
+                  </Link>
                 </li>
               ))}
             </ul>
