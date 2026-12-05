@@ -1140,6 +1140,17 @@ a {
   list-style: none;
 }
 
+/* Comidas: cada alimento y cada comida es una fila ancha, con el nombre a la izquierda y lo demás a la derecha */
+.meals__list {
+  grid-template-columns: 1fr;
+}
+.meals__list .card--row {
+  grid-template-rows: none;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 /* Figura del cuerpo: frente y espalda siempre una al lado de la otra, cada una a la mitad del ancho */
 .body-figure {
   display: grid;
