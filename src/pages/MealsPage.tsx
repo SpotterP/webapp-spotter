@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import type { DayMeals, Food } from '../types';
-import { mealCalories, parseGrams, todayLocal } from './mealsMath';
+import { goalStatus, mealCalories, parseGrams, todayLocal } from './mealsMath';
 
 // Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
 export function MealsPage() {
@@ -11,6 +12,8 @@ export function MealsPage() {
   const [date, setDate] = useState(todayLocal);
   const [day, setDay] = useState<DayMeals | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // El objetivo de calorías al día del usuario. Es null si no lo ha puesto (o si no se ha podido pedir)
+  const [goal, setGoal] = useState<number | null>(null);
 
   // Buscador de alimentos
   const [text, setText] = useState('');
@@ -35,6 +38,14 @@ export function MealsPage() {
         .catch((e) => setError(e instanceof ApiError ? e.message : t('errors.loadMeals'))),
     [t],
   );
+
+  // El objetivo está en el perfil. Si falla, las comidas se ven igual, sin objetivo
+  useEffect(() => {
+    api
+      .me()
+      .then(({ user }) => setGoal(user.calorieGoal ?? null))
+      .catch(() => setGoal(null));
+  }, []);
 
   // Al cambiar el día se vuelven a pedir sus comidas
   useEffect(() => {
@@ -69,6 +80,8 @@ export function MealsPage() {
   }, [search, t]);
 
   const grams = parseGrams(gramsText);
+  // Lo que queda (o lo que se pasa) del objetivo con lo comido ese día
+  const status = goalStatus(current?.totalCalories ?? 0, goal ?? 0);
 
   async function onAdd(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -214,6 +227,17 @@ export function MealsPage() {
             {t('meals.total')}: {t('meals.kcal', { n: current.totalCalories })}
           </p>
         </>
+      )}
+      {/* Cuánto falta para el objetivo, o cuánto se ha pasado. Sin objetivo, un aviso con enlace al perfil */}
+      {current && goal !== null && (
+        <p role="status">
+          <strong>{t(status.kind === 'left' ? 'meals.goalLeft' : 'meals.goalOver', { n: status.n })}</strong>
+        </p>
+      )}
+      {current && goal === null && (
+        <p className="body-sm muted">
+          {t('meals.noGoal')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+        </p>
       )}
     </>
   );

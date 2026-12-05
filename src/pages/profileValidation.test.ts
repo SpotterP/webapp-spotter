@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseWeight, validatePasswordChange, validateProfileForm } from './profileValidation';
+import { parseCalorieGoal, parseWeight, validatePasswordChange, validateProfileForm } from './profileValidation';
 
 describe('validateProfileForm', () => {
   it('acepta un nombre y un email correctos, con espacios a los lados', () => {
@@ -64,5 +64,32 @@ describe('peso en el perfil', () => {
     expect(parseWeight('62,5')).toBe(62.5);
     expect(parseWeight('')).toBeNull();
     expect(parseWeight('abc')).toBeNaN();
+  });
+});
+
+describe('objetivo de calorías', () => {
+  const base = { name: 'Marta', email: 'marta@example.com' };
+
+  it('vacío no se toca y un entero entre 500 y 10000 vale', () => {
+    expect(validateProfileForm({ ...base, calorieGoal: '  ' }).valid).toBe(true);
+    for (const calorieGoal of ['500', '2500', '10000']) {
+      expect(validateProfileForm({ ...base, calorieGoal }).valid).toBe(true);
+    }
+  });
+
+  it('rechaza lo que la API rechazaría', () => {
+    for (const calorieGoal of ['0', '100', '499', '10001', '2500,5', '2500.5', 'mucho', '-2500']) {
+      expect(validateProfileForm({ ...base, calorieGoal })).toEqual({
+        valid: false,
+        field: 'calorieGoal',
+        errorKey: 'profile.calorieGoalInvalid',
+      });
+    }
+  });
+
+  it('parseCalorieGoal convierte lo escrito', () => {
+    expect(parseCalorieGoal('2500')).toBe(2500);
+    expect(parseCalorieGoal('')).toBeNull();
+    expect(parseCalorieGoal('abc')).toBeNaN();
   });
 });

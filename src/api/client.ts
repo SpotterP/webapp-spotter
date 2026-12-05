@@ -150,8 +150,8 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
-  // Edita el nombre, el email y/o el peso (kg) del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
-  updateMe: (input: { name?: string; email?: string; weightKg?: number }) =>
+  // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
+  updateMe: (input: { name?: string; email?: string; weightKg?: number; calorieGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
   // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
   // Si va bien, el servidor cierra todas las sesiones, también esta.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mealCalories, parseGrams, todayLocal } from './mealsMath';
+import { goalStatus, mealCalories, parseGrams, todayLocal } from './mealsMath';
 
 describe('mealCalories', () => {
   it('calcula kcal por 100 g × gramos / 100, redondeando', () => {
@@ -27,5 +27,17 @@ describe('todayLocal', () => {
   it('da AAAA-MM-DD con ceros', () => {
     expect(todayLocal(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
     expect(todayLocal(new Date(2026, 11, 2))).toBe('2026-12-02');
+  });
+});
+
+describe('goalStatus', () => {
+  it('dice lo que queda para el objetivo', () => {
+    expect(goalStatus(1800, 2500)).toEqual({ kind: 'left', n: 700 });
+    expect(goalStatus(2500, 2500)).toEqual({ kind: 'left', n: 0 });
+    expect(goalStatus(0, 2500)).toEqual({ kind: 'left', n: 2500 });
+  });
+
+  it('dice lo que se ha pasado', () => {
+    expect(goalStatus(2800, 2500)).toEqual({ kind: 'over', n: 300 });
   });
 });
