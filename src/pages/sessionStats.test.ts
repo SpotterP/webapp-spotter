@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrainingSession } from '../types';
-import { bestSetIndex, previousSession, sessionVolume, setsVolume } from './sessionStats';
+import { bestSetIndex, previousSession, sessionVolume, setsVolume, sortedSoreness } from './sessionStats';
 
 function session(id: string, startedAt: string, workout?: string, sets = [{ reps: 10, weight: 50 }]): TrainingSession {
   return {
@@ -65,5 +65,29 @@ describe('previousSession', () => {
   it('un entrenamiento libre no se compara', () => {
     const libre = session('5', '2026-03-05T10:00:00Z');
     expect(previousSession(libre, [libre, lunes])).toBeUndefined();
+  });
+});
+
+describe('sortedSoreness', () => {
+  it('pone primero la molestia más fuerte', () => {
+    const s = { ...session('a', '2026-01-01T10:00:00Z'), soreness: [{ category: 'SHOULDERS' as const, level: 2 }, { category: 'CHEST' as const, level: 4 }] };
+
+    expect(sortedSoreness(s).map((item) => item.category)).toEqual(['CHEST', 'SHOULDERS']);
+  });
+
+  it('con el mismo nivel, sigue el orden de los grupos', () => {
+    const s = { ...session('a', '2026-01-01T10:00:00Z'), soreness: [{ category: 'ARMS' as const, level: 3 }, { category: 'BACK' as const, level: 3 }] };
+
+    expect(sortedSoreness(s).map((item) => item.category)).toEqual(['BACK', 'ARMS']);
+  });
+
+  it('un entrenamiento antiguo no trae el campo y no tiene molestias', () => {
+    expect(sortedSoreness(session('a', '2026-01-01T10:00:00Z'))).toEqual([]);
+  });
+
+  it('un nivel 0 no cuenta', () => {
+    const s = { ...session('a', '2026-01-01T10:00:00Z'), soreness: [{ category: 'CHEST' as const, level: 0 }] };
+
+    expect(sortedSoreness(s)).toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
 import { sessionGroups } from './sessionMuscles';
-import { bestSetIndex, previousSession, sessionVolume } from './sessionStats';
+import { bestSetIndex, previousSession, sessionVolume, sortedSoreness } from './sessionStats';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
 interface Selection {
@@ -99,6 +99,7 @@ export function SessionDetailPage() {
   const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
   const exercises = session.exercises.filter((item) => item.exercise);
   const volume = sessionVolume(session);
+  const soreness = sortedSoreness(session);
   // La diferencia con la última vez. Un entrenamiento libre no se compara
   const difference = previousVolume === null ? null : volume - previousVolume;
   const selectedGroup = selection ? groups.find((group) => group.category === selection.category) : undefined;
@@ -147,6 +148,22 @@ export function SessionDetailPage() {
             </p>
           )}
           {session.note && <p className="session-feel__note">{session.note}</p>}
+        </section>
+      )}
+
+      {/* Las molestias que Marta anotó al terminar, solo si el entrenamiento las tiene (los antiguos no) */}
+      {soreness.length > 0 && (
+        <section className="card" aria-labelledby="session-soreness">
+          <h2 id="session-soreness" className="display-sm">
+            {t('session.soreness')}
+          </h2>
+          <ul className="session-soreness">
+            {soreness.map((item) => (
+              <li key={item.category}>
+                <strong>{t(`category.${item.category}`)}</strong> {t('session.sorenessLevel', { n: item.level })}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -105,6 +105,12 @@ export interface SessionExercise {
   caloriesBurned?: number | null;
 }
 
+/** Una molestia muscular de un entrenamiento: el grupo y cuánto dolía, de 1 (poco) a 5 (mucho). */
+export interface SessionSoreness {
+  category: ExerciseCategory;
+  level: number;
+}
+
 /** Un entrenamiento realizado (GET /users/me/sessions). */
 export interface TrainingSession {
   _id: string;
@@ -118,6 +124,8 @@ export interface TrainingSession {
   /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
   note?: string;
   rating?: number;
+  /** Los grupos que dolían al terminar. Solo salen los que tienen molestia; en los entrenamientos antiguos no existe. */
+  soreness?: SessionSoreness[];
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,

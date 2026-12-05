@@ -1,4 +1,5 @@
-import type { SessionSet, TrainingSession } from '../types';
+import { EXERCISE_CATEGORIES } from '../types';
+import type { SessionSet, SessionSoreness, TrainingSession } from '../types';
 
 // Lo levantado en una lista de series: repeticiones × peso de cada una, sumado
 export function setsVolume(sets: SessionSet[]): number {
@@ -29,4 +30,12 @@ export function previousSession(session: TrainingSession, all: TrainingSession[]
   return all
     .filter((other) => other._id !== session._id && other.workout === session.workout && new Date(other.startedAt).getTime() < start)
     .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())[0];
+}
+
+// Las molestias de un entrenamiento, de la más fuerte a la más suave (con el mismo nivel, en el orden de los grupos).
+// Un entrenamiento antiguo no trae el campo: sin molestias
+export function sortedSoreness(session: TrainingSession): SessionSoreness[] {
+  return [...(session.soreness ?? [])]
+    .filter((item) => item.level > 0)
+    .sort((a, b) => b.level - a.level || EXERCISE_CATEGORIES.indexOf(a.category) - EXERCISE_CATEGORIES.indexOf(b.category));
 }
