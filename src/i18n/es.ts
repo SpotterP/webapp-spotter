@@ -209,6 +209,9 @@ export const es = {
   'picker.prev': 'Anterior',
   'picker.next': 'Siguiente',
   'picker.page': 'Página {page} de {total}',
+  'media.alt': 'Cómo se hace «{name}»',
+  'media.none': 'Este ejercicio no tiene imagen',
+  'media.error': 'No se pudo cargar la imagen',
 
   'category.CHEST': 'Pecho',
   'category.BACK': 'Espalda',

@@ -210,6 +210,9 @@ export const en: Record<MessageKey, string> = {
   'picker.prev': 'Previous',
   'picker.next': 'Next',
   'picker.page': 'Page {page} of {total}',
+  'media.alt': 'How to do “{name}”',
+  'media.none': 'This exercise has no image',
+  'media.error': 'The image could not be loaded',
 
   'category.CHEST': 'Chest',
   'category.BACK': 'Back',

@@ -44,6 +44,9 @@ export interface Exercise {
   name: string;
   description?: string;
   category?: ExerciseCategory;
+  // Foto o GIF de cómo se hace; la web solo lo enseña, nunca lo sube
+  mediaUrl?: string | null;
+  mediaType?: 'IMAGE' | 'GIF' | null;
 }
 
 export interface PageInfo {
