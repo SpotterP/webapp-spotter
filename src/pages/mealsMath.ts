@@ -1,4 +1,6 @@
 // Cuentas de la página de Comidas.
+import { MEAL_TIMES } from '../types';
+import type { Meal, MealTime } from '../types';
 
 /** Los gramos máximos que acepta la API en una comida. */
 export const MAX_GRAMS = 5000;
@@ -26,4 +28,20 @@ export function todayLocal(now: Date = new Date()): string {
 /** Lo que queda para llegar al objetivo del día (`left`) o lo que se ha pasado (`over`). Con 0 justo, queda 0. */
 export function goalStatus(total: number, goal: number): { kind: 'left' | 'over'; n: number } {
   return total > goal ? { kind: 'over', n: total - goal } : { kind: 'left', n: goal - total };
+}
+
+/** Una franja del día con sus comidas y lo que suman. */
+export interface MealGroup {
+  time: MealTime;
+  meals: Meal[];
+  calories: number;
+}
+
+/** Junta las comidas por franja, en el orden desayuno, comida, cena y snack. Las franjas sin comidas no salen.
+ * Una comida sin franja (apuntada antes de que existieran) cuenta como snack. */
+export function groupByMealTime(meals: Meal[]): MealGroup[] {
+  return MEAL_TIMES.map((time) => {
+    const own = meals.filter((meal) => (meal.mealTime ?? 'snack') === time);
+    return { time, meals: own, calories: own.reduce((sum, meal) => sum + meal.calories, 0) };
+  }).filter((group) => group.meals.length > 0);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { goalStatus, mealCalories, parseGrams, todayLocal } from './mealsMath';
+import type { Meal, MealTime } from '../types';
+import { goalStatus, groupByMealTime, mealCalories, parseGrams, todayLocal } from './mealsMath';
 
 describe('mealCalories', () => {
   it('calcula kcal por 100 g × gramos / 100, redondeando', () => {
@@ -39,5 +40,29 @@ describe('goalStatus', () => {
 
   it('dice lo que se ha pasado', () => {
     expect(goalStatus(2800, 2500)).toEqual({ kind: 'over', n: 300 });
+  });
+});
+
+describe('groupByMealTime', () => {
+  const food = { _id: 'f', name: 'Avena', caloriesPer100g: 389 };
+  const meal = (id: string, calories: number, mealTime?: MealTime): Meal => ({ _id: id, food, grams: 50, date: '2026-12-05', calories, mealTime });
+
+  it('junta por franja en el orden del día y suma cada una', () => {
+    const groups = groupByMealTime([meal('1', 100, 'comida'), meal('2', 200, 'desayuno'), meal('3', 50, 'comida'), meal('4', 80, 'snack')]);
+
+    expect(groups.map((g) => [g.time, g.calories])).toEqual([
+      ['desayuno', 200],
+      ['comida', 150],
+      ['snack', 80],
+    ]);
+  });
+
+  it('no enseña las franjas vacías', () => {
+    expect(groupByMealTime([meal('1', 100, 'desayuno')]).map((g) => g.time)).toEqual(['desayuno']);
+    expect(groupByMealTime([])).toEqual([]);
+  });
+
+  it('una comida sin franja cuenta como snack', () => {
+    expect(groupByMealTime([meal('1', 100)]).map((g) => g.time)).toEqual(['snack']);
   });
 });

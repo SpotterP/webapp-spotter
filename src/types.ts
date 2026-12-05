@@ -149,6 +149,10 @@ export interface WorkoutTemplate {
   exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
 }
 
+/** Las franjas del día en las que se apunta una comida, en el orden en que se enseñan. */
+export const MEAL_TIMES = ['desayuno', 'comida', 'cena', 'snack'] as const;
+export type MealTime = (typeof MEAL_TIMES)[number];
+
 /** Un alimento del catálogo (GET /foods), con sus calorías por cada 100 g. */
 export interface Food {
   _id: string;
@@ -165,6 +169,8 @@ export interface Meal {
   date: string;
   /** Calorías ya calculadas por la API. */
   calories: number;
+  /** Franja del día. Las comidas apuntadas antes de que existieran las franjas pueden no traerla: cuentan como snack. */
+  mealTime?: MealTime;
 }
 
 /** Las comidas de un día con el total de calorías. */
