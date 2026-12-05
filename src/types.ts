@@ -78,6 +78,16 @@ export interface Progress {
   exercises: ProgressExercise[];
 }
 
+/** Racha, récords y volumen por semana del usuario (GET /users/me/progress/summary). */
+export interface ProgressSummary {
+  /** Días seguidos entrenando hasta hoy. */
+  streak: number;
+  /** El mejor peso de cada ejercicio, del más alto al más bajo. */
+  records: Array<{ exercise: { _id: string; name: string }; weight: number; date: string }>;
+  /** Lo levantado cada semana (repeticiones × peso), de la más antigua a la más reciente. `weekStart` es el lunes (AAAA-MM-DD). */
+  weeks: Array<{ weekStart: string; volume: number }>;
+}
+
 export interface SessionSet {
   reps: number;
   weight: number;
