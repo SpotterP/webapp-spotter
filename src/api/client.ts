@@ -6,6 +6,7 @@ import type {
   ExerciseCategory,
   ExerciseStats,
   Food,
+  FriendsData,
   LoginResponse,
   Meal,
   MealTime,
@@ -184,6 +185,16 @@ export const api = {
   addMeal: (input: { food: string; grams: number; date: string; mealTime?: MealTime }) =>
     request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),
   deleteMeal: (mealId: string) => request<void>(`/users/me/meals/${mealId}`, { method: 'DELETE' }),
+  // Mis amigos y mis solicitudes pendientes (recibidas y enviadas)
+  myFriends: () => request<FriendsData>('/users/me/friends'),
+  // Envía una solicitud de amistad por email. 404 si no existe, 409 si ya la envió, 422 si es el suyo
+  sendFriendRequest: (email: string) =>
+    request<unknown>('/users/me/friends', { method: 'POST', body: JSON.stringify({ email }) }),
+  // Acepta una solicitud que me han enviado
+  acceptFriendRequest: (requestId: string) =>
+    request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),
+  // Quita a una amiga (el id es el del usuario amigo)
+  removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
   mySession: (id: string) =>
     request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
