@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
 import { MusclesCard } from '../components/MusclesCard';
+import { ProgressSummaryCard } from '../components/ProgressSummaryCard';
 import { useI18n } from '../i18n';
 import type { MessageKey } from '../i18n';
 import type { Progress, TrainingSession } from '../types';
@@ -75,14 +76,22 @@ export function ProgressPage() {
         </p>
       )}
       {error && (
-        <p className="notice notice--error" role="alert">
-          {error}
-        </p>
+        <>
+          <p className="notice notice--error" role="alert">
+            {error}
+          </p>
+          <button type="button" className="button button--secondary" onClick={() => void load()}>
+            {t('progress.summary.retry')}
+          </button>
+        </>
       )}
       {!error && !progress && <p className="muted">{t('common.loading')}</p>}
 
       {progress && (
         <>
+          {/* Arriba del todo: la racha, los récords y el volumen por semana. Se vuelve a pedir cuando cambia el progreso */}
+          <ProgressSummaryCard refreshKey={progress} />
+
           <ul className="stats">
             <li className="stat">
               <span className="stat__value">{progress.totalSessions}</span>
