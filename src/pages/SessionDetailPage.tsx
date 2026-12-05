@@ -104,6 +104,17 @@ export function SessionDetailPage() {
         <p className="muted">
           {formatDateTime(session.startedAt)} · {t('session.duration', { n: minutes })}
         </p>
+        {/* Las calorías son aproximadas. Sin el peso del usuario no se pueden calcular y se le avisa */}
+        {typeof session.caloriesBurned === 'number' ? (
+          <p className="body-sm">
+            <strong>{t('progress.calories', { n: session.caloriesBurned })}</strong>{' '}
+            <span className="muted">{t('progress.caloriesNote')}</span>
+          </p>
+        ) : (
+          <p className="body-sm muted">
+            {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+          </p>
+        )}
       </header>
 
       {/* La valoración y la nota, solo si el entrenamiento las tiene (los antiguos no) */}
@@ -178,6 +189,9 @@ export function SessionDetailPage() {
                 <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
                   <strong>{item.exercise!.name}</strong>
                   {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
+                  {typeof item.caloriesBurned === 'number' && (
+                    <span className="body-sm">{t('progress.calories', { n: item.caloriesBurned })}</span>
+                  )}
                   {item.sets.length > 0 && (
                     <ul className="session-exercise__sets" aria-label={sets(item.sets.length)}>
                       {item.sets.map((set, setIndex) => (
