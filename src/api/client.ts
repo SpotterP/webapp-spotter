@@ -11,6 +11,7 @@ import type {
   Meal,
   MealTime,
   DayMeals,
+  MuscleComparison,
   PageInfo,
   PeriodMuscles,
   Progress,
@@ -193,6 +194,9 @@ export const api = {
   // Acepta una solicitud que me han enviado
   acceptFriendRequest: (requestId: string) =>
     request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),
+  // Compara mis músculos con los de una amiga en los últimos días. 404 si no son amigas, 422 si los días no valen
+  compareWithFriend: (friendId: string, days: number) =>
+    request<{ comparison: MuscleComparison }>(`/users/me/friends/${friendId}/compare?${new URLSearchParams({ days: String(days) })}`),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario

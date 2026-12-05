@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useI18n } from '../i18n';
@@ -160,7 +161,10 @@ export function FriendsPage() {
             {data.friends.map((friend) => (
               <li key={friend._id} className="card card--row">
                 <span>{friend.name}</span>
-                <span />
+                {/* Comparar los músculos con ella, o quitarla de las amigas */}
+                <Link className="button button--secondary button--small" to={`/amigos/${friend._id}/comparar`}>
+                  {t('compare.button')}
+                </Link>
                 <button type="button" className="button button--secondary button--small" onClick={() => setToRemove(friend)}>
                   {t('friends.remove')}
                 </button>
