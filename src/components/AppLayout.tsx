@@ -25,6 +25,9 @@ export function AppLayout() {
             <NavLink to="/comidas" className="navlink">
               {t('nav.meals')}
             </NavLink>
+            <NavLink to="/amigos" className="navlink">
+              {t('nav.friends')}
+            </NavLink>
             <NavLink to="/progreso" className="navlink">
               {t('nav.progress')}
             </NavLink>

@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { CalendarPage } from './pages/CalendarPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { FriendsPage } from './pages/FriendsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MealsPage } from './pages/MealsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -29,6 +30,7 @@ export function App() {
           <Route path="/rutinas/:id" element={<RoutineEditPage />} />
           <Route path="/calendario" element={<CalendarPage />} />
           <Route path="/comidas" element={<MealsPage />} />
+          <Route path="/amigos" element={<FriendsPage />} />
           <Route path="/progreso" element={<ProgressPage />} />
           <Route path="/progreso/:id" element={<SessionDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
