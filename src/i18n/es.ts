@@ -53,9 +53,9 @@ export const es = {
   'errors.generic': 'No se ha podido completar la operación',
   'errors.network': 'No se puede conectar con el servidor',
   'errors.noSession': 'Sesión no iniciada',
-  'errors.storage':
-    'El navegador no ha dejado guardar la sesión. Revisa el almacenamiento del sitio.',
   'errors.login': 'No se ha podido iniciar sesión',
+  'errors.google': 'No se ha podido entrar con Google',
+  'errors.googleScript': 'No se ha podido cargar Google. Prueba otra vez.',
   'errors.register': 'No se ha podido crear la cuenta',
   'errors.loadProfile': 'No se ha podido cargar el perfil',
   'errors.saveProfile': 'No se han podido guardar los cambios del perfil',
@@ -87,6 +87,7 @@ export const es = {
   'login.noAccount': '¿No tienes cuenta?',
   'login.toRegister': 'Regístrate',
   'login.forgot': '¿Has olvidado la contraseña?',
+  'login.or': 'o',
 
   'forgot.title': 'Recupera tu contraseña',
   'forgot.intro': 'Escribe tu email y te enviaremos un enlace para elegir una contraseña nueva.',
@@ -148,6 +149,13 @@ export const es = {
   'profile.password.hint': 'Al cambiarla se cerrarán todas tus sesiones y tendrás que entrar de nuevo.',
   'profile.password.submit': 'Cambiar contraseña',
   'profile.password.busy': 'Cambiando…',
+  'profile.import.title': 'Importar mis datos',
+  'profile.import.hint': 'Elige el archivo spotter-mis-datos.json que descargaste para recuperar tus rutinas, entrenamientos y peso.',
+  'profile.import.button': 'Importar mis datos',
+  'profile.import.busy': 'Importando…',
+  'profile.import.invalidFile': 'Ese archivo no es de Spotter: elige el spotter-mis-datos.json que descargaste.',
+  'profile.import.done': 'Datos importados: {routines} rutinas, {sessions} entrenamientos y {bodyWeights} pesos.',
+  'errors.importData': 'No se han podido importar tus datos. Inténtalo de nuevo.',
 
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',

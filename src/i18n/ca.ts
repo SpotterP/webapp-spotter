@@ -54,9 +54,9 @@ export const ca: Record<MessageKey, string> = {
   'errors.generic': "No s'ha pogut completar l'operació",
   'errors.network': 'No es pot connectar amb el servidor',
   'errors.noSession': 'Sessió no iniciada',
-  'errors.storage':
-    "El navegador no ha deixat desar la sessió. Revisa l'emmagatzematge del lloc.",
   'errors.login': "No s'ha pogut iniciar la sessió",
+  'errors.google': "No s'ha pogut entrar amb Google",
+  'errors.googleScript': "No s'ha pogut carregar Google. Torna-ho a provar.",
   'errors.register': "No s'ha pogut crear el compte",
   'errors.loadProfile': "No s'ha pogut carregar el perfil",
   'errors.saveProfile': "No s'han pogut desar els canvis del perfil",
@@ -88,6 +88,7 @@ export const ca: Record<MessageKey, string> = {
   'login.noAccount': 'No tens compte?',
   'login.toRegister': 'Registra-te',
   'login.forgot': 'Has oblidat la contrasenya?',
+  'login.or': 'o',
 
   'forgot.title': 'Recupera la contrasenya',
   'forgot.intro': "Escriu el teu correu electrònic i t'enviarem un enllaç per triar una contrasenya nova.",
@@ -149,6 +150,13 @@ export const ca: Record<MessageKey, string> = {
   'profile.password.hint': "En canviar-la es tancaran totes les teves sessions i hauràs d'entrar de nou.",
   'profile.password.submit': 'Canvia la contrasenya',
   'profile.password.busy': 'Canviant…',
+  'profile.import.title': 'Importar les meves dades',
+  'profile.import.hint': "Tria l'arxiu spotter-mis-datos.json que vas descarregar per recuperar les teves rutines, entrenaments i pes.",
+  'profile.import.button': 'Importar les meves dades',
+  'profile.import.busy': 'Important…',
+  'profile.import.invalidFile': "Aquest arxiu no és de Spotter: tria el spotter-mis-datos.json que vas descarregar.",
+  'profile.import.done': 'Dades importades: {routines} rutines, {sessions} entrenaments i {bodyWeights} pesos.',
+  'errors.importData': "No s'han pogut importar les teves dades. Torna-ho a provar.",
 
   'settings.title': 'Ajustos',
   'settings.language': 'Idioma',

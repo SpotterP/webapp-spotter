@@ -1,6 +1,7 @@
 import { API_URL } from '../config';
-import { loadSession, saveSession } from '../auth/session';
+import { loadSession, purgeLegacySession, saveSession } from '../auth/session';
 import { translate } from '../i18n';
+import type { ImportResult } from '../pages/importData';
 import type {
   Exercise,
   ExerciseCategory,
@@ -70,15 +71,22 @@ async function send(path: string, init: RequestInit, token?: string): Promise<Re
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  // El refresh token viaja en una cookie HttpOnly que solo se manda y se recibe en /auth
+  const credentials: RequestCredentials | undefined = path.startsWith('/auth/')
+    ? 'include'
+    : undefined;
   try {
-    return await fetch(`${API_URL}${path}`, { ...init, headers });
+    return await fetch(`${API_URL}${path}`, { ...init, headers, credentials });
   } catch {
     throw new ApiError(0, translate('errors.network'));
   }
 }
 
-async function publicRequest<T>(path: string, body: unknown): Promise<T> {
-  const response = await send(path, { method: 'POST', body: JSON.stringify(body) });
+async function publicRequest<T>(path: string, body?: unknown): Promise<T> {
+  const response = await send(path, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
   const data = await parse(response);
   if (!response.ok) throw toError(response.status, data);
   return data as T;
@@ -88,13 +96,11 @@ let refreshing: Promise<string> | null = null;
 
 function refreshToken(): Promise<string> {
   refreshing ??= (async () => {
-    const session = loadSession();
-    if (!session) throw new ApiError(401, translate('errors.noSession'));
     try {
-      const { token } = await publicRequest<{ token: string }>('/auth/refresh', {
-        refreshToken: session.refreshToken,
-      });
-      saveSession({ ...session, token });
+      // Sin cuerpo: el refresh token lo manda el navegador en la cookie
+      const { token } = await publicRequest<{ token: string }>('/auth/refresh');
+      const session = loadSession();
+      if (session) saveSession({ ...session, token });
       return token;
     } catch (error) {
       // Un 401/403 significa que la sesión ya no sirve: se borra para que la UI no siga
@@ -109,6 +115,24 @@ function refreshToken(): Promise<string> {
     }
   })();
   return refreshing;
+}
+
+/**
+ * Recupera la sesión al abrir o recargar la web: el token de acceso no se guarda, así que
+ * se pide uno nuevo con la cookie y con él se carga el usuario. Si no hay cookie válida
+ * (o no hay red) se queda sin sesión y la web lleva al login; nunca lanza.
+ */
+export async function restoreSession(): Promise<void> {
+  purgeLegacySession();
+  try {
+    const token = await refreshToken();
+    const response = await send('/users/me', {}, token);
+    const data = await parse(response);
+    if (!response.ok) throw toError(response.status, data);
+    saveSession({ token, user: (data as { user: User }).user });
+  } catch {
+    saveSession(null);
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -143,6 +167,9 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
+  // Entrar con Google: se envía el ID token que da Google y devuelve la misma sesión que login
+  googleLogin: (input: { idToken: string }) =>
+    publicRequest<LoginResponse>('/auth/google', input),
   // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
   forgotPassword: (input: { email: string }) =>
     publicRequest<null>('/auth/forgot-password', input),
@@ -154,6 +181,9 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
+  // Importa el archivo spotter-mis-datos.json (el de GET /users/me/export) a la cuenta. 422 con el motivo si no vale
+  importData: (file: Record<string, unknown>) =>
+    request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
   updateMe: (input: { name?: string; email?: string; weightKg?: number; calorieGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),

@@ -1,17 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadSession, saveSession, subscribeSession } from './session';
+import { loadSession, purgeLegacySession, saveSession, subscribeSession } from './session';
 import type { Session } from './session';
 
-const KEY = 'spotter.session';
+const LEGACY_KEY = 'spotter.session';
 
 const validSession: Session = {
   token: 'token-1',
-  refreshToken: 'refresh-1',
   user: { _id: 'u1', name: 'Ana', email: 'ana@example.com', role: 'USER' },
 };
 
 class MemoryStorage {
-  private readonly data = new Map<string, string>();
+  readonly data = new Map<string, string>();
 
   getItem(key: string): string | null {
     return this.data.get(key) ?? null;
@@ -44,76 +43,44 @@ beforeEach(() => {
 
 afterEach(() => {
   while (unsubscribes.length > 0) unsubscribes.pop()?.();
+  saveSession(null);
   Reflect.deleteProperty(globalThis, 'localStorage');
 });
 
 describe('loadSession', () => {
-  it('no devuelve nada si no hay sesión guardada', () => {
+  it('no devuelve nada si no se ha iniciado sesión', () => {
     expect(loadSession()).toBeNull();
   });
 
-  it('devuelve la sesión cuando trae los cuatro campos', () => {
-    storage.setItem(KEY, JSON.stringify(validSession));
+  it('devuelve la sesión que vive en memoria', () => {
+    saveSession(validSession);
 
     expect(loadSession()).toEqual(validSession);
   });
 
-  it('descarta y borra un JSON que no se puede leer', () => {
-    storage.setItem(KEY, '{no es json');
-
-    expect(loadSession()).toBeNull();
-    expect(storage.getItem(KEY)).toBeNull();
-  });
-
-  it('descarta y borra una sesión sin refreshToken', () => {
-    const partial: Partial<Session> = { token: 'token-1', user: validSession.user };
-    storage.setItem(KEY, JSON.stringify(partial));
-
-    expect(loadSession()).toBeNull();
-    expect(storage.getItem(KEY)).toBeNull();
-  });
-
-  it('descarta una sesión con un rol desconocido', () => {
-    storage.setItem(
-      KEY,
-      JSON.stringify({ ...validSession, user: { ...validSession.user, role: 'ROOT' } }),
-    );
-
-    expect(loadSession()).toBeNull();
-    expect(storage.getItem(KEY)).toBeNull();
-  });
-
-  it('no rompe cuando el almacenamiento no deja leer', () => {
-    useStorage({
-      getItem() {
-        throw new Error('bloqueado');
-      },
-    });
+  it('no lee nada del almacenamiento del navegador', () => {
+    storage.setItem(LEGACY_KEY, JSON.stringify({ ...validSession, refreshToken: 'viejo' }));
 
     expect(loadSession()).toBeNull();
   });
 });
 
 describe('saveSession', () => {
-  it('guarda la sesión y avisa a los suscriptores', () => {
-    const seen: Array<Session | null> = [];
-    unsubscribes.push(subscribeSession((session) => seen.push(session)));
+  it('no escribe nada en el almacenamiento del navegador', () => {
+    saveSession(validSession);
 
-    expect(saveSession(validSession)).toBe(true);
-
-    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual(validSession);
-    expect(seen).toEqual([validSession]);
+    expect(storage.data.size).toBe(0);
   });
 
-  it('borra la sesión y avisa del cierre', () => {
-    storage.setItem(KEY, JSON.stringify(validSession));
+  it('avisa a los suscriptores del login y del cierre', () => {
     const seen: Array<Session | null> = [];
     unsubscribes.push(subscribeSession((session) => seen.push(session)));
 
-    expect(saveSession(null)).toBe(true);
+    saveSession(validSession);
+    saveSession(null);
 
-    expect(storage.getItem(KEY)).toBeNull();
-    expect(seen).toEqual([null]);
+    expect(seen).toEqual([validSession, null]);
+    expect(loadSession()).toBeNull();
   });
 
   it('deja de avisar al darse de baja', () => {
@@ -124,18 +91,24 @@ describe('saveSession', () => {
 
     expect(seen).toEqual([]);
   });
+});
 
-  it('avisa del fallo sin dar la sesión por guardada cuando no se puede escribir', () => {
+describe('purgeLegacySession', () => {
+  it('borra la sesión vieja con el refreshToken que dejó una versión anterior', () => {
+    storage.setItem(LEGACY_KEY, JSON.stringify({ ...validSession, refreshToken: 'viejo' }));
+
+    purgeLegacySession();
+
+    expect(storage.getItem(LEGACY_KEY)).toBeNull();
+  });
+
+  it('no rompe cuando el almacenamiento no deja borrar', () => {
     useStorage({
-      setItem() {
-        throw new Error('sin espacio');
+      removeItem() {
+        throw new Error('bloqueado');
       },
-      removeItem() {},
     });
-    const seen: Array<Session | null> = [];
-    unsubscribes.push(subscribeSession((session) => seen.push(session)));
 
-    expect(saveSession(validSession)).toBe(false);
-    expect(seen).toEqual([]);
+    expect(() => purgeLegacySession()).not.toThrow();
   });
 });

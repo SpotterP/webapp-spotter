@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { clearLoginNotice, readLoginNotice } from '../auth/loginNotice';
 import { AuthShell } from '../components/AuthShell';
+import { GoogleSection } from '../components/GoogleSection';
 import { useI18n } from '../i18n';
 
 interface LocationState {
@@ -13,7 +14,7 @@ interface LocationState {
 }
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
   const state = (useLocation().state ?? {}) as LocationState;
@@ -39,6 +40,19 @@ export function LoginPage() {
       navigate(state.from && state.from !== '/login' ? state.from : '/rutinas', { replace: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('errors.login'));
+      setBusy(false);
+    }
+  }
+
+  // Marta ha elegido su cuenta de Google: se entra igual que con la contraseña
+  async function onGoogle(idToken: string) {
+    setError(null);
+    setBusy(true);
+    try {
+      await googleLogin(idToken);
+      navigate(state.from && state.from !== '/login' ? state.from : '/rutinas', { replace: true });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t('errors.google'));
       setBusy(false);
     }
   }
@@ -87,6 +101,7 @@ export function LoginPage() {
           {busy ? t('login.busy') : t('login.submit')}
         </button>
       </form>
+      <GoogleSection onCredential={onGoogle} onLoadError={() => setError(t('errors.googleScript'))} />
       <p className="auth__alt body-sm muted">
         <Link to="/olvide-contrasena">{t('login.forgot')}</Link>
       </p>

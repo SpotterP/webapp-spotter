@@ -54,9 +54,9 @@ export const en: Record<MessageKey, string> = {
   'errors.generic': 'The operation could not be completed',
   'errors.network': 'Could not connect to the server',
   'errors.noSession': 'Not logged in',
-  'errors.storage':
-    "The browser wouldn't let us save the session. Check the site's storage settings.",
   'errors.login': 'Could not log in',
+  'errors.google': 'Could not log in with Google',
+  'errors.googleScript': 'Could not load Google. Please try again.',
   'errors.register': 'Could not create the account',
   'errors.loadProfile': 'Could not load the profile',
   'errors.saveProfile': 'Could not save the profile changes',
@@ -88,6 +88,7 @@ export const en: Record<MessageKey, string> = {
   'login.noAccount': "Don't have an account?",
   'login.toRegister': 'Sign up',
   'login.forgot': 'Forgot your password?',
+  'login.or': 'or',
 
   'forgot.title': 'Recover your password',
   'forgot.intro': 'Enter your email and we will send you a link to choose a new password.',
@@ -149,6 +150,13 @@ export const en: Record<MessageKey, string> = {
   'profile.password.hint': 'Changing it will sign you out everywhere and you will need to log in again.',
   'profile.password.submit': 'Change password',
   'profile.password.busy': 'Changing…',
+  'profile.import.title': 'Import my data',
+  'profile.import.hint': 'Choose the spotter-mis-datos.json file you downloaded to get back your routines, workouts and weight.',
+  'profile.import.button': 'Import my data',
+  'profile.import.busy': 'Importing…',
+  'profile.import.invalidFile': 'That file is not from Spotter: choose the spotter-mis-datos.json you downloaded.',
+  'profile.import.done': 'Data imported: {routines} routines, {sessions} workouts and {bodyWeights} weights.',
+  'errors.importData': 'Could not import your data. Try again.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
