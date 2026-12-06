@@ -64,6 +64,16 @@ export function FriendsPage() {
     }
   }
 
+  // Cancela una solicitud que envié o rechaza una que recibí: es la misma llamada
+  async function onDeleteRequest(request: FriendRequest, errorKey: 'errors.cancelFriend' | 'errors.rejectFriend') {
+    try {
+      await api.deleteFriendRequest(request._id);
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t(errorKey));
+    }
+  }
+
   async function onConfirmRemove() {
     if (!toRemove) return;
     setRemoving(true);
@@ -125,7 +135,9 @@ export function FriendsPage() {
             {data.requests.map((request) => (
               <li key={request._id} className="card card--row">
                 <span>{request.user.name}</span>
-                <span />
+                <button type="button" className="button button--secondary button--small" onClick={() => void onDeleteRequest(request, 'errors.rejectFriend')}>
+                  {t('friends.reject')}
+                </button>
                 <button type="button" className="button button--secondary button--small" onClick={() => void onAccept(request)}>
                   {t('friends.accept')}
                 </button>
@@ -146,6 +158,9 @@ export function FriendsPage() {
                 <span>{request.user.name}</span>
                 <span />
                 <span className="status">{t('friends.pending')}</span>
+                <button type="button" className="button button--secondary button--small" onClick={() => void onDeleteRequest(request, 'errors.cancelFriend')}>
+                  {t('friends.cancel')}
+                </button>
               </li>
             ))}
           </ul>
