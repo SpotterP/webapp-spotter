@@ -80,6 +80,9 @@ export function ProgressPage() {
   return (
     <>
       <h1 className="display-lg">{t('progress.title')}</h1>
+      <p>
+        <Link to="/logros">🏅 {t('achievements.link')}</Link>
+      </p>
 
       {notice && (
         <p className="notice notice--error" role="alert">
