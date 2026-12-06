@@ -10,6 +10,7 @@ import type {
   FriendsData,
   LoginResponse,
   Meal,
+  MealEstimate,
   MealTime,
   DayMeals,
   MuscleComparison,
@@ -212,6 +213,12 @@ export const api = {
     ),
   // Las comidas de un día (AAAA-MM-DD) con el total de calorías
   myMeals: (date: string) => request<DayMeals>(`/users/me/meals?${new URLSearchParams({ date })}`),
+  // Estima por texto usando Gemma y referencias de USDA FoodData Central.
+  estimateMeal: (description: string) =>
+    request<MealEstimate>('/users/me/meals/estimate', { method: 'POST', body: JSON.stringify({ description }) }),
+  // Guarda una propuesta devuelta por estimateMeal; los tokens temporales impiden alterar sus valores.
+  addEstimatedMeal: (input: { items: Array<{ estimateToken: string; grams: number }>; date: string; mealTime: MealTime }) =>
+    request<{ meals: Meal[]; totalCalories: number }>('/users/me/meals/batch', { method: 'POST', body: JSON.stringify(input) }),
   // Apunta una comida: la API calcula las calorías. 404 si el alimento no existe, 422 si los gramos no valen
   addMeal: (input: { food: string; grams: number; date: string; mealTime?: MealTime }) =>
     request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),

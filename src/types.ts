@@ -173,7 +173,8 @@ export interface Food {
 /** Una comida que el usuario ha apuntado (POST y GET /users/me/meals). */
 export interface Meal {
   _id: string;
-  food: Food;
+  food?: Food | null;
+  foodName?: string;
   grams: number;
   /** Día en el que lo comió (AAAA-MM-DD). */
   date: string;
@@ -181,6 +182,22 @@ export interface Meal {
   calories: number;
   /** Franja del día. Las comidas apuntadas antes de que existieran las franjas pueden no traerla: cuentan como snack. */
   mealTime?: MealTime;
+  source?: string;
+}
+
+export interface MealEstimateItem {
+  food: Food;
+  grams: number;
+  calories: number;
+  estimateToken: string;
+  source: { name: string; dataType: string; foodId: number; url: string };
+}
+
+export interface MealEstimate {
+  items: MealEstimateItem[];
+  totalCalories: number;
+  source: string;
+  attribution: string;
 }
 
 /** Una persona de la lista de amigos: solo su id y su nombre (la API nunca manda el email). */
