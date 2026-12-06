@@ -16,6 +16,21 @@ Toda la configuración de la API está en un solo sitio en [`src/config.ts`](src
 cp .env.example .env.local
 ```
 
+## Imágenes Docker y URL de la API
+
+La URL de la API se compila dentro del bundle (`VITE_API_URL` es un build-arg del `Dockerfile`), así que no se puede cambiar con variables de entorno del contenedor: cada imagen lleva la suya. El CI (`.github/workflows/ci.yml`) publica en GHCR según la rama:
+
+| Rama | Imagen | URL de la API (variable de Actions) |
+|---|---|---|
+| `dev` | `ghcr.io/spotterp/webapp-spotter:dev` | `VITE_API_URL_DEV` |
+| `main` | `ghcr.io/spotterp/webapp-spotter:latest` | `VITE_API_URL_LATEST` |
+
+Las dos se crean en GitHub, en Settings > Secrets and variables > Actions > Variables (no como secrets: terminan en el JS público). Si falta la de la rama, el build falla con un aviso. Para probar en local con Docker:
+
+```bash
+docker build --build-arg VITE_API_URL=http://localhost:1337 -t webapp-spotter .
+```
+
 ## Ejecutar
 
 Mientras programas, arranca Vite en modo desarrollo:
