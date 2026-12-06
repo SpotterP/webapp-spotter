@@ -151,6 +151,13 @@ export const es = {
   'profile.password.hint': 'Al cambiarla se cerrarán todas tus sesiones y tendrás que entrar de nuevo.',
   'profile.password.submit': 'Cambiar contraseña',
   'profile.password.busy': 'Cambiando…',
+  'profile.import.title': 'Importar mis datos',
+  'profile.import.hint': 'Elige el archivo spotter-mis-datos.json que descargaste para recuperar tus rutinas, entrenamientos y peso.',
+  'profile.import.button': 'Importar mis datos',
+  'profile.import.busy': 'Importando…',
+  'profile.import.invalidFile': 'Ese archivo no es de Spotter: elige el spotter-mis-datos.json que descargaste.',
+  'profile.import.done': 'Datos importados: {routines} rutinas, {sessions} entrenamientos y {bodyWeights} pesos.',
+  'errors.importData': 'No se han podido importar tus datos. Inténtalo de nuevo.',
 
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',

@@ -152,6 +152,13 @@ export const ca: Record<MessageKey, string> = {
   'profile.password.hint': "En canviar-la es tancaran totes les teves sessions i hauràs d'entrar de nou.",
   'profile.password.submit': 'Canvia la contrasenya',
   'profile.password.busy': 'Canviant…',
+  'profile.import.title': 'Importar les meves dades',
+  'profile.import.hint': "Tria l'arxiu spotter-mis-datos.json que vas descarregar per recuperar les teves rutines, entrenaments i pes.",
+  'profile.import.button': 'Importar les meves dades',
+  'profile.import.busy': 'Important…',
+  'profile.import.invalidFile': "Aquest arxiu no és de Spotter: tria el spotter-mis-datos.json que vas descarregar.",
+  'profile.import.done': 'Dades importades: {routines} rutines, {sessions} entrenaments i {bodyWeights} pesos.',
+  'errors.importData': "No s'han pogut importar les teves dades. Torna-ho a provar.",
 
   'settings.title': 'Ajustos',
   'settings.language': 'Idioma',

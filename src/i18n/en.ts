@@ -152,6 +152,13 @@ export const en: Record<MessageKey, string> = {
   'profile.password.hint': 'Changing it will sign you out everywhere and you will need to log in again.',
   'profile.password.submit': 'Change password',
   'profile.password.busy': 'Changing…',
+  'profile.import.title': 'Import my data',
+  'profile.import.hint': 'Choose the spotter-mis-datos.json file you downloaded to get back your routines, workouts and weight.',
+  'profile.import.button': 'Import my data',
+  'profile.import.busy': 'Importing…',
+  'profile.import.invalidFile': 'That file is not from Spotter: choose the spotter-mis-datos.json you downloaded.',
+  'profile.import.done': 'Data imported: {routines} routines, {sessions} workouts and {bodyWeights} weights.',
+  'errors.importData': 'Could not import your data. Try again.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
