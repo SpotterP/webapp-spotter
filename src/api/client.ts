@@ -232,6 +232,10 @@ export const api = {
   acceptFriendRequest: (requestId: string) =>
     request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),
   // Compara mis músculos con los de una amiga en los últimos días. 404 si no son amigas, 422 si los días no valen
+  // Cancelar (la que envié) o rechazar (la que recibí) una solicitud pendiente
+  deleteFriendRequest: (requestId: string) =>
+    request<void>(`/users/me/friends/requests/${requestId}`, { method: 'DELETE' }),
+
   compareWithFriend: (friendId: string, days: number) =>
     request<{ comparison: MuscleComparison }>(`/users/me/friends/${friendId}/compare?${new URLSearchParams({ days: String(days) })}`),
   // Quita a una amiga (el id es el del usuario amigo)
