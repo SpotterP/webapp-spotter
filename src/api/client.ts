@@ -5,7 +5,13 @@ import type {
   Exercise,
   ExerciseCategory,
   ExerciseStats,
+  Food,
+  FriendsData,
   LoginResponse,
+  Meal,
+  MealTime,
+  DayMeals,
+  MuscleComparison,
   PageInfo,
   PeriodMuscles,
   Progress,
@@ -150,8 +156,8 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
-  // Edita el nombre y/o el email del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
-  updateMe: (input: { name?: string; email?: string }) =>
+  // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
+  updateMe: (input: { name?: string; email?: string; weightKg?: number; calorieGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
   // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
   // Si va bien, el servidor cierra todas las sesiones, también esta.
@@ -172,6 +178,30 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Busca alimentos del catálogo por nombre (sin mayúsculas ni tildes). Sin texto, da los primeros por orden alfabético
+  foods: (search: string, limit = 8) =>
+    request<{ foods: Food[]; pagination: PageInfo }>(
+      `/foods?${new URLSearchParams({ search, limit: String(limit) })}`,
+    ),
+  // Las comidas de un día (AAAA-MM-DD) con el total de calorías
+  myMeals: (date: string) => request<DayMeals>(`/users/me/meals?${new URLSearchParams({ date })}`),
+  // Apunta una comida: la API calcula las calorías. 404 si el alimento no existe, 422 si los gramos no valen
+  addMeal: (input: { food: string; grams: number; date: string; mealTime?: MealTime }) =>
+    request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),
+  deleteMeal: (mealId: string) => request<void>(`/users/me/meals/${mealId}`, { method: 'DELETE' }),
+  // Mis amigos y mis solicitudes pendientes (recibidas y enviadas)
+  myFriends: () => request<FriendsData>('/users/me/friends'),
+  // Envía una solicitud de amistad por email. 404 si no existe, 409 si ya la envió, 422 si es el suyo
+  sendFriendRequest: (email: string) =>
+    request<unknown>('/users/me/friends', { method: 'POST', body: JSON.stringify({ email }) }),
+  // Acepta una solicitud que me han enviado
+  acceptFriendRequest: (requestId: string) =>
+    request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),
+  // Compara mis músculos con los de una amiga en los últimos días. 404 si no son amigas, 422 si los días no valen
+  compareWithFriend: (friendId: string, days: number) =>
+    request<{ comparison: MuscleComparison }>(`/users/me/friends/${friendId}/compare?${new URLSearchParams({ days: String(days) })}`),
+  // Quita a una amiga (el id es el del usuario amigo)
+  removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
   mySession: (id: string) =>
     request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
-import { validateProfileForm } from '../pages/profileValidation';
+import { parseCalorieGoal, parseWeight, validateProfileForm } from '../pages/profileValidation';
 import type { User } from '../types';
 
 interface EditProfileFormProps {
@@ -10,25 +10,33 @@ interface EditProfileFormProps {
   onSaved: (user: User) => void;
 }
 
-// Formulario para editar el nombre y el email (PUT /users/me).
+// Formulario para editar el nombre, el email el peso y el objetivo de calorías (PUT /users/me).
 // El botón se desactiva mientras no haya cambios. Si el email ya lo usa otra persona, la API
 // responde 409 y el mensaje sale aquí; el perfil se queda como estaba.
 export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   const { t } = useI18n();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  const [weight, setWeight] = useState(user.weightKg === undefined ? '' : String(user.weightKg));
+  const [goal, setGoal] = useState(user.calorieGoal === undefined ? '' : String(user.calorieGoal));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const unchanged = name.trim() === user.name && email.trim() === user.email;
+  // El peso vacío no se envía (la API no deja quitarlo), así que cuenta como sin cambios
+  const newWeight = parseWeight(weight);
+  const weightChanged = newWeight !== null && newWeight !== user.weightKg;
+  // Con el objetivo pasa igual: vacío no se envía
+  const newGoal = parseCalorieGoal(goal);
+  const goalChanged = newGoal !== null && newGoal !== user.calorieGoal;
+  const unchanged = name.trim() === user.name && email.trim() === user.email && !weightChanged && !goalChanged;
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSaved(false);
 
-    const validation = validateProfileForm({ name, email });
+    const validation = validateProfileForm({ name, email, weight, calorieGoal: goal });
     if (!validation.valid) {
       setError(t(validation.errorKey ?? 'errors.generic'));
       return;
@@ -36,9 +44,16 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
 
     setBusy(true);
     try {
-      const { user: updated } = await api.updateMe({ name: name.trim(), email: email.trim() });
+      const { user: updated } = await api.updateMe({
+        name: name.trim(),
+        email: email.trim(),
+        ...(weightChanged ? { weightKg: newWeight } : {}),
+        ...(goalChanged ? { calorieGoal: newGoal } : {}),
+      });
       setName(updated.name);
       setEmail(updated.email);
+      setWeight(updated.weightKg === undefined ? '' : String(updated.weightKg));
+      setGoal(updated.calorieGoal === undefined ? '' : String(updated.calorieGoal));
       onSaved(updated);
       setSaved(true);
     } catch (e) {
@@ -78,6 +93,36 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
             setSaved(false);
           }}
         />
+      </div>
+      <div className="field">
+        <label htmlFor="profile-weight">{t('profile.weight')}</label>
+        <input
+          id="profile-weight"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={weight}
+          onChange={(e) => {
+            setWeight(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className="body-sm muted">{t('profile.weightHint')}</p>
+      </div>
+      <div className="field">
+        <label htmlFor="profile-goal">{t('profile.calorieGoal')}</label>
+        <input
+          id="profile-goal"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={goal}
+          onChange={(e) => {
+            setGoal(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className="body-sm muted">{t('profile.calorieGoalHint')}</p>
       </div>
       {error && (
         <p className="notice notice--error" role="alert">

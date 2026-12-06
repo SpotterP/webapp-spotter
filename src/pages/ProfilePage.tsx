@@ -67,6 +67,18 @@ export function ProfilePage() {
               <dt className="overline muted">{t('common.email')}</dt>
               <dd>{user.email}</dd>
             </div>
+            {user.weightKg !== undefined && (
+              <div>
+                <dt className="overline muted">{t('profile.weight')}</dt>
+                <dd>{user.weightKg} kg</dd>
+              </div>
+            )}
+            {user.calorieGoal !== undefined && (
+              <div>
+                <dt className="overline muted">{t('profile.calorieGoal')}</dt>
+                <dd>{t('meals.kcal', { n: user.calorieGoal })}</dd>
+              </div>
+            )}
           </dl>
           <button type="button" className="button button--secondary" onClick={() => void logout()}>
             Cerrar sesión

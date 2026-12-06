@@ -825,6 +825,7 @@ a {
 .exercise-row__name {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
@@ -1150,6 +1151,18 @@ a {
 }
 .google-section__or {
   margin: 0;
+}
+
+/* Comidas: cada alimento y cada comida es una fila ancha, con el nombre a la izquierda y lo demás a la derecha */
+.meals__list {
+  grid-template-columns: 1fr;
+}
+.meals__list .card--row {
+  grid-template-rows: none;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-4);
+}
 
 /* Figura del cuerpo: frente y espalda siempre una al lado de la otra, cada una a la mitad del ancho */
 .body-figure {
@@ -1450,20 +1463,33 @@ a {
   padding-bottom: 0;
   border-bottom: 0;
 }
-.session-exercise__sets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
-  list-style: none;
-}
-.session-exercise__sets li {
-  padding: 2px var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--ink-muted);
+.session-exercise__table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+}
+.session-exercise__table th,
+.session-exercise__table td {
+  padding: 2px var(--space-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  text-align: left;
+  font-weight: 400;
+}
+.session-exercise__table thead th {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* La mejor serie del ejercicio */
+.session-exercise__table .is-best th,
+.session-exercise__table .is-best td {
+  color: var(--ink);
+  font-weight: 600;
+}
+.session-exercise__best {
+  color: var(--spot-text);
 }
 .card__link:hover h3 {
   color: var(--spot-text);
@@ -1642,4 +1668,123 @@ a {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+/* Las molestias de un entrenamiento: una línea por grupo */
+.session-soreness {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* Foto o GIF de un ejercicio: con hueco y nombre cuando no hay imagen o falla */
+.exercise-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.exercise-media--large {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+}
+.exercise-media--thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.exercise-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exercise-media__placeholder {
+  padding: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.exercise-media--large .exercise-media__placeholder {
+  font-size: 1rem;
+}
+
+/* Ficha del ejercicio resaltado en el selector */
+.picker__preview {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+.picker__preview-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Comparar con una amiga: por cada músculo, una barra mía y otra de mi amiga */
+.compare {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.compare__legend {
+  display: flex;
+  gap: var(--space-4);
+}
+.compare__key::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+}
+.compare__key--me::before {
+  background: var(--spot);
+}
+.compare__key--friend::before {
+  background: var(--success);
+}
+.compare__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare__row {
+  display: grid;
+  gap: var(--space-2);
+}
+.compare__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.compare__bars {
+  display: grid;
+  gap: var(--space-1);
+}
+.compare__line {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+.compare__track {
+  height: 0.75rem;
+}
+.compare__bar {
+  height: 100%;
+  border-radius: 0.375rem;
+}
+.compare__bar--me {
+  background: var(--spot);
+}
+.compare__bar--friend {
+  background: var(--success);
 }

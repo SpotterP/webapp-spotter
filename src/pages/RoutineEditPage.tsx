@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { RoutineHistory } from '../components/RoutineHistory';
 import { useI18n } from '../i18n';
@@ -157,7 +158,8 @@ export function RoutineEditPage() {
                 className={`exercise-row${row.missing ? ' exercise-row--missing' : ''}`}
               >
                 <span className="exercise-row__name">
-                  {row.missing ? t('edit.missingName') : row.exercise.name}
+                  {!row.missing && <ExerciseMedia exercise={row.exercise} size="thumb" />}
+                  <span>{row.missing ? t('edit.missingName') : row.exercise.name}</span>
                 </span>
                 <div className="field exercise-row__num">
                   <label htmlFor={`sets-${index}`}>{t('edit.sets')}</label>

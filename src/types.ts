@@ -5,6 +5,10 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  /** Peso en kg, si el usuario lo ha puesto. Sirve para calcular las calorías. */
+  weightKg?: number;
+  /** Objetivo de calorías al día, si el usuario lo ha puesto. */
+  calorieGoal?: number;
   createdAt?: string;
 }
 
@@ -40,6 +44,9 @@ export interface Exercise {
   name: string;
   description?: string;
   category?: ExerciseCategory;
+  // Foto o GIF de cómo se hace; la web solo lo enseña, nunca lo sube
+  mediaUrl?: string | null;
+  mediaType?: 'IMAGE' | 'GIF' | null;
 }
 
 export interface PageInfo {
@@ -97,6 +104,14 @@ export interface SessionExercise {
   /** Es null si el ejercicio ya no existe en el catálogo. */
   exercise: Exercise | null;
   sets: SessionSet[];
+  /** Calorías aproximadas de este ejercicio. Es null si el usuario no ha puesto su peso. */
+  caloriesBurned?: number | null;
+}
+
+/** Una molestia muscular de un entrenamiento: el grupo y cuánto dolía, de 1 (poco) a 5 (mucho). */
+export interface SessionSoreness {
+  category: ExerciseCategory;
+  level: number;
 }
 
 /** Un entrenamiento realizado (GET /users/me/sessions). */
@@ -107,9 +122,13 @@ export interface TrainingSession {
   startedAt: string;
   finishedAt: string;
   exercises: SessionExercise[];
+  /** Calorías aproximadas del entrenamiento. Es null si el usuario no ha puesto su peso. */
+  caloriesBurned?: number | null;
   /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
   note?: string;
   rating?: number;
+  /** Los grupos que dolían al terminar. Solo salen los que tienen molestia; en los entrenamientos antiguos no existe. */
+  soreness?: SessionSoreness[];
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
@@ -139,6 +158,70 @@ export interface WorkoutTemplate {
   name: string;
   description?: string;
   exercises: Array<{ exercise: Exercise; sets: number; reps: number }>;
+}
+
+/** Las franjas del día en las que se apunta una comida, en el orden en que se enseñan. */
+export const MEAL_TIMES = ['desayuno', 'comida', 'cena', 'snack'] as const;
+export type MealTime = (typeof MEAL_TIMES)[number];
+
+/** Un alimento del catálogo (GET /foods), con sus calorías por cada 100 g. */
+export interface Food {
+  _id: string;
+  name: string;
+  caloriesPer100g: number;
+}
+
+/** Una comida que el usuario ha apuntado (POST y GET /users/me/meals). */
+export interface Meal {
+  _id: string;
+  food: Food;
+  grams: number;
+  /** Día en el que lo comió (AAAA-MM-DD). */
+  date: string;
+  /** Calorías ya calculadas por la API. */
+  calories: number;
+  /** Franja del día. Las comidas apuntadas antes de que existieran las franjas pueden no traerla: cuentan como snack. */
+  mealTime?: MealTime;
+}
+
+/** Una persona de la lista de amigos: solo su id y su nombre (la API nunca manda el email). */
+export interface Friend {
+  _id: string;
+  name: string;
+}
+
+/** Una solicitud de amistad pendiente: su id (el que se usa para aceptarla) y la otra persona. */
+export interface FriendRequest {
+  _id: string;
+  user: Friend;
+}
+
+/** Lo que devuelve GET /users/me/friends: mis amigos, las solicitudes recibidas y las enviadas. */
+export interface FriendsData {
+  friends: Friend[];
+  requests: FriendRequest[];
+  sent: FriendRequest[];
+}
+
+/** El volumen (repeticiones × peso) de un músculo, el mío y el de mi amiga. */
+export interface MuscleVolume {
+  category: ExerciseCategory;
+  me: number;
+  friend: number;
+}
+
+/** Lo que devuelve GET /users/me/friends/:friendId/compare: la amiga y el volumen de cada músculo. */
+export interface MuscleComparison {
+  friend: Friend;
+  days: number;
+  muscles: MuscleVolume[];
+}
+
+/** Las comidas de un día con el total de calorías. */
+export interface DayMeals {
+  date: string;
+  meals: Meal[];
+  totalCalories: number;
 }
 
 // Un grupo muscular trabajado en un periodo (GET /users/me/progress/muscles): sus series, su volumen

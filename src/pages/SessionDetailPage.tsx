@@ -10,6 +10,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
 import { sessionGroups } from './sessionMuscles';
+import { bestSetIndex, previousSession, sessionVolume, sortedSoreness } from './sessionStats';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
 interface Selection {
@@ -27,17 +28,22 @@ export function SessionDetailPage() {
   const { t, lang, formatDateTime } = useI18n();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [routine, setRoutine] = useState<string | null>(null);
+  // Lo levantado en el entrenamiento anterior de la misma rutina. Es null si no hay anterior
+  const [previousVolume, setPreviousVolume] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([api.mySession(id), api.myWorkouts()])
-      .then(([{ session }, { workouts }]) => {
+    // Si la lista de entrenos falla, el detalle se ve igual pero sin comparación
+    Promise.all([api.mySession(id), api.myWorkouts(), api.mySessions().catch(() => null)])
+      .then(([{ session }, { workouts }, history]) => {
         if (cancelled) return;
         // Sin rutina, es un entrenamiento libre. Si tiene rutina pero ya no está en la lista, es que se borró
         const name = session.workout ? workouts.find((workout) => workout._id === session.workout)?.name : null;
         setRoutine(session.workout ? (name ?? t('progress.deleted')) : t('progress.free'));
+        const previous = history ? previousSession(session, history.sessions) : undefined;
+        setPreviousVolume(previous ? sessionVolume(previous) : null);
         setSession(session);
         setSelection(null);
       })
@@ -92,6 +98,10 @@ export function SessionDetailPage() {
 
   const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
   const exercises = session.exercises.filter((item) => item.exercise);
+  const volume = sessionVolume(session);
+  const soreness = sortedSoreness(session);
+  // La diferencia con la última vez. Un entrenamiento libre no se compara
+  const difference = previousVolume === null ? null : volume - previousVolume;
   const selectedGroup = selection ? groups.find((group) => group.category === selection.category) : undefined;
   // Se marca el músculo pulsado, o todos los del grupo si se eligió en la lista
   const selectedMuscles = selection ? (selection.muscle ? [selection.muscle] : musclesOf(selection.category)) : [];
@@ -104,6 +114,29 @@ export function SessionDetailPage() {
         <p className="muted">
           {formatDateTime(session.startedAt)} · {t('session.duration', { n: minutes })}
         </p>
+        <p className="body-sm">
+          <strong>{t('session.total', { n: number.format(volume) })}</strong>
+        </p>
+        {session.workout && (
+          <p className="body-sm muted">
+            {difference === null
+              ? t('session.first')
+              : difference === 0
+                ? t('session.same')
+                : t(difference > 0 ? 'session.more' : 'session.less', { n: number.format(Math.abs(difference)) })}
+          </p>
+        )}
+        {/* Las calorías son aproximadas. Sin el peso del usuario no se pueden calcular y se le avisa */}
+        {typeof session.caloriesBurned === 'number' ? (
+          <p className="body-sm">
+            <strong>{t('progress.calories', { n: session.caloriesBurned })}</strong>{' '}
+            <span className="muted">{t('progress.caloriesNote')}</span>
+          </p>
+        ) : (
+          <p className="body-sm muted">
+            {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+          </p>
+        )}
       </header>
 
       {/* La valoración y la nota, solo si el entrenamiento las tiene (los antiguos no) */}
@@ -115,6 +148,22 @@ export function SessionDetailPage() {
             </p>
           )}
           {session.note && <p className="session-feel__note">{session.note}</p>}
+        </section>
+      )}
+
+      {/* Las molestias que Marta anotó al terminar, solo si el entrenamiento las tiene (los antiguos no) */}
+      {soreness.length > 0 && (
+        <section className="card" aria-labelledby="session-soreness">
+          <h2 id="session-soreness" className="display-sm">
+            {t('session.soreness')}
+          </h2>
+          <ul className="session-soreness">
+            {soreness.map((item) => (
+              <li key={item.category}>
+                <strong>{t(`category.${item.category}`)}</strong> {t('session.sorenessLevel', { n: item.level })}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -178,14 +227,31 @@ export function SessionDetailPage() {
                 <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
                   <strong>{item.exercise!.name}</strong>
                   {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
+                  {typeof item.caloriesBurned === 'number' && (
+                    <span className="body-sm">{t('progress.calories', { n: item.caloriesBurned })}</span>
+                  )}
                   {item.sets.length > 0 && (
-                    <ul className="session-exercise__sets" aria-label={sets(item.sets.length)}>
-                      {item.sets.map((set, setIndex) => (
-                        <li key={setIndex}>
-                          {set.reps} × {number.format(set.weight)} kg
-                        </li>
-                      ))}
-                    </ul>
+                    <table className="session-exercise__table" aria-label={item.exercise!.name}>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t('session.set')}</th>
+                          <th scope="col">{t('session.reps')}</th>
+                          <th scope="col">{t('session.weight')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {item.sets.map((set, setIndex) => (
+                          <tr key={setIndex} className={setIndex === bestSetIndex(item.sets) ? 'is-best' : undefined}>
+                            <th scope="row">{setIndex + 1}</th>
+                            <td>{set.reps}</td>
+                            <td>
+                              {number.format(set.weight)} kg
+                              {setIndex === bestSetIndex(item.sets) && <span className="session-exercise__best"> ★ {t('session.best')}</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   )}
                 </li>
               ))}

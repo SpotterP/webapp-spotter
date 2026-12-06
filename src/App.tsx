@@ -2,8 +2,11 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { CalendarPage } from './pages/CalendarPage';
+import { ComparePage } from './pages/ComparePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { FriendsPage } from './pages/FriendsPage';
 import { LoginPage } from './pages/LoginPage';
+import { MealsPage } from './pages/MealsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ProgressPage } from './pages/ProgressPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -27,6 +30,9 @@ export function App() {
           <Route path="/rutinas" element={<RoutinesPage />} />
           <Route path="/rutinas/:id" element={<RoutineEditPage />} />
           <Route path="/calendario" element={<CalendarPage />} />
+          <Route path="/comidas" element={<MealsPage />} />
+          <Route path="/amigos" element={<FriendsPage />} />
+          <Route path="/amigos/:friendId/comparar" element={<ComparePage />} />
           <Route path="/progreso" element={<ProgressPage />} />
           <Route path="/progreso/:id" element={<SessionDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />

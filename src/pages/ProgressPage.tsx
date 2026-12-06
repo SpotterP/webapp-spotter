@@ -21,6 +21,8 @@ export function ProgressPage() {
   const [sessions, setSessions] = useState<TrainingSession[]>([]);
   // Nombre de cada rutina por su id, para enseñar la rutina de cada entrenamiento
   const [workoutNames, setWorkoutNames] = useState<Record<string, string>>({});
+  // La rutina elegida para filtrar la lista: 'all', 'free' (sin rutina) o el id de una rutina
+  const [filter, setFilter] = useState('all');
   const [error, setError] = useState<string | null>(null);
   // Un aviso que llega de otra pantalla, por ejemplo al abrir un entrenamiento que no existe
   const notice = (useLocation().state as { notice?: MessageKey } | null)?.notice;
@@ -65,6 +67,15 @@ export function ProgressPage() {
     if (!session.workout) return t('progress.free');
     return workoutNames[session.workout] ?? t('progress.deleted');
   }
+
+  // Clave de filtro de un entrenamiento: su rutina, o 'free' si no tiene
+  const filterKey = (session: TrainingSession) => session.workout ?? 'free';
+  // Las rutinas que aparecen en el historial, para el selector
+  const filterOptions = [...new Set(sessions.map(filterKey))].map((key) => ({
+    key,
+    label: key === 'free' ? t('progress.free') : (workoutNames[key] ?? t('progress.deleted')),
+  }));
+  const shown = filter === 'all' ? sessions : sessions.filter((session) => filterKey(session) === filter);
 
   return (
     <>
@@ -133,25 +144,55 @@ export function ProgressPage() {
           )}
 
           <h2 className="display-sm section-title">{t('progress.mine')}</h2>
+          {sessions.length > 0 && (
+            <div className="field">
+              <label htmlFor="sessions-filter">{t('progress.filter')}</label>
+              <select id="sessions-filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="all">{t('progress.filterAll')}</option>
+                {filterOptions.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {sessions.length === 0 ? (
             <p className="empty">{t('progress.none')}</p>
+          ) : shown.length === 0 ? (
+            <p className="empty">{t('progress.filterNone')}</p>
           ) : (
             <ul className="cards">
-              {sessions.map((session) => (
+              {shown.map((session) => (
                 <li key={session._id} className="card">
                   {/* Cada entrenamiento abre su detalle, con los músculos trabajados */}
                   <Link to={`/progreso/${session._id}`} className="card__link">
                     <h3 className="display-sm">{routineName(session)}</h3>
                     <p className="body-sm muted">{formatDateTime(session.startedAt)}</p>
+                    {typeof session.caloriesBurned === 'number' && (
+                      <p className="body-sm">
+                        <strong>{t('progress.calories', { n: session.caloriesBurned })}</strong>{' '}
+                        <span className="muted">{t('progress.caloriesNote')}</span>
+                      </p>
+                    )}
                     {session.exercises
                       .filter((item) => item.exercise)
                       .map((item) => (
                         <p key={item.exercise!._id} className="body-sm">
                           <strong>{item.exercise!.name}</strong>
                           {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
+                          {typeof item.caloriesBurned === 'number' && (
+                            <span className="muted"> · {t('progress.calories', { n: item.caloriesBurned })}</span>
+                          )}
                         </p>
                       ))}
                   </Link>
+                  {/* El aviso lleva un enlace, y un enlace no puede ir dentro de otro */}
+                  {typeof session.caloriesBurned !== 'number' && (
+                    <p className="body-sm muted">
+                      {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
