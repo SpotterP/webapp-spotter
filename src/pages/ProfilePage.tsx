@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { setLoginNotice } from '../auth/loginNotice';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { EditProfileForm } from '../components/EditProfileForm';
+import { ImportDataForm } from '../components/ImportDataForm';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
 
@@ -95,6 +96,7 @@ export function ProfilePage() {
           }}
         />
       )}
+      {user && <ImportDataForm />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
     </>
   );

@@ -1,6 +1,7 @@
 import { API_URL } from '../config';
 import { loadSession, saveSession } from '../auth/session';
 import { translate } from '../i18n';
+import type { ImportResult } from '../pages/importData';
 import type {
   Exercise,
   ExerciseCategory,
@@ -156,6 +157,9 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
+  // Importa el archivo spotter-mis-datos.json (el de GET /users/me/export) a la cuenta. 422 con el motivo si no vale
+  importData: (file: Record<string, unknown>) =>
+    request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
   updateMe: (input: { name?: string; email?: string; weightKg?: number; calorieGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
