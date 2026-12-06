@@ -19,7 +19,7 @@ export function ExercisePicker({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<ExerciseCategory | ''>('');
@@ -122,7 +122,7 @@ export function ExercisePicker({
       {previewed && (
         <div className="picker__preview" aria-live="polite">
           <ExerciseMedia key={previewed._id} exercise={previewed} size="large" />
-          <p className="picker__preview-name">{previewed.name}</p>
+          <p className="picker__preview-name">{exerciseName(previewed)}</p>
         </div>
       )}
       {exercises && exercises.length > 0 && (
@@ -139,7 +139,7 @@ export function ExercisePicker({
                   onFocus={() => setPreviewId(ex._id)}
                   onClick={() => onPick(ex)}
                 >
-                  <span>{ex.name}</span>
+                  <span>{exerciseName(ex)}</span>
                   <span className="status">
                     {added
                       ? t('picker.added')

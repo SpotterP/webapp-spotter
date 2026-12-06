@@ -42,6 +42,9 @@ export type ExerciseCategory = (typeof EXERCISE_CATEGORIES)[number];
 export interface Exercise {
   _id: string;
   name: string;
+  // Traducciones del nombre; null o ausentes si el ejercicio no las tiene (se usa name)
+  nameEn?: string | null;
+  nameCa?: string | null;
   description?: string;
   category?: ExerciseCategory;
   // Foto o GIF de cómo se hace; la web solo lo enseña, nunca lo sube
@@ -73,7 +76,7 @@ export interface Workout {
 }
 
 export interface ProgressExercise {
-  exercise: { _id: string; name: string };
+  exercise: { _id: string; name: string; nameEn?: string | null; nameCa?: string | null };
   timesDone: number;
 }
 
@@ -90,7 +93,11 @@ export interface ProgressSummary {
   /** Días seguidos entrenando hasta hoy. */
   streak: number;
   /** El mejor peso de cada ejercicio, del más alto al más bajo. */
-  records: Array<{ exercise: { _id: string; name: string }; weight: number; date: string }>;
+  records: Array<{
+    exercise: { _id: string; name: string; nameEn?: string | null; nameCa?: string | null };
+    weight: number;
+    date: string;
+  }>;
   /** Lo levantado cada semana (repeticiones × peso), de la más antigua a la más reciente. `weekStart` es el lunes (AAAA-MM-DD). */
   weeks: Array<{ weekStart: string; volume: number }>;
 }
@@ -142,7 +149,7 @@ export interface ExerciseStatsPoint {
 
 // Récords y evolución de un ejercicio (GET /users/me/progress/exercises/:id)
 export interface ExerciseStats {
-  exercise: { _id: string; name: string; category?: ExerciseCategory };
+  exercise: { _id: string; name: string; nameEn?: string | null; nameCa?: string | null; category?: ExerciseCategory };
   maxWeight: number;
   bestSet: { reps: number; weight: number; date: string } | null;
   totalVolume: number;
@@ -231,7 +238,7 @@ export interface MuscleGroup {
   sets: number;
   volume: number;
   lastDate: string;
-  exercises: Array<{ _id: string; name: string; sets: number }>;
+  exercises: Array<{ _id: string; name: string; nameEn?: string | null; nameCa?: string | null; sets: number }>;
 }
 
 // Los músculos trabajados entre `from` (incluido) y `to` (excluido). Cada grupo sale una sola vez,

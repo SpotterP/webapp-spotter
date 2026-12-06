@@ -7,7 +7,7 @@ export interface SessionGroup {
   sets: number;
   // Repeticiones × peso, en kg
   volume: number;
-  exercises: Array<{ _id: string; name: string; sets: number }>;
+  exercises: Array<{ _id: string; name: string; nameEn?: string | null; nameCa?: string | null; sets: number }>;
 }
 
 // Agrupa los ejercicios de un entrenamiento por grupo muscular (su categoría). Cada grupo sale una sola vez,
@@ -28,7 +28,13 @@ export function sessionGroups(session: Pick<TrainingSession, 'exercises'>): Sess
     // Un mismo ejercicio repetido en el entrenamiento suma sus series en una sola línea
     const known = group.exercises.find((done) => done._id === exercise._id);
     if (known) known.sets += item.sets.length;
-    else group.exercises.push({ _id: exercise._id, name: exercise.name, sets: item.sets.length });
+    else group.exercises.push({
+        _id: exercise._id,
+        name: exercise.name,
+        nameEn: exercise.nameEn,
+        nameCa: exercise.nameCa,
+        sets: item.sets.length,
+      });
 
     groups.set(exercise.category, group);
   }

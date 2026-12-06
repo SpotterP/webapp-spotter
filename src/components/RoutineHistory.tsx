@@ -10,7 +10,7 @@ interface RoutineHistoryProps {
 // Historial de una rutina: las veces que se ha hecho, con la fecha y el peso de cada ejercicio
 // (GET /users/me/workouts/:id/history). Así Marta ve lo que levantó la última vez antes de entrenar.
 export function RoutineHistory({ workoutId }: RoutineHistoryProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, exerciseName } = useI18n();
   const locale = LANGUAGES[lang].locale;
   const [sessions, setSessions] = useState<TrainingSession[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export function RoutineHistory({ workoutId }: RoutineHistoryProps) {
                 {session.exercises.map((item, index) => (
                   <li key={item.exercise?._id ?? `missing-${index}`}>
                     <span className="history__name">
-                      {item.exercise?.name ?? t('edit.missingName')}
+                      {item.exercise ? exerciseName(item.exercise) : t('edit.missingName')}
                     </span>
                     {/* Cada serie como "10 × 80 kg" */}
                     <span className="muted">

@@ -7,7 +7,7 @@ import type { ChartPoint } from './LineChart';
 
 interface ExerciseStatsPanelProps {
   // Los ejercicios que el usuario ha hecho (para elegir uno)
-  exercises: Array<{ _id: string; name: string }>;
+  exercises: Array<{ _id: string; name: string; nameEn?: string | null; nameCa?: string | null }>;
   // Cambia cada vez que se vuelve a pedir el progreso (por ejemplo, al guardar un entrenamiento nuevo):
   // entonces las estadísticas del ejercicio elegido se piden otra vez
   refreshKey: unknown;
@@ -19,7 +19,7 @@ type Metric = 'weight' | 'volume';
 // de cómo ha ido evolucionando entrenamiento a entrenamiento (GET /users/me/progress/exercises/:id).
 // Es una sola gráfica a la vez: peso máximo o volumen, que tienen escalas distintas y no se mezclan en un eje.
 export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanelProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, exerciseName } = useI18n();
   const locale = LANGUAGES[lang].locale;
   const [selectedId, setSelectedId] = useState(exercises[0]?._id ?? '');
   const [metric, setMetric] = useState<Metric>('weight');
@@ -61,7 +61,8 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
     detail: t(point.sets === 1 ? 'progress.stats.setOne' : 'progress.stats.setMany', { n: point.sets }),
   }));
 
-  const exerciseName = stats?.exercise.name ?? exercises.find((item) => item._id === selectedId)?.name ?? '';
+  const selected = stats?.exercise ?? exercises.find((item) => item._id === selectedId);
+  const selectedName = selected ? exerciseName(selected) : '';
 
   return (
     <section className="card stats-panel" aria-labelledby="stats-title">
@@ -76,7 +77,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
           <select id="stats-exercise" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
             {exercises.map((item) => (
               <option key={item._id} value={item._id}>
-                {item.name}
+                {exerciseName(item)}
               </option>
             ))}
           </select>
@@ -134,7 +135,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
               <LineChart
                 points={points}
                 formatValue={kg}
-                ariaLabel={t(metric === 'weight' ? 'progress.stats.chartWeight' : 'progress.stats.chartVolume', { exercise: exerciseName })}
+                ariaLabel={t(metric === 'weight' ? 'progress.stats.chartWeight' : 'progress.stats.chartVolume', { exercise: selectedName })}
               />
 
               {/* La misma información en una tabla: no depende del ratón ni de ver la gráfica */}

@@ -11,7 +11,7 @@ interface MuscleDetailProps {
   // Las cifras del grupo: series, volumen, última vez...
   stats: Array<{ value: string; label: string }>;
   // Los ejercicios que lo trabajaron, con sus series ya escritas ("3 series")
-  exercises: Array<{ _id: string; name: string; sets: string }>;
+  exercises: Array<{ _id: string; name: string; nameEn?: string | null; nameCa?: string | null; sets: string }>;
   // El texto que sale cuando el grupo no se ha trabajado
   empty?: string;
   onClose: () => void;
@@ -20,7 +20,7 @@ interface MuscleDetailProps {
 // El detalle de un grupo muscular, debajo de la figura, al pulsar un músculo o un grupo de la lista.
 // Se anuncia a los lectores de pantalla cuando cambia (aria-live), sin mover el foco.
 export function MuscleDetail({ title, subtitle, badge, stats, exercises, empty, onClose }: MuscleDetailProps) {
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
   const titleId = useId();
 
   return (
@@ -57,7 +57,7 @@ export function MuscleDetail({ title, subtitle, badge, stats, exercises, empty, 
               <ul className="muscle-detail__exercises">
                 {exercises.map((exercise) => (
                   <li key={exercise._id}>
-                    <span>{exercise.name}</span>
+                    <span>{exerciseName(exercise)}</span>
                     <span className="muted">{exercise.sets}</span>
                   </li>
                 ))}
