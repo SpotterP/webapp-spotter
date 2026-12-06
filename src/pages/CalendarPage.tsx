@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { TrainedMonth } from '../components/TrainedMonth';
 import { useI18n } from '../i18n';
 import type { DayOfWeek, Workout } from '../types';
 import {
@@ -10,9 +11,11 @@ import {
   countAssigned,
   dayOfWeekOf,
   groupByDay,
+  monthKey,
   moveDay,
   removeDay,
   sameDays,
+  shiftMonth,
   unassigned,
   WEEK_DAYS,
   withDays,
@@ -34,6 +37,11 @@ export function CalendarPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   // El día de hoy, calculado al abrir la página (no cambia si se deja abierta pasada la medianoche)
   const [today] = useState(() => dayOfWeekOf(new Date()));
+
+  // El mes que se ve (su primer día) y sus días entrenados (GET /users/me/sessions/days)
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [trainedDays, setTrainedDays] = useState<string[]>([]);
+  const [daysError, setDaysError] = useState<string | null>(null);
 
   // Lo que se está arrastrando (la rutina y el día del que sale; null si sale de "Sin día") y dónde está encima
   const [dragging, setDragging] = useState<{ id: string; from: DayOfWeek | null } | null>(null);
@@ -59,6 +67,29 @@ export function CalendarPage() {
       cancelled = true;
     };
   }, [t]);
+
+  // Pasa al mes anterior (-1) o al siguiente (1) y quita las marcas del mes que se deja
+  function changeMonth(step: number) {
+    setMonth((current) => shiftMonth(current, step));
+    setTrainedDays([]);
+    setDaysError(null);
+  }
+
+  // Cada vez que cambia el mes se piden sus días entrenados. Si se cambia de mes antes de que llegue la respuesta, se descarta
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .trainedDays(monthKey(month))
+      .then(({ days }) => {
+        if (!cancelled) setTrainedDays(days);
+      })
+      .catch((e) => {
+        if (!cancelled) setDaysError(e instanceof ApiError ? e.message : t('errors.loadTrainedDays'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [month, t]);
 
   // Guarda los días nuevos de una rutina: se ven al instante y se mandan a la API (solo el nombre y los
   // días: la API deja los ejercicios como están). Si falla, la rutina vuelve a como estaba y se avisa.
@@ -151,6 +182,14 @@ export function CalendarPage() {
     <>
       <h1 className="display-lg">{t('calendar.title')}</h1>
       <p className="muted">{t('calendar.intro')}</p>
+
+      <TrainedMonth
+        month={month}
+        trainedDays={trainedDays}
+        error={daysError}
+        onPrevious={() => changeMonth(-1)}
+        onNext={() => changeMonth(1)}
+      />
 
       {loadError && (
         <p className="notice notice--error" role="alert">

@@ -37,6 +37,11 @@ export const es = {
   'calendar.removeAria': 'Quitar «{name}» de {day}',
   'calendar.added': '«{name}» añadida a {day}.',
   'calendar.removed': '«{name}» quitada de {day}.',
+  'calendar.trainedTitle': 'Los días que has entrenado',
+  'calendar.prevMonth': "Mes anterior",
+  'calendar.nextMonth': "Mes siguiente",
+  'calendar.trainedDay': '{n} (entrenado)',
+  'errors.loadTrainedDays': "No se han podido cargar los días entrenados",
 
   'day.MONDAY': 'Lunes',
   'day.TUESDAY': 'Martes',

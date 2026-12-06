@@ -90,3 +90,30 @@ export function availableFor(workouts: Workout[], day: DayOfWeek): Workout[] {
 export function withDays(workouts: Workout[], id: string, days: DayOfWeek[]): Workout[] {
   return workouts.map((workout) => (workout._id === id ? { ...workout, days } : workout));
 }
+
+/** El mes de una fecha en el formato de la API: AAAA-MM. */
+export function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** El primer día del mes anterior (step -1) o del siguiente (step 1) al de una fecha. */
+export function shiftMonth(date: Date, step: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + step, 1);
+}
+
+/**
+ * Las casillas de un mes en filas de siete (la semana empieza en lunes): primero los huecos de antes del
+ * día 1 (null) y luego cada día con su fecha AAAA-MM-DD y si se entrenó ese día. La última fila no se rellena.
+ */
+export function monthCells(month: Date, trained: string[]): Array<{ day: number; date: string; trained: boolean } | null> {
+  const key = monthKey(month);
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const blanks = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
+  const cells: Array<{ day: number; date: string; trained: boolean } | null> = Array(blanks).fill(null);
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = `${key}-${String(day).padStart(2, '0')}`;
+    cells.push({ day, date, trained: trained.includes(date) });
+  }
+  return cells;
+}

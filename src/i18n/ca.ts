@@ -38,6 +38,11 @@ export const ca: Record<MessageKey, string> = {
   'calendar.removeAria': 'Treu «{name}» de {day}',
   'calendar.added': '«{name}» afegida a {day}.',
   'calendar.removed': '«{name}» treta de {day}.',
+  'calendar.trainedTitle': 'Els dies que has entrenat',
+  'calendar.prevMonth': "Mes anterior",
+  'calendar.nextMonth': "Mes següent",
+  'calendar.trainedDay': '{n} (entrenat)',
+  'errors.loadTrainedDays': "No s'han pogut carregar els dies entrenats",
 
   'day.MONDAY': 'Dilluns',
   'day.TUESDAY': 'Dimarts',

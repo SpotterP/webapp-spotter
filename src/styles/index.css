@@ -1793,3 +1793,38 @@ a {
 .compare__bar--friend {
   background: var(--success);
 }
+
+/* Calendario: el mes con los días entrenados marcados */
+.trained-month__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.trained-month__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.trained-month__weekday {
+  color: var(--text-muted, inherit);
+  font-size: 0.8rem;
+}
+.trained-month__day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 2.5rem;
+  margin: 0 auto;
+  width: 100%;
+  border-radius: 50%;
+}
+.trained-month__day.is-trained {
+  background: var(--spot);
+  color: #000;
+  font-weight: 700;
+}

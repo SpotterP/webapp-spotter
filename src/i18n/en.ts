@@ -38,6 +38,11 @@ export const en: Record<MessageKey, string> = {
   'calendar.removeAria': 'Remove “{name}” from {day}',
   'calendar.added': '“{name}” added to {day}.',
   'calendar.removed': '“{name}” removed from {day}.',
+  'calendar.trainedTitle': 'The days you trained',
+  'calendar.prevMonth': "Previous month",
+  'calendar.nextMonth': "Next month",
+  'calendar.trainedDay': '{n} (trained)',
+  'errors.loadTrainedDays': "Could not load the days you trained",
 
   'day.MONDAY': 'Monday',
   'day.TUESDAY': 'Tuesday',

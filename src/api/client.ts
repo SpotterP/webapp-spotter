@@ -206,6 +206,9 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
+  trainedDays: (month: string) =>
+    request<{ days: string[] }>(`/users/me/sessions/days?month=${encodeURIComponent(month)}`),
   // Busca alimentos del catálogo por nombre (sin mayúsculas ni tildes). Sin texto, da los primeros por orden alfabético
   foods: (search: string, limit = 8) =>
     request<{ foods: Food[]; pagination: PageInfo }>(
