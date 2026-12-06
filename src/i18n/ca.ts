@@ -54,8 +54,6 @@ export const ca: Record<MessageKey, string> = {
   'errors.generic': "No s'ha pogut completar l'operació",
   'errors.network': 'No es pot connectar amb el servidor',
   'errors.noSession': 'Sessió no iniciada',
-  'errors.storage':
-    "El navegador no ha deixat desar la sessió. Revisa l'emmagatzematge del lloc.",
   'errors.login': "No s'ha pogut iniciar la sessió",
   'errors.google': "No s'ha pogut entrar amb Google",
   'errors.googleScript': "No s'ha pogut carregar Google. Torna-ho a provar.",
