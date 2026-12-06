@@ -1488,6 +1488,11 @@ a {
   color: var(--ink);
   font-weight: 600;
 }
+.session-exercise__record {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .session-exercise__best {
   color: var(--spot-text);
 }

@@ -10,7 +10,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
 import { sessionGroups } from './sessionMuscles';
-import { bestSetIndex, previousSession, sessionVolume, sortedSoreness } from './sessionStats';
+import { bestSetIndex, previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
 interface Selection {
@@ -99,6 +99,7 @@ export function SessionDetailPage() {
   const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
   const exercises = session.exercises.filter((item) => item.exercise);
   const volume = sessionVolume(session);
+  const records = recordCount(session);
   const soreness = sortedSoreness(session);
   // La diferencia con la última vez. Un entrenamiento libre no se compara
   const difference = previousVolume === null ? null : volume - previousVolume;
@@ -117,6 +118,11 @@ export function SessionDetailPage() {
         <p className="body-sm">
           <strong>{t('session.total', { n: number.format(volume) })}</strong>
         </p>
+        {records > 0 && (
+          <p className="body-sm session-records">
+            <strong>🏆 {t(records === 1 ? 'session.recordsOne' : 'session.recordsMany', { n: records })}</strong>
+          </p>
+        )}
         {session.workout && (
           <p className="body-sm muted">
             {difference === null
@@ -246,6 +252,7 @@ export function SessionDetailPage() {
                             <td>{set.reps}</td>
                             <td>
                               {number.format(set.weight)} kg
+                              {set.isRecord && <span className="session-exercise__record"> 🏆 {t('session.record')}</span>}
                               {setIndex === bestSetIndex(item.sets) && <span className="session-exercise__best"> ★ {t('session.best')}</span>}
                             </td>
                           </tr>

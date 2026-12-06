@@ -374,6 +374,9 @@ export const ca: Record<MessageKey, string> = {
   'session.reps': 'Repeticions',
   'session.weight': 'Pes',
   'session.best': 'Millor sèrie',
+  'session.record': 'Rècord',
+  'session.recordsOne': 'Has batut un rècord',
+  'session.recordsMany': 'Has batut {n} rècords',
 
   'muscles.hint': "Prem un múscul o un grup per veure'n el detall.",
   'muscles.groups': 'Grups treballats',

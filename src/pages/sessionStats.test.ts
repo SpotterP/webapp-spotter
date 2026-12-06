@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrainingSession } from '../types';
-import { bestSetIndex, previousSession, sessionVolume, setsVolume, sortedSoreness } from './sessionStats';
+import { bestSetIndex, recordCount, previousSession, sessionVolume, setsVolume, sortedSoreness } from './sessionStats';
 
 function session(id: string, startedAt: string, workout?: string, sets = [{ reps: 10, weight: 50 }]): TrainingSession {
   return {
@@ -25,6 +25,18 @@ describe('setsVolume y sessionVolume', () => {
     const s = session('a', '2026-01-01T10:00:00Z');
     s.exercises.push({ exercise: { _id: 'e2', name: 'Prensa' }, sets: [{ reps: 12, weight: 100 }] });
     expect(sessionVolume(s)).toBe(500 + 1200);
+  });
+});
+
+describe('recordCount', () => {
+  it('cuenta las series con récord', () => {
+    const s = session('a', '2026-01-01T10:00:00Z');
+    s.exercises[0].sets = [{ reps: 5, weight: 100, isRecord: true }, { reps: 5, weight: 90 }];
+    expect(recordCount(s)).toBe(1);
+  });
+
+  it('sin récords da 0', () => {
+    expect(recordCount(session('a', '2026-01-01T10:00:00Z'))).toBe(0);
   });
 });
 

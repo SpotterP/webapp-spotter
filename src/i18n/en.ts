@@ -374,6 +374,9 @@ export const en: Record<MessageKey, string> = {
   'session.reps': 'Reps',
   'session.weight': 'Weight',
   'session.best': 'Best set',
+  'session.record': 'Record',
+  'session.recordsOne': 'You set a new record',
+  'session.recordsMany': 'You set {n} records',
 
   'muscles.hint': 'Tap a muscle or a group to see the details.',
   'muscles.groups': 'Groups worked',

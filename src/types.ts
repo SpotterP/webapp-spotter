@@ -97,6 +97,8 @@ export interface ProgressSummary {
 export interface SessionSet {
   reps: number;
   weight: number;
+  /** Es true si con esta serie se batió un récord personal. No existe en las respuestas antiguas. */
+  isRecord?: boolean;
 }
 
 export interface SessionExercise {
