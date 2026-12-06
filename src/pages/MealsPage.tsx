@@ -29,6 +29,10 @@ export function MealsPage() {
   const [mealTime, setMealTime] = useState<MealTime>('snack');
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aiDescription, setAiDescription] = useState('');
+  const [aiEstimate, setAiEstimate] = useState<Awaited<ReturnType<typeof api.estimateMeal>> | null>(null);
+  const [aiGrams, setAiGrams] = useState<string[]>([]);
+  const [estimating, setEstimating] = useState(false);
 
   const loadDay = useCallback(
     (forDate: string) =>
@@ -116,6 +120,46 @@ export function MealsPage() {
     }
   }
 
+  async function onEstimate() {
+    setEstimating(true);
+    setFormError(null);
+    setAiEstimate(null);
+    try {
+      const estimate = await api.estimateMeal(aiDescription.trim());
+      setAiEstimate(estimate);
+      setAiGrams(estimate.items.map((item) => String(item.grams)));
+    } catch (e) {
+      setFormError(e instanceof ApiError ? e.message : t('meals.aiError'));
+    } finally {
+      setEstimating(false);
+    }
+  }
+
+  async function onSaveEstimate() {
+    if (!aiEstimate) return;
+    const confirmedGrams = aiGrams.map(parseGrams);
+    if (confirmedGrams.some((value) => value === null)) {
+      setFormError(t('meals.gramsInvalid'));
+      return;
+    }
+    setBusy(true);
+    setFormError(null);
+    try {
+      await api.addEstimatedMeal({
+        items: aiEstimate.items.map(({ estimateToken }, index) => ({ estimateToken, grams: confirmedGrams[index]! })),
+        date,
+        mealTime,
+      });
+      setAiEstimate(null);
+      setAiDescription('');
+      await loadDay(date);
+    } catch (e) {
+      setFormError(e instanceof ApiError ? e.message : t('meals.aiError'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <h1 className="display-lg">{t('meals.title')}</h1>
@@ -133,6 +177,52 @@ export function MealsPage() {
       </div>
 
       <h2 className="display-sm section-title">{t('meals.add')}</h2>
+      <form className="card profile" onSubmit={(event) => { event.preventDefault(); void onEstimate(); }}>
+        <h3 className="display-sm">{t('meals.aiTitle')}</h3>
+        <p className="muted">{t('meals.aiHint')}</p>
+        <div className="field">
+          <label htmlFor="meals-ai-description">{t('meals.aiDescription')}</label>
+          <textarea
+            id="meals-ai-description"
+            value={aiDescription}
+            maxLength={500}
+            rows={3}
+            onChange={(event) => { setAiDescription(event.target.value); setAiEstimate(null); }}
+          />
+        </div>
+        <button className="button button--secondary" type="submit" disabled={estimating || aiDescription.trim().length < 3}>
+          {estimating ? t('meals.aiSearching') : t('meals.aiEstimate')}
+        </button>
+        {aiEstimate && (
+          <div className="profile" aria-live="polite">
+            <p><strong>{t('meals.aiSource')}</strong></p>
+            <ul>
+              {aiEstimate.items.map((item, index) => (
+                <li key={item.estimateToken.slice(0, 20)}>
+                  {item.food.name} · {parseGrams(aiGrams[index] ?? '') ?? item.grams} g · {Math.round(item.food.caloriesPer100g * (parseGrams(aiGrams[index] ?? '') ?? item.grams) / 100)} kcal
+                  {' '}<a href={item.source.url} target="_blank" rel="noreferrer">{item.source.name} ({item.source.dataType})</a>
+                  <label className="field">
+                    {t('meals.grams')}
+                    <input type="text" inputMode="decimal" value={aiGrams[index] ?? ''} onChange={(event) => { const value = event.target.value; setAiGrams((previous) => previous.map((grams, itemIndex) => itemIndex === index ? value : grams)); }} />
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p><strong>{t('meals.total')}: {t('meals.kcal', { n: aiEstimate.items.reduce((sum, item, index) => sum + Math.round(item.food.caloriesPer100g * (parseGrams(aiGrams[index] ?? '') ?? item.grams) / 100), 0) })}</strong></p>
+            <div className="field">
+              <label htmlFor="meals-ai-time">{t('meals.time')}</label>
+              <select id="meals-ai-time" value={mealTime} onChange={(e) => setMealTime(e.target.value as MealTime)}>
+                {MEAL_TIMES.map((time) => <option key={time} value={time}>{t(`meals.time.${time}`)}</option>)}
+              </select>
+            </div>
+            <button type="button" className="button button--primary" onClick={() => void onSaveEstimate()} disabled={busy}>
+              {busy ? t('meals.adding') : t('meals.aiSave')}
+            </button>
+          </div>
+        )}
+        {formError && <p className="notice notice--error" role="alert">{formError}</p>}
+      </form>
+      <p className="muted">{t('meals.aiOrCatalog')}</p>
       <div className="field">
         <label htmlFor="meals-search">{t('meals.search')}</label>
         <input
@@ -233,7 +323,7 @@ export function MealsPage() {
                 {group.meals.map((meal) => (
                   <li key={meal._id} className="card card--row">
                     <span>
-                      {meal.food.name} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}</span>
+                      {meal.food?.name ?? meal.foodName ?? ''} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}{meal.source ? ` · ${meal.source}` : ''}</span>
                     </span>
                     <span className="status">{t('meals.kcal', { n: meal.calories })}</span>
                     <button type="button" className="button button--secondary button--small" onClick={() => void onDelete(meal._id)}>
