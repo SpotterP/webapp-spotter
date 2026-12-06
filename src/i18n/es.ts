@@ -53,8 +53,6 @@ export const es = {
   'errors.generic': 'No se ha podido completar la operación',
   'errors.network': 'No se puede conectar con el servidor',
   'errors.noSession': 'Sesión no iniciada',
-  'errors.storage':
-    'El navegador no ha dejado guardar la sesión. Revisa el almacenamiento del sitio.',
   'errors.login': 'No se ha podido iniciar sesión',
   'errors.google': 'No se ha podido entrar con Google',
   'errors.googleScript': 'No se ha podido cargar Google. Prueba otra vez.',

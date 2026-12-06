@@ -54,8 +54,6 @@ export const en: Record<MessageKey, string> = {
   'errors.generic': 'The operation could not be completed',
   'errors.network': 'Could not connect to the server',
   'errors.noSession': 'Not logged in',
-  'errors.storage':
-    "The browser wouldn't let us save the session. Check the site's storage settings.",
   'errors.login': 'Could not log in',
   'errors.google': 'Could not log in with Google',
   'errors.googleScript': 'Could not load Google. Please try again.',

@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { api, ApiError } from '../api/client';
-import { translate } from '../i18n';
+import { api, restoreSession } from '../api/client';
 import type { User } from '../types';
 import { loadSession, saveSession, subscribeSession } from './session';
 import type { Session } from './session';
 
 interface AuthValue {
   user: User | null;
+  // true mientras se recupera la sesión con la cookie al abrir o recargar la web
+  loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   googleLogin: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -21,25 +22,30 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(loadSession);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => subscribeSession(setSession), []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { token, refreshToken, user } = await api.login({ email, password });
+  // El token de acceso solo vive en memoria: al abrir o recargar, la cookie HttpOnly
+  // permite pedir uno nuevo sin que Marta vuelva a iniciar sesión.
+  useEffect(() => {
+    let active = true;
+    void restoreSession().finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    // Si el navegador no deja guardar la sesión (modo privado, cuota llena), el login
-    // no puede dar por hecho que hay sesión: hay que decírselo al usuario.
-    if (!saveSession({ token, refreshToken, user })) {
-      throw new ApiError(500, translate('errors.storage'));
-    }
+  const login = useCallback(async (email: string, password: string) => {
+    const { token, user } = await api.login({ email, password });
+    saveSession({ token, user });
   }, []);
 
   const googleLogin = useCallback(async (idToken: string) => {
-    const { token, refreshToken, user } = await api.googleLogin({ idToken });
-
-    if (!saveSession({ token, refreshToken, user })) {
-      throw new ApiError(500, translate('errors.storage'));
-    }
+    const { token, user } = await api.googleLogin({ idToken });
+    saveSession({ token, user });
   }, []);
 
   const logout = useCallback(async () => {
@@ -68,8 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user: session?.user ?? null, login, googleLogin, logout, updateUser, forgetSession }),
-    [session, login, googleLogin, logout, updateUser, forgetSession],
+    () => ({
+      user: session?.user ?? null,
+      loading,
+      login,
+      googleLogin,
+      logout,
+      updateUser,
+      forgetSession,
+    }),
+    [session, loading, login, googleLogin, logout, updateUser, forgetSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
