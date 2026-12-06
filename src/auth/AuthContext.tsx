@@ -9,6 +9,7 @@ import type { Session } from './session';
 interface AuthValue {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
+  googleLogin: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
   // Cambia el usuario guardado en la sesión (por ejemplo, tras editar el perfil)
   updateUser: (user: User) => void;
@@ -28,6 +29,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Si el navegador no deja guardar la sesión (modo privado, cuota llena), el login
     // no puede dar por hecho que hay sesión: hay que decírselo al usuario.
+    if (!saveSession({ token, refreshToken, user })) {
+      throw new ApiError(500, translate('errors.storage'));
+    }
+  }, []);
+
+  const googleLogin = useCallback(async (idToken: string) => {
+    const { token, refreshToken, user } = await api.googleLogin({ idToken });
+
     if (!saveSession({ token, refreshToken, user })) {
       throw new ApiError(500, translate('errors.storage'));
     }
@@ -59,8 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user: session?.user ?? null, login, logout, updateUser, forgetSession }),
-    [session, login, logout, updateUser, forgetSession],
+    () => ({ user: session?.user ?? null, login, googleLogin, logout, updateUser, forgetSession }),
+    [session, login, googleLogin, logout, updateUser, forgetSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

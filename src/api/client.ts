@@ -142,6 +142,9 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
+  // Entrar con Google: se envía el ID token que da Google y devuelve la misma sesión que login
+  googleLogin: (input: { idToken: string }) =>
+    publicRequest<LoginResponse>('/auth/google', input),
   // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
   forgotPassword: (input: { email: string }) =>
     publicRequest<null>('/auth/forgot-password', input),

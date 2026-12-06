@@ -56,6 +56,8 @@ export const es = {
   'errors.storage':
     'El navegador no ha dejado guardar la sesión. Revisa el almacenamiento del sitio.',
   'errors.login': 'No se ha podido iniciar sesión',
+  'errors.google': 'No se ha podido entrar con Google',
+  'errors.googleScript': 'No se ha podido cargar Google. Prueba otra vez.',
   'errors.register': 'No se ha podido crear la cuenta',
   'errors.loadProfile': 'No se ha podido cargar el perfil',
   'errors.saveProfile': 'No se han podido guardar los cambios del perfil',
@@ -87,6 +89,7 @@ export const es = {
   'login.noAccount': '¿No tienes cuenta?',
   'login.toRegister': 'Regístrate',
   'login.forgot': '¿Has olvidado la contraseña?',
+  'login.or': 'o',
 
   'forgot.title': 'Recupera tu contraseña',
   'forgot.intro': 'Escribe tu email y te enviaremos un enlace para elegir una contraseña nueva.',
