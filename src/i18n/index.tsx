@@ -4,6 +4,8 @@ import { ca } from './ca';
 import { en } from './en';
 import { es } from './es';
 import type { MessageKey } from './es';
+import { exerciseName } from './exerciseName';
+import type { ExerciseNames } from './exerciseName';
 
 export const LANGUAGES = {
   es: { name: 'Español', locale: 'es-ES' },
@@ -47,6 +49,8 @@ interface I18nValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: (key: MessageKey, params?: Params) => string;
+  // Nombre del ejercicio en el idioma activo (español si no tiene traducción)
+  exerciseName: (exercise: ExerciseNames) => string;
   formatDateTime: (iso: string) => string;
 }
 
@@ -72,6 +76,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       lang,
       setLang,
       t: translate,
+      exerciseName: (exercise) => exerciseName(exercise, lang),
       formatDateTime: (iso) =>
         new Date(iso).toLocaleString(LANGUAGES[lang].locale, {
           weekday: 'long',

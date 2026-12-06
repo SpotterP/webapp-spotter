@@ -15,7 +15,7 @@ interface ProgressSummaryCardProps {
 // se ha levantado cada semana (GET /users/me/progress/summary).
 // Sin entrenamientos anima a hacer el primero. Si falla la carga, dice el error y deja reintentar.
 export function ProgressSummaryCard({ refreshKey }: ProgressSummaryCardProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, exerciseName } = useI18n();
   const locale = LANGUAGES[lang].locale;
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export function ProgressSummaryCard({ refreshKey }: ProgressSummaryCardProps) {
           <ul className="summary-card__records">
             {summary.records.map((record) => (
               <li key={record.exercise._id}>
-                <span>{record.exercise.name}</span>
+                <span>{exerciseName(record.exercise)}</span>
                 <span className="muted">
                   {kg(record.weight)} · {day(new Date(record.date))}
                 </span>

@@ -25,7 +25,7 @@ interface Selection {
 export function SessionDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { t, lang, formatDateTime } = useI18n();
+  const { t, lang, formatDateTime, exerciseName } = useI18n();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [routine, setRoutine] = useState<string | null>(null);
   // Lo levantado en el entrenamiento anterior de la misma rutina. Es null si no hay anterior
@@ -231,13 +231,13 @@ export function SessionDetailPage() {
             <ul className="session-exercises">
               {exercises.map((item, index) => (
                 <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
-                  <strong>{item.exercise!.name}</strong>
+                  <strong>{exerciseName(item.exercise!)}</strong>
                   {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
                   {typeof item.caloriesBurned === 'number' && (
                     <span className="body-sm">{t('progress.calories', { n: item.caloriesBurned })}</span>
                   )}
                   {item.sets.length > 0 && (
-                    <table className="session-exercise__table" aria-label={item.exercise!.name}>
+                    <table className="session-exercise__table" aria-label={exerciseName(item.exercise!)}>
                       <thead>
                         <tr>
                           <th scope="col">{t('session.set')}</th>

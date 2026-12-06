@@ -18,7 +18,7 @@ import type { RoutineRow } from './routineRows';
 
 export function RoutineEditPage() {
   const { id } = useParams();
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
 
   const [name, setName] = useState('');
   const [rows, setRows] = useState<RoutineRow[]>([]);
@@ -159,7 +159,7 @@ export function RoutineEditPage() {
               >
                 <span className="exercise-row__name">
                   {!row.missing && <ExerciseMedia exercise={row.exercise} size="thumb" />}
-                  <span>{row.missing ? t('edit.missingName') : row.exercise.name}</span>
+                  <span>{row.missing ? t('edit.missingName') : exerciseName(row.exercise)}</span>
                 </span>
                 <div className="field exercise-row__num">
                   <label htmlFor={`sets-${index}`}>{t('edit.sets')}</label>
@@ -191,7 +191,7 @@ export function RoutineEditPage() {
                     className="button button--secondary button--small"
                     onClick={() => move(index, -1)}
                     disabled={index === 0}
-                    aria-label={t('edit.moveUp', { name: row.exercise.name })}
+                    aria-label={t('edit.moveUp', { name: exerciseName(row.exercise) })}
                   >
                     ↑
                   </button>
@@ -200,7 +200,7 @@ export function RoutineEditPage() {
                     className="button button--secondary button--small"
                     onClick={() => move(index, 1)}
                     disabled={index === rows.length - 1}
-                    aria-label={t('edit.moveDown', { name: row.exercise.name })}
+                    aria-label={t('edit.moveDown', { name: exerciseName(row.exercise) })}
                   >
                     ↓
                   </button>
@@ -208,7 +208,7 @@ export function RoutineEditPage() {
                     type="button"
                     className="button button--secondary button--small"
                     onClick={() => remove(index)}
-                    aria-label={t('edit.removeAria', { name: row.exercise.name })}
+                    aria-label={t('edit.removeAria', { name: exerciseName(row.exercise) })}
                   >
                     {t('common.remove')}
                   </button>

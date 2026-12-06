@@ -16,7 +16,7 @@ export function TemplatePicker({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
   const [templates, setTemplates] = useState<WorkoutTemplate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // La plantilla que se está copiando: mientras tanto no se puede copiar otra
@@ -85,7 +85,7 @@ export function TemplatePicker({
               <ul className="template__exercises body-sm">
                 {template.exercises.map((item) => (
                   <li key={item.exercise._id}>
-                    {item.exercise.name}
+                    {exerciseName(item.exercise)}
                     <span className="muted">
                       {' '}
                       · {item.sets} × {item.reps}

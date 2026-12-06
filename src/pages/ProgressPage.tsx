@@ -16,7 +16,7 @@ function formatSets(sets: TrainingSession['exercises'][number]['sets']): string 
 
 export function ProgressPage() {
   const { t } = useI18n();
-  const { formatDateTime } = useI18n();
+  const { formatDateTime, exerciseName } = useI18n();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [sessions, setSessions] = useState<TrainingSession[]>([]);
   // Nombre de cada rutina por su id, para enseñar la rutina de cada entrenamiento
@@ -136,7 +136,7 @@ export function ProgressPage() {
               <ul className="cards">
                 {progress.exercises.map((item) => (
                   <li key={item.exercise._id} className="card card--row">
-                    <span>{item.exercise.name}</span>
+                    <span>{exerciseName(item.exercise)}</span>
                     <span className="status">
                       {t(item.timesDone === 1 ? 'progress.timeOne' : 'progress.timeMany', { n: item.timesDone })}
                     </span>
@@ -182,7 +182,7 @@ export function ProgressPage() {
                       .filter((item) => item.exercise)
                       .map((item) => (
                         <p key={item.exercise!._id} className="body-sm">
-                          <strong>{item.exercise!.name}</strong>
+                          <strong>{exerciseName(item.exercise!)}</strong>
                           {item.sets.length > 0 && <span className="muted"> · {formatSets(item.sets)}</span>}
                           {typeof item.caloriesBurned === 'number' && (
                             <span className="muted"> · {t('progress.calories', { n: item.caloriesBurned })}</span>
