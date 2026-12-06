@@ -11,8 +11,7 @@ import {
   sameDays,
   unassigned,
   WEEK_DAYS,
-  withDays,
-} from './calendarDays';
+  withDays, monthCells, monthKey, shiftMonth } from './calendarDays';
 
 function workout(name: string, days: DayOfWeek[]): Workout {
   return { _id: name.toLowerCase(), name, days, exercises: [] };
@@ -237,5 +236,36 @@ describe('availableFor', () => {
 
   it('si todas están ya en ese día, no queda ninguna', () => {
     expect(availableFor([workout('Pierna', ['MONDAY'])], 'MONDAY')).toEqual([]);
+  });
+});
+
+describe('días entrenados del mes', () => {
+  it('monthKey da el mes en formato AAAA-MM', () => {
+    expect(monthKey(new Date(2026, 11, 6))).toBe('2026-12');
+    expect(monthKey(new Date(2026, 0, 31))).toBe('2026-01');
+  });
+
+  it('shiftMonth pasa al mes anterior y al siguiente, también entre años', () => {
+    expect(monthKey(shiftMonth(new Date(2026, 0, 15), -1))).toBe('2025-12');
+    expect(monthKey(shiftMonth(new Date(2026, 11, 31), 1))).toBe('2027-01');
+  });
+
+  it('monthCells deja huecos hasta el lunes y marca los días entrenados', () => {
+    // El 1 de diciembre de 2026 es martes: un hueco antes
+    const cells = monthCells(new Date(2026, 11, 1), ['2026-12-01', '2026-12-03']);
+    expect(cells[0]).toBeNull();
+    expect(cells).toHaveLength(1 + 31);
+    expect(cells[1]).toEqual({ day: 1, date: '2026-12-01', trained: true });
+    expect(cells[2]?.trained).toBe(false);
+    expect(cells.filter((cell) => cell?.trained).map((cell) => cell?.day)).toEqual([1, 3]);
+  });
+
+  it('un mes sin entrenamientos no marca ningún día', () => {
+    expect(monthCells(new Date(2026, 10, 1), []).some((cell) => cell?.trained)).toBe(false);
+  });
+
+  it('un mes que empieza en lunes no lleva huecos', () => {
+    // El 1 de junio de 2026 es lunes
+    expect(monthCells(new Date(2026, 5, 1), [])[0]?.day).toBe(1);
   });
 });
