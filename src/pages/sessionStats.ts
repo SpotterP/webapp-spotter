@@ -22,6 +22,11 @@ export function bestSetIndex(sets: SessionSet[]): number {
   return best;
 }
 
+// Cuántas series de un entrenamiento batieron un récord
+export function recordCount(session: TrainingSession): number {
+  return session.exercises.reduce((sum, item) => sum + item.sets.filter((set) => set.isRecord).length, 0);
+}
+
 // El entrenamiento anterior de la misma rutina: el más reciente que empezó antes que este.
 // Un entrenamiento libre (sin rutina) no se compara con nada
 export function previousSession(session: TrainingSession, all: TrainingSession[]): TrainingSession | undefined {

@@ -373,6 +373,9 @@ export const es = {
   'session.reps': 'Repeticiones',
   'session.weight': 'Peso',
   'session.best': 'Mejor serie',
+  'session.record': 'Récord',
+  'session.recordsOne': 'Has batido un récord',
+  'session.recordsMany': 'Has batido {n} récords',
 
   'muscles.hint': 'Pulsa un músculo o un grupo para ver el detalle.',
   'muscles.groups': 'Grupos trabajados',
