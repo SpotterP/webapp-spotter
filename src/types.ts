@@ -141,6 +141,15 @@ export interface ExerciseStatsPoint {
   volume: number;
 }
 
+// Los logros de peso de un ejercicio (GET /users/me/achievements): el mejor peso, los hitos conseguidos con su fecha
+// y el siguiente hito (null si ya están todos)
+export interface ExerciseAchievements {
+  exercise: { _id: string; name: string };
+  bestWeight: number;
+  unlocked: Array<{ weight: number; date: string }>;
+  next: number | null;
+}
+
 // Récords y evolución de un ejercicio (GET /users/me/progress/exercises/:id)
 export interface ExerciseStats {
   exercise: { _id: string; name: string; category?: ExerciseCategory };

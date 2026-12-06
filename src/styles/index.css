@@ -1828,3 +1828,12 @@ a {
   color: #000;
   font-weight: 700;
 }
+
+/* Logros: la lista de medallas de un ejercicio */
+.achievements__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}

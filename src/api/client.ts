@@ -3,6 +3,7 @@ import { loadSession, purgeLegacySession, saveSession } from '../auth/session';
 import { translate } from '../i18n';
 import type { ImportResult } from '../pages/importData';
 import type {
+  ExerciseAchievements,
   Exercise,
   ExerciseCategory,
   ExerciseStats,
@@ -206,6 +207,8 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
+  myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
   trainedDays: (month: string) =>
     request<{ days: string[] }>(`/users/me/sessions/days?month=${encodeURIComponent(month)}`),

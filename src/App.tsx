@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
+import { AchievementsPage } from './pages/AchievementsPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { ComparePage } from './pages/ComparePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -34,6 +35,7 @@ export function App() {
           <Route path="/amigos" element={<FriendsPage />} />
           <Route path="/amigos/:friendId/comparar" element={<ComparePage />} />
           <Route path="/progreso" element={<ProgressPage />} />
+          <Route path="/logros" element={<AchievementsPage />} />
           <Route path="/progreso/:id" element={<SessionDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
