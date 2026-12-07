@@ -1,5 +1,6 @@
 import { EXERCISE_CATEGORIES } from '../types';
 import type { ExerciseCategory, TrainingSession } from '../types';
+import { setsVolume } from './sessionStats';
 
 // Un grupo muscular trabajado en un entrenamiento, con sus series, su volumen y los ejercicios que lo trabajaron
 export interface SessionGroup {
@@ -23,7 +24,7 @@ export function sessionGroups(session: Pick<TrainingSession, 'exercises'>): Sess
 
     const group = groups.get(exercise.category) ?? { category: exercise.category, sets: 0, volume: 0, exercises: [] };
     group.sets += item.sets.length;
-    group.volume += item.sets.reduce((sum, set) => sum + set.reps * set.weight, 0);
+    group.volume += setsVolume(item.sets);
 
     // Un mismo ejercicio repetido en el entrenamiento suma sus series en una sola línea
     const known = group.exercises.find((done) => done._id === exercise._id);

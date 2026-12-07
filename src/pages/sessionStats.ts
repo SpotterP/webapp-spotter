@@ -1,9 +1,14 @@
 import { EXERCISE_CATEGORIES } from '../types';
 import type { SessionSet, SessionSoreness, TrainingSession } from '../types';
 
-// Lo levantado en una lista de series: repeticiones × peso de cada una, sumado
+// El calentamiento no cuenta para el volumen ni para la mejor serie
+export function isWorkingSet(set: SessionSet): boolean {
+  return set.type !== 'WARMUP';
+}
+
+// Lo levantado en una lista de series: repeticiones × peso de cada una, sumado (sin el calentamiento)
 export function setsVolume(sets: SessionSet[]): number {
-  return sets.reduce((sum, set) => sum + set.reps * set.weight, 0);
+  return sets.filter(isWorkingSet).reduce((sum, set) => sum + set.reps * set.weight, 0);
 }
 
 // Lo levantado en todo el entrenamiento
@@ -12,10 +17,11 @@ export function sessionVolume(session: TrainingSession): number {
 }
 
 // La posición de la mejor serie: la de más peso y, si empatan, la de más repeticiones.
-// Si hay varias iguales, la primera. Sin series, -1
+// Si hay varias iguales, la primera. Sin series (o solo de calentamiento), -1
 export function bestSetIndex(sets: SessionSet[]): number {
   let best = -1;
   sets.forEach((set, index) => {
+    if (!isWorkingSet(set)) return;
     const current = best === -1 ? undefined : sets[best];
     if (!current || set.weight > current.weight || (set.weight === current.weight && set.reps > current.reps)) best = index;
   });

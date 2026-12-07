@@ -390,6 +390,9 @@ export const ca: Record<MessageKey, string> = {
   'session.weight': 'Pes',
   'session.best': 'Millor sèrie',
   'session.record': 'Rècord',
+  'session.type.WARMUP': 'Escalfament',
+  'session.type.FAILURE': 'Al límit',
+  'session.type.DROPSET': 'Dropset',
   'session.recordsOne': 'Has batut un rècord',
   'session.recordsMany': 'Has batut {n} rècords',
 

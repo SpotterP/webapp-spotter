@@ -389,6 +389,9 @@ export const es = {
   'session.weight': 'Peso',
   'session.best': 'Mejor serie',
   'session.record': 'Récord',
+  'session.type.WARMUP': 'Calentamiento',
+  'session.type.FAILURE': 'Al fallo',
+  'session.type.DROPSET': 'Dropset',
   'session.recordsOne': 'Has batido un récord',
   'session.recordsMany': 'Has batido {n} récords',
 
