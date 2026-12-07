@@ -390,6 +390,9 @@ export const en: Record<MessageKey, string> = {
   'session.weight': 'Weight',
   'session.best': 'Best set',
   'session.record': 'Record',
+  'session.type.WARMUP': 'Warm-up',
+  'session.type.FAILURE': 'To failure',
+  'session.type.DROPSET': 'Drop set',
   'session.recordsOne': 'You set a new record',
   'session.recordsMany': 'You set {n} records',
 

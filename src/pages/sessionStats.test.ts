@@ -28,6 +28,30 @@ describe('setsVolume y sessionVolume', () => {
   });
 });
 
+describe('series de calentamiento', () => {
+  const sets = [
+    { reps: 10, weight: 100, type: 'WARMUP' as const },
+    { reps: 5, weight: 80 },
+    { reps: 8, weight: 60, type: 'FAILURE' as const },
+  ];
+
+  it('el calentamiento no suma al volumen', () => {
+    expect(setsVolume(sets)).toBe(5 * 80 + 8 * 60);
+  });
+
+  it('el calentamiento no es la mejor serie aunque pese más', () => {
+    expect(bestSetIndex(sets)).toBe(1);
+  });
+
+  it('con solo calentamiento no hay mejor serie', () => {
+    expect(bestSetIndex([{ reps: 10, weight: 40, type: 'WARMUP' }])).toBe(-1);
+  });
+
+  it('una serie sin tipo (entrenamiento antiguo) cuenta como normal', () => {
+    expect(setsVolume([{ reps: 10, weight: 50 }])).toBe(500);
+  });
+});
+
 describe('recordCount', () => {
   it('cuenta las series con récord', () => {
     const s = session('a', '2026-01-01T10:00:00Z');

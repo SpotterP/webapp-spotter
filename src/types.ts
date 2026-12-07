@@ -101,9 +101,14 @@ export interface ProgressSummary {
   weeks: Array<{ weekStart: string; volume: number }>;
 }
 
+/** El tipo de una serie: normal (por defecto), calentamiento, al fallo o dropset. */
+export type SetType = 'NORMAL' | 'WARMUP' | 'FAILURE' | 'DROPSET';
+
 export interface SessionSet {
   reps: number;
   weight: number;
+  /** No existe en las respuestas antiguas: se lee como normal. */
+  type?: SetType;
   /** Es true si con esta serie se batió un récord personal. No existe en las respuestas antiguas. */
   isRecord?: boolean;
 }

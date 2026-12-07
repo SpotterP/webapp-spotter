@@ -27,6 +27,14 @@ describe('sessionGroups', () => {
     ]);
   });
 
+  it('el calentamiento no suma al volumen del grupo', () => {
+    const press: SessionExercise = {
+      exercise: { _id: 'p', name: 'Press banca', category: 'CHEST' },
+      sets: [{ reps: 10, weight: 100, type: 'WARMUP' }, { reps: 5, weight: 80 }],
+    };
+    expect(sessionGroups({ exercises: [press] })[0].volume).toBe(400);
+  });
+
   it('un grupo sale una sola vez aunque se repita el ejercicio', () => {
     const groups = sessionGroups({ exercises: [done('b', 'Press banca', 'CHEST', 3), done('b', 'Press banca', 'CHEST', 2)] });
     expect(groups).toHaveLength(1);

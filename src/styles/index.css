@@ -1488,6 +1488,16 @@ a {
   color: var(--ink);
   font-weight: 600;
 }
+/* El calentamiento se ve más suave y en cursiva */
+.session-exercise__table .is-warmup th,
+.session-exercise__table .is-warmup td {
+  font-style: italic;
+  opacity: 0.75;
+}
+.session-exercise__type {
+  font-weight: 600;
+  white-space: nowrap;
+}
 .session-exercise__record {
   font-weight: 600;
   white-space: nowrap;

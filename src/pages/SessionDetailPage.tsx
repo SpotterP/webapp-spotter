@@ -247,11 +247,13 @@ export function SessionDetailPage() {
                       </thead>
                       <tbody>
                         {item.sets.map((set, setIndex) => (
-                          <tr key={setIndex} className={setIndex === bestSetIndex(item.sets) ? 'is-best' : undefined}>
+                          <tr key={setIndex} className={set.type === 'WARMUP' ? 'is-warmup' : setIndex === bestSetIndex(item.sets) ? 'is-best' : undefined}>
                             <th scope="row">{setIndex + 1}</th>
                             <td>{set.reps}</td>
                             <td>
                               {number.format(set.weight)} kg
+                              {/* La etiqueta del tipo: la serie normal no lleva */}
+                              {set.type && set.type !== 'NORMAL' && <span className="session-exercise__type"> · {t(`session.type.${set.type}`)}</span>}
                               {set.isRecord && <span className="session-exercise__record"> 🏆 {t('session.record')}</span>}
                               {setIndex === bestSetIndex(item.sets) && <span className="session-exercise__best"> ★ {t('session.best')}</span>}
                             </td>
