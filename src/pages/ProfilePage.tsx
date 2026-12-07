@@ -64,6 +64,12 @@ export function ProfilePage() {
               <dt className="overline muted">{t('common.name')}</dt>
               <dd>{user.name}</dd>
             </div>
+            {user.username && (
+              <div>
+                <dt className="overline muted">{t('friends.username')}</dt>
+                <dd>@{user.username}</dd>
+              </div>
+            )}
             <div>
               <dt className="overline muted">{t('common.email')}</dt>
               <dd>{user.email}</dd>

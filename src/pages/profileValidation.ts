@@ -5,6 +5,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export interface ProfileValidationInput {
   name: string;
   email: string;
+  /** El nombre de usuario ya limpio (sin @ y en minúsculas). Es opcional: vacío significa que no se toca. */
+  username?: string;
   /** El peso tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
   weight?: string;
   /** El objetivo de calorías tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
@@ -27,8 +29,8 @@ export function parseCalorieGoal(text: string): number | null {
 
 export interface ProfileValidationResult {
   valid: boolean;
-  field?: 'name' | 'email' | 'weight' | 'calorieGoal';
-  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.weightInvalid' | 'profile.calorieGoalInvalid';
+  field?: 'name' | 'email' | 'username' | 'weight' | 'calorieGoal';
+  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.usernameInvalid' | 'profile.weightInvalid' | 'profile.calorieGoalInvalid';
 }
 
 /** Valida el formulario de editar perfil antes de enviarlo: nombre no vacío, email con forma de email y, si hay peso, entre 20 y 400 kg y, si hay objetivo de calorías, un entero entre 500 y 10000 (lo que exige la API). */
@@ -39,6 +41,10 @@ export function validateProfileForm(input: ProfileValidationInput): ProfileValid
 
   if (!EMAIL.test(input.email.trim())) {
     return { valid: false, field: 'email', errorKey: 'profile.emailInvalid' };
+  }
+
+  if (input.username && !/^[a-z0-9._]{3,20}$/.test(input.username)) {
+    return { valid: false, field: 'username', errorKey: 'profile.usernameInvalid' };
   }
 
   const weight = parseWeight(input.weight ?? '');
