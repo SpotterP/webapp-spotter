@@ -93,3 +93,19 @@ describe('objetivo de calorías', () => {
     expect(parseCalorieGoal('abc')).toBeNaN();
   });
 });
+
+describe('nombre de usuario', () => {
+  const base = { name: 'Marta', email: 'marta@example.com' };
+
+  it('vale uno de 3 a 20 letras, números, puntos o guiones bajos, o ninguno', () => {
+    for (const username of ['ana', 'marta_fit.2', '']) {
+      expect(validateProfileForm({ ...base, username }).valid).toBe(true);
+    }
+  });
+
+  it('no vale con espacios, muy corto o muy largo', () => {
+    for (const username of ['con espacio', 'ab', 'x'.repeat(21)]) {
+      expect(validateProfileForm({ ...base, username }).errorKey).toBe('profile.usernameInvalid');
+    }
+  });
+});

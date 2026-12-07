@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
+import { cleanUsername } from '../pages/friends';
 import { parseCalorieGoal, parseWeight, validateProfileForm } from '../pages/profileValidation';
 import type { User } from '../types';
 
@@ -17,26 +18,30 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   const { t } = useI18n();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  const [username, setUsername] = useState(user.username ?? '');
   const [weight, setWeight] = useState(user.weightKg === undefined ? '' : String(user.weightKg));
   const [goal, setGoal] = useState(user.calorieGoal === undefined ? '' : String(user.calorieGoal));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // El nombre de usuario vacío tampoco se envía
+  const newUsername = cleanUsername(username);
+  const usernameChanged = newUsername !== '' && newUsername !== user.username;
   // El peso vacío no se envía (la API no deja quitarlo), así que cuenta como sin cambios
   const newWeight = parseWeight(weight);
   const weightChanged = newWeight !== null && newWeight !== user.weightKg;
   // Con el objetivo pasa igual: vacío no se envía
   const newGoal = parseCalorieGoal(goal);
   const goalChanged = newGoal !== null && newGoal !== user.calorieGoal;
-  const unchanged = name.trim() === user.name && email.trim() === user.email && !weightChanged && !goalChanged;
+  const unchanged = name.trim() === user.name && email.trim() === user.email && !usernameChanged && !weightChanged && !goalChanged;
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSaved(false);
 
-    const validation = validateProfileForm({ name, email, weight, calorieGoal: goal });
+    const validation = validateProfileForm({ name, email, username: newUsername, weight, calorieGoal: goal });
     if (!validation.valid) {
       setError(t(validation.errorKey ?? 'errors.generic'));
       return;
@@ -47,11 +52,13 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
       const { user: updated } = await api.updateMe({
         name: name.trim(),
         email: email.trim(),
+        ...(usernameChanged ? { username: newUsername } : {}),
         ...(weightChanged ? { weightKg: newWeight } : {}),
         ...(goalChanged ? { calorieGoal: newGoal } : {}),
       });
       setName(updated.name);
       setEmail(updated.email);
+      setUsername(updated.username ?? '');
       setWeight(updated.weightKg === undefined ? '' : String(updated.weightKg));
       setGoal(updated.calorieGoal === undefined ? '' : String(updated.calorieGoal));
       onSaved(updated);
@@ -79,6 +86,21 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
             setSaved(false);
           }}
         />
+      </div>
+      <div className="field">
+        <label htmlFor="profile-username">{t('friends.username')}</label>
+        <input
+          id="profile-username"
+          type="text"
+          autoComplete="off"
+          autoCapitalize="none"
+          value={username}
+          onChange={(e) => {
+            setUsername(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className="body-sm muted">{t('profile.usernameHint')}</p>
       </div>
       <div className="field">
         <label htmlFor="profile-email">{t('common.email')}</label>

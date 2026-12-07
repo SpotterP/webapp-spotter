@@ -5,16 +5,16 @@ import { api, ApiError } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useI18n } from '../i18n';
 import type { Friend, FriendRequest, FriendsData } from '../types';
-import { hasNoFriends } from './friends';
+import { cleanUsername, hasNoFriends } from './friends';
 
-// Amigos: Marta añade a una amiga por su email, acepta las solicitudes que le llegan y ve quién es su amiga.
+// Amigos: Marta añade a una amiga por su nombre de usuario, acepta las solicitudes que le llegan y ve quién es su amiga.
 export function FriendsPage() {
   const { t } = useI18n();
   const [data, setData] = useState<FriendsData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // El formulario para añadir
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -40,16 +40,17 @@ export function FriendsPage() {
 
   async function onAdd(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed) return;
+    const clean = cleanUsername(username);
+    if (!clean) return;
     setFormError(null);
     setBusy(true);
     try {
-      await api.sendFriendRequest(trimmed);
-      setEmail('');
+      await api.sendFriendRequest(clean);
+      setUsername('');
       await load();
     } catch (e) {
-      setFormError(e instanceof ApiError ? e.message : t('errors.sendFriend'));
+      if (e instanceof ApiError && e.status === 404) setFormError(t('friends.notFound', { username: clean }));
+      else setFormError(e instanceof ApiError ? e.message : t('errors.sendFriend'));
     } finally {
       setBusy(false);
     }
@@ -97,13 +98,15 @@ export function FriendsPage() {
       <h2 className="display-sm section-title">{t('friends.addTitle')}</h2>
       <form className="card profile" onSubmit={onAdd} noValidate>
         <div className="field">
-          <label htmlFor="friends-email">{t('friends.email')}</label>
+          <label htmlFor="friends-username">{t('friends.username')}</label>
           <input
-            id="friends-email"
-            type="email"
+            id="friends-username"
+            type="text"
             autoComplete="off"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            autoCapitalize="none"
+            placeholder="@usuario"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
           />
         </div>
         {formError && (
@@ -134,7 +137,10 @@ export function FriendsPage() {
           <ul className="cards meals__list">
             {data.requests.map((request) => (
               <li key={request._id} className="card card--row">
-                <span>{request.user.name}</span>
+                <span>
+                  {request.user.name}
+                  {request.user.username && <span className="muted"> @{request.user.username}</span>}
+                </span>
                 <button type="button" className="button button--secondary button--small" onClick={() => void onDeleteRequest(request, 'errors.rejectFriend')}>
                   {t('friends.reject')}
                 </button>
@@ -155,7 +161,10 @@ export function FriendsPage() {
           <ul className="cards meals__list">
             {data.sent.map((request) => (
               <li key={request._id} className="card card--row">
-                <span>{request.user.name}</span>
+                <span>
+                  {request.user.name}
+                  {request.user.username && <span className="muted"> @{request.user.username}</span>}
+                </span>
                 <span />
                 <span className="status">{t('friends.pending')}</span>
                 <button type="button" className="button button--secondary button--small" onClick={() => void onDeleteRequest(request, 'errors.cancelFriend')}>
@@ -175,7 +184,10 @@ export function FriendsPage() {
           <ul className="cards meals__list">
             {data.friends.map((friend) => (
               <li key={friend._id} className="card card--row">
-                <span>{friend.name}</span>
+                <span>
+                  {friend.name}
+                  {friend.username && <span className="muted"> @{friend.username}</span>}
+                </span>
                 {/* Comparar los músculos con ella, o quitarla de las amigas */}
                 <Link className="button button--secondary button--small" to={`/amigos/${friend._id}/comparar`}>
                   {t('compare.button')}

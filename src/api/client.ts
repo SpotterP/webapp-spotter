@@ -186,7 +186,7 @@ export const api = {
   importData: (file: Record<string, unknown>) =>
     request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
-  updateMe: (input: { name?: string; email?: string; weightKg?: number; calorieGoal?: number }) =>
+  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
   // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
   // Si va bien, el servidor cierra todas las sesiones, también esta.
@@ -232,8 +232,8 @@ export const api = {
   // Mis amigos y mis solicitudes pendientes (recibidas y enviadas)
   myFriends: () => request<FriendsData>('/users/me/friends'),
   // Envía una solicitud de amistad por email. 404 si no existe, 409 si ya la envió, 422 si es el suyo
-  sendFriendRequest: (email: string) =>
-    request<unknown>('/users/me/friends', { method: 'POST', body: JSON.stringify({ email }) }),
+  sendFriendRequest: (username: string) =>
+    request<unknown>('/users/me/friends', { method: 'POST', body: JSON.stringify({ username }) }),
   // Acepta una solicitud que me han enviado
   acceptFriendRequest: (requestId: string) =>
     request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),

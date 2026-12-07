@@ -4,6 +4,8 @@ export interface User {
   _id: string;
   name: string;
   email: string;
+  /** Nombre de usuario, con el que le añaden de amigo. */
+  username?: string;
   role: UserRole;
   /** Peso en kg, si el usuario lo ha puesto. Sirve para calcular las calorías. */
   weightKg?: number;
@@ -223,10 +225,11 @@ export interface MealEstimate {
   attribution: string;
 }
 
-/** Una persona de la lista de amigos: solo su id y su nombre (la API nunca manda el email). */
+/** Una persona de la lista de amigos: su id, su nombre y su nombre de usuario (la API nunca manda el email). */
 export interface Friend {
   _id: string;
   name: string;
+  username?: string;
 }
 
 /** Una solicitud de amistad pendiente: su id (el que se usa para aceptarla) y la otra persona. */
