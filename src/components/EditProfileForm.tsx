@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import { cleanUsername } from '../pages/friends';
-import { parseCalorieGoal, parseWeight, validateProfileForm } from '../pages/profileValidation';
+import { parseCalorieGoal, parseWeeklyGoal, parseWeight, validateProfileForm } from '../pages/profileValidation';
 import type { User } from '../types';
 
 interface EditProfileFormProps {
@@ -11,7 +11,7 @@ interface EditProfileFormProps {
   onSaved: (user: User) => void;
 }
 
-// Formulario para editar el nombre, el email el peso y el objetivo de calorías (PUT /users/me).
+// Formulario para editar el nombre, el email, el peso y los objetivos de calorías y de entrenos por semana (PUT /users/me).
 // El botón se desactiva mientras no haya cambios. Si el email ya lo usa otra persona, la API
 // responde 409 y el mensaje sale aquí; el perfil se queda como estaba.
 export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
@@ -21,6 +21,7 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   const [username, setUsername] = useState(user.username ?? '');
   const [weight, setWeight] = useState(user.weightKg === undefined ? '' : String(user.weightKg));
   const [goal, setGoal] = useState(user.calorieGoal === undefined ? '' : String(user.calorieGoal));
+  const [weekly, setWeekly] = useState(user.weeklyGoal === undefined ? '' : String(user.weeklyGoal));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,14 +35,16 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   // Con el objetivo pasa igual: vacío no se envía
   const newGoal = parseCalorieGoal(goal);
   const goalChanged = newGoal !== null && newGoal !== user.calorieGoal;
-  const unchanged = name.trim() === user.name && email.trim() === user.email && !usernameChanged && !weightChanged && !goalChanged;
+  const newWeekly = parseWeeklyGoal(weekly);
+  const weeklyChanged = newWeekly !== null && newWeekly !== user.weeklyGoal;
+  const unchanged = name.trim() === user.name && email.trim() === user.email && !usernameChanged && !weightChanged && !goalChanged && !weeklyChanged;
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSaved(false);
 
-    const validation = validateProfileForm({ name, email, username: newUsername, weight, calorieGoal: goal });
+    const validation = validateProfileForm({ name, email, username: newUsername, weight, calorieGoal: goal, weeklyGoal: weekly });
     if (!validation.valid) {
       setError(t(validation.errorKey ?? 'errors.generic'));
       return;
@@ -55,12 +58,14 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
         ...(usernameChanged ? { username: newUsername } : {}),
         ...(weightChanged ? { weightKg: newWeight } : {}),
         ...(goalChanged ? { calorieGoal: newGoal } : {}),
+        ...(weeklyChanged ? { weeklyGoal: newWeekly } : {}),
       });
       setName(updated.name);
       setEmail(updated.email);
       setUsername(updated.username ?? '');
       setWeight(updated.weightKg === undefined ? '' : String(updated.weightKg));
       setGoal(updated.calorieGoal === undefined ? '' : String(updated.calorieGoal));
+      setWeekly(updated.weeklyGoal === undefined ? '' : String(updated.weeklyGoal));
       onSaved(updated);
       setSaved(true);
     } catch (e) {
@@ -145,6 +150,21 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
           }}
         />
         <p className="body-sm muted">{t('profile.calorieGoalHint')}</p>
+      </div>
+      <div className="field">
+        <label htmlFor="profile-weekly">{t('profile.weeklyGoal')}</label>
+        <input
+          id="profile-weekly"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={weekly}
+          onChange={(e) => {
+            setWeekly(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className="body-sm muted">{t('profile.weeklyGoalHint')}</p>
       </div>
       {error && (
         <p className="notice notice--error" role="alert">

@@ -11,6 +11,8 @@ export interface ProfileValidationInput {
   weight?: string;
   /** El objetivo de calorías tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
   calorieGoal?: string;
+  /** Los entrenos por semana tal y como se han escrito. Es opcional: vacío significa que no se toca. */
+  weeklyGoal?: string;
 }
 
 /** Convierte lo escrito en kg ("62" o "62,5") en número. Devuelve null si está vacío y NaN si no es un número. */
@@ -27,10 +29,17 @@ export function parseCalorieGoal(text: string): number | null {
   return /^\d+$/.test(clean) ? Number(clean) : NaN;
 }
 
+/** Convierte lo escrito en entrenos por semana en un número entero. Devuelve null si está vacío y NaN si no es un entero. */
+export function parseWeeklyGoal(text: string): number | null {
+  const clean = text.trim();
+  if (clean === '') return null;
+  return /^\d+$/.test(clean) ? Number(clean) : NaN;
+}
+
 export interface ProfileValidationResult {
   valid: boolean;
-  field?: 'name' | 'email' | 'username' | 'weight' | 'calorieGoal';
-  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.usernameInvalid' | 'profile.weightInvalid' | 'profile.calorieGoalInvalid';
+  field?: 'name' | 'email' | 'username' | 'weight' | 'calorieGoal' | 'weeklyGoal';
+  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.usernameInvalid' | 'profile.weightInvalid' | 'profile.calorieGoalInvalid' | 'profile.weeklyGoalInvalid';
 }
 
 /** Valida el formulario de editar perfil antes de enviarlo: nombre no vacío, email con forma de email y, si hay peso, entre 20 y 400 kg y, si hay objetivo de calorías, un entero entre 500 y 10000 (lo que exige la API). */
@@ -55,6 +64,11 @@ export function validateProfileForm(input: ProfileValidationInput): ProfileValid
   const calorieGoal = parseCalorieGoal(input.calorieGoal ?? '');
   if (calorieGoal !== null && !(calorieGoal >= 500 && calorieGoal <= 10000)) {
     return { valid: false, field: 'calorieGoal', errorKey: 'profile.calorieGoalInvalid' };
+  }
+
+  const weeklyGoal = parseWeeklyGoal(input.weeklyGoal ?? '');
+  if (weeklyGoal !== null && !(weeklyGoal >= 1 && weeklyGoal <= 7)) {
+    return { valid: false, field: 'weeklyGoal', errorKey: 'profile.weeklyGoalInvalid' };
   }
 
   return { valid: true };

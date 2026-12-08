@@ -109,3 +109,19 @@ describe('nombre de usuario', () => {
     }
   });
 });
+
+describe('objetivo de entrenos por semana', () => {
+  const base = { name: 'Marta', email: 'marta@example.com' };
+
+  it('acepta de 1 a 7 y vacío', () => {
+    for (const weeklyGoal of ['', '1', '4', '7']) {
+      expect(validateProfileForm({ ...base, weeklyGoal }).valid).toBe(true);
+    }
+  });
+
+  it('rechaza 0, más de 7 y lo que no es un entero', () => {
+    for (const weeklyGoal of ['0', '8', '2,5', 'tres']) {
+      expect(validateProfileForm({ ...base, weeklyGoal }).errorKey).toBe('profile.weeklyGoalInvalid');
+    }
+  });
+});

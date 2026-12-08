@@ -11,6 +11,8 @@ export interface User {
   weightKg?: number;
   /** Objetivo de calorías al día, si el usuario lo ha puesto. */
   calorieGoal?: number;
+  /** Entrenos por semana que cuenta la racha (de 1 a 7). */
+  weeklyGoal?: number;
   createdAt?: string;
 }
 
