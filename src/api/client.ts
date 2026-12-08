@@ -186,7 +186,7 @@ export const api = {
   importData: (file: Record<string, unknown>) =>
     request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
-  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number }) =>
+  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
   // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
   // Si va bien, el servidor cierra todas las sesiones, también esta.
