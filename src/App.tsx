@@ -5,6 +5,8 @@ import { AchievementsPage } from './pages/AchievementsPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { ComparePage } from './pages/ComparePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { FriendProfilePage } from './pages/FriendProfilePage';
+import { FriendSessionPage } from './pages/FriendSessionPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MealsPage } from './pages/MealsPage';
@@ -35,6 +37,8 @@ export function App() {
           <Route path="/comidas" element={<MealsPage />} />
           <Route path="/amigos" element={<FriendsPage />} />
           <Route path="/amigos/:friendId/comparar" element={<ComparePage />} />
+          <Route path="/amigos/:friendId" element={<FriendProfilePage />} />
+          <Route path="/amigos/:friendId/entrenos/:sessionId" element={<FriendSessionPage />} />
           <Route path="/progreso" element={<ProgressPage />} />
           <Route path="/logros" element={<AchievementsPage />} />
           <Route path="/progreso/:id" element={<SessionDetailPage />} />

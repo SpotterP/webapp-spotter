@@ -12,6 +12,8 @@ import type {
   ExerciseCategory,
   ExerciseStats,
   Food,
+  FriendRef,
+  FriendSession,
   FriendsData,
   LoginResponse,
   Meal,
@@ -274,6 +276,17 @@ export const api = {
 
   compareWithFriend: (friendId: string, days: number) =>
     request<{ comparison: MuscleComparison }>(`/users/me/friends/${friendId}/compare?${new URLSearchParams({ days: String(days) })}`),
+  // Los entrenamientos de una amiga y sus fotos compartidas. 404 si ya no son amigas
+  friendSessions: (friendId: string, page: number, limit: number) =>
+    request<{ friend: FriendRef; sessions: FriendSession[]; pagination: PageInfo }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/sessions?page=${page}&limit=${limit}`,
+    ),
+  friendSession: (friendId: string, sessionId: string) =>
+    request<{ friend: FriendRef; session: FriendSession }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/sessions/${encodeURIComponent(sessionId)}`,
+    ),
+  friendPhotoImage: (friendId: string, sessionId: string, photoId: string) =>
+    request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario

@@ -160,6 +160,20 @@ export interface TrainingSession {
   photos?: SessionPhoto[];
 }
 
+/** Un entrenamiento de una amiga: solo lo que ella deja ver. */
+export type FriendSession = Pick<TrainingSession, '_id' | 'startedAt' | 'finishedAt' | 'exercises'> & {
+  /** El nombre de su rutina. Es null si lo empezó de cero. */
+  workoutName: string | null;
+  /** Solo las fotos que comparte con sus amigas. */
+  photos: SessionPhoto[];
+};
+
+/** La amiga cuyo perfil se está viendo. */
+export interface FriendRef {
+  _id: string;
+  name: string;
+}
+
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
 // el peso más alto y el volumen (repeticiones × peso)
 export interface ExerciseStatsPoint {

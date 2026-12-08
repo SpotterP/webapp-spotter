@@ -214,6 +214,13 @@ export const es = {
   'photos.tooBig': 'La foto no puede pasar de 10 MB.',
   'errors.photos': 'No se han podido guardar las fotos. Inténtalo de nuevo.',
 
+  'friendProfile.back': 'Volver a Amigos',
+  'friendProfile.of': 'De {name}',
+  'friendProfile.none': '{name} todavía no ha hecho ningún entrenamiento.',
+  'friendProfile.gone': 'Ya no puedes ver este perfil: no sois amigas.',
+  'friendProfile.sessionGone': 'Ya no puedes ver este entrenamiento.',
+  'friendProfile.hasPhotos': 'Tiene fotos',
+  'friendProfile.photoAlt': 'Foto de {name}',
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
   'settings.languageHelp': 'El idioma de la web. Se guarda en este navegador.',

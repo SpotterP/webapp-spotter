@@ -12,7 +12,7 @@ export function setsVolume(sets: SessionSet[]): number {
 }
 
 // Lo levantado en todo el entrenamiento
-export function sessionVolume(session: TrainingSession): number {
+export function sessionVolume(session: Pick<TrainingSession, 'exercises'>): number {
   return session.exercises.reduce((sum, item) => sum + setsVolume(item.sets), 0);
 }
 
