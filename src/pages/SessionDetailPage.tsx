@@ -231,6 +231,10 @@ export function SessionDetailPage() {
             <ul className="session-exercises">
               {exercises.map((item, index) => (
                 <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
+                  {/* Solo se marca si en este entreno hizo al menos dos de la superserie */}
+                  {item.supersetGroup && exercises.filter((e) => e.supersetGroup === item.supersetGroup).length > 1 && (
+                    <span className="superset-mark">🔗 {t('superset.label', { n: item.supersetGroup })}</span>
+                  )}
                   <strong>{exerciseName(item.exercise!)}</strong>
                   {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
                   {typeof item.caloriesBurned === 'number' && (

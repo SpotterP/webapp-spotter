@@ -68,6 +68,8 @@ export interface WorkoutExercise {
   exercise: Exercise | string;
   sets: number;
   reps: number;
+  /** Los ejercicios con el mismo número forman una superserie. */
+  supersetGroup?: number;
 }
 
 export interface Workout {
@@ -127,6 +129,8 @@ export interface SessionExercise {
   /** Es null si el ejercicio ya no existe en el catálogo. */
   exercise: Exercise | null;
   sets: SessionSet[];
+  /** Número de la superserie en la que se hizo, si la hizo. */
+  supersetGroup?: number;
   /** Calorías aproximadas de este ejercicio. Es null si el usuario no ha puesto su peso. */
   caloriesBurned?: number | null;
 }

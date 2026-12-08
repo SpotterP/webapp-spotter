@@ -271,7 +271,7 @@ export const api = {
       description?: string;
       days?: string[];
       // Si no se manda, la API deja los ejercicios como estaban
-      exercises?: Array<{ exercise: string; sets: number; reps: number }>;
+      exercises?: Array<{ exercise: string; sets: number; reps: number; supersetGroup?: number }>;
     },
   ) =>
     request<{ workout: Workout }>(`/users/me/workouts/${id}`, {
