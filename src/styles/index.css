@@ -1920,3 +1920,36 @@ a {
   gap: 12px;
   padding: 8px 0;
 }
+
+/* Fotos de un entrenamiento: miniaturas cuadradas con quién las ve debajo */
+.photos__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.photos__list li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 180px;
+}
+
+.photos__list img,
+.photos__placeholder {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.photos__placeholder {
+  border: 1px solid var(--border);
+}
+
+.photos__list select {
+  margin-left: 8px;
+}

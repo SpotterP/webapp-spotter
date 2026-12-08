@@ -6,6 +6,7 @@ import { BODY_MUSCLES, musclesOf, trainedTones } from '../components/bodyFigure'
 import type { MuscleId } from '../components/bodyFigure';
 import { MuscleDetail } from '../components/MuscleDetail';
 import { IntensityScale, TrainedGroupList } from '../components/TrainedLegend';
+import { SessionPhotos } from '../components/SessionPhotos';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
@@ -174,6 +175,9 @@ export function SessionDetailPage() {
           </ul>
         </section>
       )}
+
+      {/* Las fotos del entrenamiento. La key reinicia la sección al cambiar de entrenamiento */}
+      <SessionPhotos key={session._id} sessionId={session._id} initial={session.photos ?? []} />
 
       <div className="session-detail">
         <section className="card muscles-card" aria-labelledby="session-muscles">

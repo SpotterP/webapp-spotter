@@ -4,6 +4,8 @@ import { translate } from '../i18n';
 import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
+  PhotoVisibility,
+  SessionPhoto,
   Measure,
   ExerciseAchievements,
   Exercise,
@@ -72,7 +74,8 @@ function toError(status: number, body: unknown): ApiError {
 
 async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set('Content-Type', 'application/json');
+  // Con FormData (subir un archivo) el navegador pone el Content-Type él solo
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
   // El refresh token viaja en una cookie HttpOnly que solo se manda y se recibe en /auth
   const credentials: RequestCredentials | undefined = path.startsWith('/auth/')
@@ -138,7 +141,9 @@ export async function restoreSession(): Promise<void> {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+// `file` es para las rutas que devuelven un archivo: si va bien se lee como Blob y no como JSON
+async function request<T>(path: string, init: RequestInit = {}, file = false): Promise<T> {
+  const read = (result: Response) => (file && result.ok ? result.blob() : parse(result));
   const session = loadSession();
   if (!session) {
     // Sin sesión guardada (otra pestaña la borró, o quedó inválida) hay que avisar a la
@@ -148,14 +153,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   let response = await send(path, init, session.token);
-  let data = await parse(response);
+  let data: unknown = await read(response);
 
   // Solo el token caducado se renueva. Cualquier otro 401 (sesión revocada, token
   // inválido o ausente) cae abajo, que borra la sesión y propaga el error.
   if (response.status === 401 && isTokenExpired(data)) {
     const token = await refreshToken();
     response = await send(path, init, token);
-    data = await parse(response);
+    data = await read(response);
   }
 
   if (!response.ok) {
@@ -211,6 +216,22 @@ export const api = {
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
   mySessionsPage: (page: number, limit: number) =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>(`/users/me/sessions?page=${page}&limit=${limit}`),
+  // Las fotos de un entrenamiento. No tienen dirección pública: se piden con la sesión
+  sessionPhotoImage: (sessionId: string, photoId: string) =>
+    request<Blob>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  addSessionPhoto: (sessionId: string, file: File, visibility: PhotoVisibility) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('visibility', visibility);
+    return request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos`, { method: 'POST', body: form });
+  },
+  setPhotoVisibility: (sessionId: string, photoId: string, visibility: PhotoVisibility) =>
+    request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ visibility }),
+    }),
+  deleteSessionPhoto: (sessionId: string, photoId: string) =>
+    request<void>(`/users/me/sessions/${sessionId}/photos/${photoId}`, { method: 'DELETE' }),
   // Las medidas del cuerpo
   myMeasurements: () => request<{ bodyMeasurements: BodyMeasurement[] }>('/users/me/body-measurements'),
   addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>
