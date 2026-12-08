@@ -156,6 +156,8 @@ export interface TrainingSession {
   rating?: number;
   /** Los grupos que dolían al terminar. Solo salen los que tienen molestia; en los entrenamientos antiguos no existe. */
   soreness?: SessionSoreness[];
+  /** Las fotos del entrenamiento. En los antiguos puede no venir. */
+  photos?: SessionPhoto[];
 }
 
 // Un entrenamiento dentro de las estadísticas de un ejercicio: la fecha de inicio, cuántas series hizo,
@@ -305,3 +307,11 @@ export type Measure = 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
 
 // Unas medidas apuntadas un día (AAAA-MM-DD). No tienen por qué estar todas
 export type BodyMeasurement = { _id: string; date: string } & Partial<Record<Measure, number>>;
+
+// Quién ve una foto de un entrenamiento
+export type PhotoVisibility = 'ONLY_ME' | 'FRIENDS';
+
+export interface SessionPhoto {
+  _id: string;
+  visibility: PhotoVisibility;
+}
