@@ -1880,3 +1880,43 @@ a {
   grid-column: 1 / -1;
   justify-self: start;
 }
+
+/* Medidas corporales: los cinco campos en las columnas que quepan, y el historial en filas */
+.measures {
+  display: grid;
+  gap: var(--space-md, 16px);
+}
+
+/* El formulario ocupa toda la tarjeta, para que los campos se repartan en columnas */
+.measures form {
+  width: 100%;
+  max-width: none;
+  justify-self: stretch;
+}
+
+.measures__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.measures__fields input {
+  width: 100%;
+  min-width: 0;
+}
+
+.measures__history {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.measures__history li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}

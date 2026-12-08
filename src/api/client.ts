@@ -3,6 +3,8 @@ import { loadSession, purgeLegacySession, saveSession } from '../auth/session';
 import { translate } from '../i18n';
 import type { ImportResult } from '../pages/importData';
 import type {
+  BodyMeasurement,
+  Measure,
   ExerciseAchievements,
   Exercise,
   ExerciseCategory,
@@ -207,6 +209,11 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  // Las medidas del cuerpo
+  myMeasurements: () => request<{ bodyMeasurements: BodyMeasurement[] }>('/users/me/body-measurements'),
+  addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>
+    request<{ bodyMeasurement: BodyMeasurement }>('/users/me/body-measurements', { method: 'POST', body: JSON.stringify(input) }),
+  deleteMeasurement: (id: string) => request<void>(`/users/me/body-measurements/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado

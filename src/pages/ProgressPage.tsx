@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
+import { MeasurementsCard } from '../components/MeasurementsCard';
 import { MusclesCard } from '../components/MusclesCard';
 import { ProgressSummaryCard } from '../components/ProgressSummaryCard';
 import { useI18n } from '../i18n';
@@ -129,6 +130,9 @@ export function ProgressPage() {
           {progress.exercises.length > 0 && (
             <ExerciseStatsPanel exercises={progress.exercises.map((item) => item.exercise)} refreshKey={progress} />
           )}
+
+          {/* Las medidas del cuerpo, con su gráfica */}
+          <MeasurementsCard />
 
           {progress.exercises.length > 0 && (
             <>

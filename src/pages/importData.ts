@@ -3,6 +3,7 @@ export interface ImportResult {
   routines: number;
   sessions: number;
   bodyWeights: number;
+  bodyMeasurements: number;
 }
 
 /**

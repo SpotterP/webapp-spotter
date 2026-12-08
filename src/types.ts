@@ -299,3 +299,9 @@ export interface PeriodMuscles {
   totalSessions: number;
   groups: MuscleGroup[];
 }
+
+// Las medidas del cuerpo, en cm
+export type Measure = 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
+
+// Unas medidas apuntadas un día (AAAA-MM-DD). No tienen por qué estar todas
+export type BodyMeasurement = { _id: string; date: string } & Partial<Record<Measure, number>>;
