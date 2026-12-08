@@ -1861,3 +1861,22 @@ a {
   padding: 0;
   list-style: none;
 }
+
+/* La etiqueta de los ejercicios de una misma superserie */
+.superset-mark {
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-self: flex-start;
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  background: var(--spot-tint);
+  color: var(--spot-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* El botón de unir o separar, en su propia línea para no estrechar el nombre */
+.superset-toggle {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

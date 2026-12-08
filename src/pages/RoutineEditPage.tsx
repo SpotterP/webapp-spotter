@@ -14,6 +14,7 @@ import {
   unrepresentableRows,
   unresolvedIds,
 } from './routineRows';
+import { canLinkSuperset, renumber, supersetLinks } from './supersets';
 import type { RoutineRow } from './routineRows';
 
 export function RoutineEditPage() {
@@ -84,11 +85,19 @@ export function RoutineEditPage() {
   function move(index: number, direction: -1 | 1) {
     const next = [...rows];
     [next[index], next[index + direction]] = [next[index + direction], next[index]];
-    changeRows(next);
+    changeRows(renumber(next));
   }
 
   function remove(index: number) {
-    changeRows(rows.filter((_, i) => i !== index));
+    changeRows(renumber(rows.filter((_, i) => i !== index)));
+  }
+
+  // Qué filas van unidas con la siguiente
+  const links = supersetLinks(rows.map((r) => r.supersetGroup));
+
+  // Une o separa un ejercicio del siguiente
+  function toggleSuperset(index: number) {
+    changeRows(renumber(rows, links.map((linked, i) => (i === index ? !linked : linked))));
   }
 
   async function onSave(event: SyntheticEvent<HTMLFormElement>) {
@@ -157,6 +166,7 @@ export function RoutineEditPage() {
                 key={row.exercise._id || `missing-${index}`}
                 className={`exercise-row${row.missing ? ' exercise-row--missing' : ''}`}
               >
+                {row.supersetGroup && <span className="superset-mark">🔗 {t('superset.label', { n: row.supersetGroup })}</span>}
                 <span className="exercise-row__name">
                   {!row.missing && <ExerciseMedia exercise={row.exercise} size="thumb" />}
                   <span>{row.missing ? t('edit.missingName') : exerciseName(row.exercise)}</span>
@@ -213,6 +223,11 @@ export function RoutineEditPage() {
                     {t('common.remove')}
                   </button>
                 </div>
+                {(links[index] || canLinkSuperset(links, index)) && (
+                  <button type="button" className="button button--secondary button--small superset-toggle" onClick={() => toggleSuperset(index)}>
+                    {t(links[index] ? 'superset.unlink' : 'superset.link')}
+                  </button>
+                )}
               </li>
             ))}
           </ol>

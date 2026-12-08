@@ -224,6 +224,9 @@ export const en: Record<MessageKey, string> = {
   'edit.saved': 'Changes saved.',
   'edit.save': 'Save changes',
   'edit.saving': 'Saving…',
+  'superset.label': 'Superset {n}',
+  'superset.link': 'Superset with next',
+  'superset.unlink': 'Split from next',
 
   'history.title': 'History',
   'history.empty': "You haven't done this routine yet. Once you do, you'll see the weight of each exercise here.",

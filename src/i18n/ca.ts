@@ -224,6 +224,9 @@ export const ca: Record<MessageKey, string> = {
   'edit.saved': 'Canvis desats.',
   'edit.save': 'Desa els canvis',
   'edit.saving': 'Desant…',
+  'superset.label': 'Supersèrie {n}',
+  'superset.link': 'Supersèrie amb el següent',
+  'superset.unlink': 'Separar del següent',
 
   'history.title': 'Historial',
   'history.empty': "Encara no has fet aquesta rutina. Quan la facis, aquí veuràs el pes de cada exercici.",

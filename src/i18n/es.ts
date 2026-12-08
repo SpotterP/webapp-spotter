@@ -223,6 +223,9 @@ export const es = {
   'edit.saved': 'Cambios guardados.',
   'edit.save': 'Guardar cambios',
   'edit.saving': 'Guardando…',
+  'superset.label': 'Superserie {n}',
+  'superset.link': 'Superserie con el siguiente',
+  'superset.unlink': 'Separar del siguiente',
 
   'history.title': 'Historial',
   'history.empty': 'Todavía no has hecho esta rutina. Cuando la hagas, aquí verás el peso de cada ejercicio.',

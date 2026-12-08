@@ -4,6 +4,8 @@ export interface RoutineRow {
   exercise: Exercise;
   sets: number;
   reps: number;
+  /** Los ejercicios con el mismo número forman una superserie. */
+  supersetGroup?: number;
   /**
    * La rutina guarda una referencia a un ejercicio que el catálogo ya no devuelve
    * (o que llegó como id suelto y no se pudo resolver). La fila se muestra igual
@@ -28,13 +30,14 @@ export function toRows(exercises: WorkoutExercise[] = []): RoutineRow[] {
     const reference = item.exercise;
 
     if (reference && typeof reference === 'object') {
-      return { exercise: reference, sets: item.sets, reps: item.reps };
+      return { exercise: reference, sets: item.sets, reps: item.reps, supersetGroup: item.supersetGroup };
     }
 
     return {
       exercise: { _id: referenceId(reference), name: MISSING_EXERCISE_NAME },
       sets: item.sets,
       reps: item.reps,
+      supersetGroup: item.supersetGroup,
       missing: true,
     };
   });
@@ -51,7 +54,7 @@ export function unresolvedIds(rows: RoutineRow[]): string[] {
 export function resolveRow(rows: RoutineRow[], exercise: Exercise): RoutineRow[] {
   return rows.map((row) =>
     row.missing && row.exercise._id === exercise._id
-      ? { exercise, sets: row.sets, reps: row.reps }
+      ? { exercise, sets: row.sets, reps: row.reps, supersetGroup: row.supersetGroup }
       : row,
   );
 }
@@ -64,8 +67,13 @@ export function unrepresentableRows(rows: RoutineRow[]): number {
 /** Payload del PUT: solo filas con id, para que una referencia rota nunca se pierda en silencio. */
 export function toPayload(
   rows: RoutineRow[],
-): Array<{ exercise: string; sets: number; reps: number }> {
+): Array<{ exercise: string; sets: number; reps: number; supersetGroup?: number }> {
   return rows
     .filter((row) => row.exercise._id)
-    .map((row) => ({ exercise: row.exercise._id, sets: row.sets, reps: row.reps }));
+    .map((row) => ({
+      exercise: row.exercise._id,
+      sets: row.sets,
+      reps: row.reps,
+      ...(row.supersetGroup ? { supersetGroup: row.supersetGroup } : {}),
+    }));
 }
