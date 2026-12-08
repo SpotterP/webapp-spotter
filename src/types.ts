@@ -91,8 +91,14 @@ export interface Progress {
 
 /** Racha, récords y volumen por semana del usuario (GET /users/me/progress/summary). */
 export interface ProgressSummary {
-  /** Días seguidos entrenando hasta hoy. */
+  /** Días seguidos entrenando hasta hoy. Ya no se enseña: se mantiene por las apps antiguas. */
   streak: number;
+  /** Semanas seguidas cumpliendo el objetivo de entrenos (lunes a domingo). */
+  weeklyStreak: number;
+  /** Entrenos de la semana en curso. */
+  weekSessions: number;
+  /** El objetivo de entrenos por semana del usuario (3 si no lo ha cambiado). */
+  weeklyGoal: number;
   /** El mejor peso de cada ejercicio, del más alto al más bajo. */
   records: Array<{
     exercise: { _id: string; name: string; nameEn?: string | null; nameCa?: string | null };

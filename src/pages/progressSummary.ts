@@ -1,9 +1,9 @@
 import type { ChartPoint } from '../components/LineChart';
 import type { ProgressSummary } from '../types';
 
-// Sin ningún entrenamiento no hay nada que enseñar en el resumen
+// Sin ningún entrenamiento no hay nada que enseñar en el resumen (la mascota sale siempre, aunque sea un huevo)
 export function isSummaryEmpty(summary: ProgressSummary): boolean {
-  return summary.streak === 0 && summary.records.length === 0 && summary.weeks.length === 0;
+  return summary.weeklyStreak === 0 && summary.records.length === 0 && summary.weeks.length === 0;
 }
 
 // Un punto de la gráfica por semana. El lunes llega como AAAA-MM-DD y se lee como día local (con la hora

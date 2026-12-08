@@ -4,6 +4,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import { isSummaryEmpty, weekPoints } from '../pages/progressSummary';
 import type { ProgressSummary } from '../types';
 import { LineChart } from './LineChart';
+import { StreakPet } from './StreakPet';
 
 interface ProgressSummaryCardProps {
   // Cambia cada vez que se vuelve a pedir el progreso (por ejemplo, al guardar un entrenamiento nuevo):
@@ -11,9 +12,9 @@ interface ProgressSummaryCardProps {
   refreshKey: unknown;
 }
 
-// Arriba del Progreso: los días seguidos entrenando (racha), el récord de cada ejercicio y una gráfica con lo que
-// se ha levantado cada semana (GET /users/me/progress/summary).
-// Sin entrenamientos anima a hacer el primero. Si falla la carga, dice el error y deja reintentar.
+// Arriba del Progreso: la mascota con las semanas seguidas cumpliendo el objetivo (racha semanal), el récord de cada
+// ejercicio y una gráfica con lo que se ha levantado cada semana (GET /users/me/progress/summary).
+// Sin entrenamientos sale el huevo y se anima a hacer el primero. Si falla la carga, dice el error y deja reintentar.
 export function ProgressSummaryCard({ refreshKey }: ProgressSummaryCardProps) {
   const { t, lang, exerciseName } = useI18n();
   const locale = LANGUAGES[lang].locale;
@@ -62,14 +63,12 @@ export function ProgressSummaryCard({ refreshKey }: ProgressSummaryCardProps) {
       )}
       {!error && !summary && <p className="muted">{t('common.loading')}</p>}
 
+      {summary && <StreakPet summary={summary} />}
+
       {summary && isSummaryEmpty(summary) && <p className="empty">{t('progress.summary.empty')}</p>}
 
       {summary && !isSummaryEmpty(summary) && (
         <>
-          <p className="summary-card__streak display-sm">
-            {t(summary.streak === 1 ? 'progress.summary.streakOne' : 'progress.summary.streakMany', { n: summary.streak })}
-          </p>
-
           <h3 className="body-sm summary-card__heading">{t('progress.summary.records')}</h3>
           <ul className="summary-card__records">
             {summary.records.map((record) => (

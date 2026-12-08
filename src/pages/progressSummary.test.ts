@@ -6,6 +6,9 @@ import { isSummaryEmpty, weekPoints } from './progressSummary';
 
 const summary: ProgressSummary = {
   streak: 3,
+  weeklyStreak: 2,
+  weekSessions: 1,
+  weeklyGoal: 3,
   records: [{ exercise: { _id: 'e1', name: 'Sentadilla' }, weight: 85, date: '2026-12-02T17:30:00.000Z' }],
   weeks: [
     { weekStart: '2026-11-23', volume: 1800 },
@@ -15,7 +18,7 @@ const summary: ProgressSummary = {
 
 describe('isSummaryEmpty', () => {
   it('sin racha, récords ni semanas no hay nada que enseñar', () => {
-    expect(isSummaryEmpty({ streak: 0, records: [], weeks: [] })).toBe(true);
+    expect(isSummaryEmpty({ streak: 0, weeklyStreak: 0, weekSessions: 0, weeklyGoal: 3, records: [], weeks: [] })).toBe(true);
   });
 
   it('con entrenamientos sí hay', () => {
