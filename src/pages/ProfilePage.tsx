@@ -6,6 +6,7 @@ import { setLoginNotice } from '../auth/loginNotice';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { EditProfileForm } from '../components/EditProfileForm';
 import { ImportDataForm } from '../components/ImportDataForm';
+import { RecentWorkouts } from '../components/RecentWorkouts';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
 
@@ -92,6 +93,9 @@ export function ProfilePage() {
           </button>
         </div>
       )}
+
+      {/* Los últimos entrenamientos, con acceso a todos */}
+      {user && <RecentWorkouts />}
 
       {user && (
         <EditProfileForm

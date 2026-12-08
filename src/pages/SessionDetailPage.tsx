@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { BodyMuscles } from '../components/BodyMuscles';
 import { BODY_MUSCLES, musclesOf, trainedTones } from '../components/bodyFigure';
@@ -25,6 +25,7 @@ interface Selection {
 export function SessionDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { t, lang, formatDateTime, exerciseName } = useI18n();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [routine, setRoutine] = useState<string | null>(null);
@@ -78,9 +79,10 @@ export function SessionDetailPage() {
     });
   }
 
+  // Se vuelve a donde se abrió: el perfil, mis entrenos o, si no, Progreso
   const back = (
-    <Link to="/progreso" className="back-link">
-      <span aria-hidden="true">←</span> {t('session.back')}
+    <Link to={from ?? '/progreso'} className="back-link">
+      <span aria-hidden="true">←</span> {t(from ? 'session.backList' : 'session.back')}
     </Link>
   );
 

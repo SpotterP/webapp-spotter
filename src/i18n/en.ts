@@ -193,6 +193,13 @@ export const en: Record<MessageKey, string> = {
   'measures.delete': 'Delete',
   'errors.measures': "Your measurements couldn't be loaded or saved. Please try again.",
 
+  'workouts.title': 'My workouts',
+  'workouts.none': "You haven't done any workouts yet. Go ahead and start one!",
+  'workouts.all': 'See all my workouts',
+  'workouts.backProfile': 'Back to Profile',
+  'errors.loadWorkouts': "Your workouts couldn't be loaded. Please try again.",
+  'session.backList': 'Back',
+
   'settings.title': 'Settings',
   'settings.language': 'Language',
   'settings.languageHelp': 'The language of the site. It is saved in this browser.',
