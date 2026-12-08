@@ -7,14 +7,14 @@ import type { PhotoVisibility, SessionPhoto } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
 
 // La imagen de una foto. No tiene dirección pública: se descarga con la sesión y se pinta desde memoria
-function PhotoImage({ sessionId, photoId, alt }: { sessionId: string; photoId: string; alt: string }) {
+export function PhotoImage({ sessionId, photoId, alt, friendId }: { sessionId: string; photoId: string; alt: string; friendId?: string }) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     let created: string | null = null;
-    api
-      .sessionPhotoImage(sessionId, photoId)
+    const download = friendId ? api.friendPhotoImage(friendId, sessionId, photoId) : api.sessionPhotoImage(sessionId, photoId);
+    download
       .then((blob) => {
         if (cancelled) return;
         created = URL.createObjectURL(blob);
@@ -26,7 +26,7 @@ function PhotoImage({ sessionId, photoId, alt }: { sessionId: string; photoId: s
       cancelled = true;
       if (created) URL.revokeObjectURL(created);
     };
-  }, [sessionId, photoId]);
+  }, [sessionId, photoId, friendId]);
 
   return url ? <img src={url} alt={alt} /> : <div className="photos__placeholder" />;
 }

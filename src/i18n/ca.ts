@@ -215,6 +215,13 @@ export const ca: Record<MessageKey, string> = {
   'photos.tooBig': 'La foto no pot passar de 10 MB.',
   'errors.photos': "No s'han pogut desar les fotos. Torna-ho a provar.",
 
+  'friendProfile.back': 'Torna a Amics',
+  'friendProfile.of': 'De {name}',
+  'friendProfile.none': '{name} encara no ha fet cap entrenament.',
+  'friendProfile.gone': 'Ja no pots veure aquest perfil: no sou amigues.',
+  'friendProfile.sessionGone': 'Ja no pots veure aquest entrenament.',
+  'friendProfile.hasPhotos': 'Té fotos',
+  'friendProfile.photoAlt': 'Foto de {name}',
   'settings.title': 'Ajustos',
   'settings.language': 'Idioma',
   'settings.languageHelp': "L'idioma de la web. Es desa en aquest navegador.",

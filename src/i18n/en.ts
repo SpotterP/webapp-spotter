@@ -215,6 +215,13 @@ export const en: Record<MessageKey, string> = {
   'photos.tooBig': 'The photo must be 10 MB or smaller.',
   'errors.photos': "Your photos couldn't be saved. Please try again.",
 
+  'friendProfile.back': 'Back to Friends',
+  'friendProfile.of': 'By {name}',
+  'friendProfile.none': "{name} hasn't done any workout yet.",
+  'friendProfile.gone': "You can't see this profile any more: you aren't friends.",
+  'friendProfile.sessionGone': "You can't see this workout any more.",
+  'friendProfile.hasPhotos': 'Has photos',
+  'friendProfile.photoAlt': 'Photo of {name}',
   'settings.title': 'Settings',
   'settings.language': 'Language',
   'settings.languageHelp': 'The language of the site. It is saved in this browser.',

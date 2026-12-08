@@ -184,10 +184,11 @@ export function FriendsPage() {
           <ul className="cards meals__list">
             {data.friends.map((friend) => (
               <li key={friend._id} className="card card--row">
-                <span>
+                {/* El nombre abre su perfil, con sus entrenos */}
+                <Link to={`/amigos/${friend._id}`} state={{ friend }}>
                   {friend.name}
                   {friend.username && <span className="muted"> @{friend.username}</span>}
-                </span>
+                </Link>
                 {/* Comparar los músculos con ella, o quitarla de las amigas */}
                 <Link className="button button--secondary button--small" to={`/amigos/${friend._id}/comparar`}>
                   {t('compare.button')}

@@ -6,12 +6,13 @@ import { BODY_MUSCLES, musclesOf, trainedTones } from '../components/bodyFigure'
 import type { MuscleId } from '../components/bodyFigure';
 import { MuscleDetail } from '../components/MuscleDetail';
 import { IntensityScale, TrainedGroupList } from '../components/TrainedLegend';
+import { SessionExerciseList } from '../components/SessionExerciseList';
 import { SessionPhotos } from '../components/SessionPhotos';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
 import { sessionGroups } from './sessionMuscles';
-import { bestSetIndex, previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
+import { previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
 interface Selection {
@@ -27,7 +28,7 @@ export function SessionDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const { t, lang, formatDateTime, exerciseName } = useI18n();
+  const { t, lang, formatDateTime } = useI18n();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [routine, setRoutine] = useState<string | null>(null);
   // Lo levantado en el entrenamiento anterior de la misma rutina. Es null si no hay anterior
@@ -100,7 +101,6 @@ export function SessionDetailPage() {
   if (!session) return <p className="muted">{t('common.loading')}</p>;
 
   const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
-  const exercises = session.exercises.filter((item) => item.exercise);
   const volume = sessionVolume(session);
   const records = recordCount(session);
   const soreness = sortedSoreness(session);
@@ -231,51 +231,7 @@ export function SessionDetailPage() {
           <h2 id="session-exercises" className="display-sm">
             {t('session.exercises')}
           </h2>
-          {exercises.length === 0 ? (
-            <p className="muted">{t('session.noExercises')}</p>
-          ) : (
-            <ul className="session-exercises">
-              {exercises.map((item, index) => (
-                <li key={`${item.exercise!._id}-${index}`} className="session-exercise">
-                  {/* Solo se marca si en este entreno hizo al menos dos de la superserie */}
-                  {item.supersetGroup && exercises.filter((e) => e.supersetGroup === item.supersetGroup).length > 1 && (
-                    <span className="superset-mark">🔗 {t('superset.label', { n: item.supersetGroup })}</span>
-                  )}
-                  <strong>{exerciseName(item.exercise!)}</strong>
-                  {item.exercise!.category && <span className="body-sm muted">{t(`category.${item.exercise!.category}`)}</span>}
-                  {typeof item.caloriesBurned === 'number' && (
-                    <span className="body-sm">{t('progress.calories', { n: item.caloriesBurned })}</span>
-                  )}
-                  {item.sets.length > 0 && (
-                    <table className="session-exercise__table" aria-label={exerciseName(item.exercise!)}>
-                      <thead>
-                        <tr>
-                          <th scope="col">{t('session.set')}</th>
-                          <th scope="col">{t('session.reps')}</th>
-                          <th scope="col">{t('session.weight')}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {item.sets.map((set, setIndex) => (
-                          <tr key={setIndex} className={set.type === 'WARMUP' ? 'is-warmup' : setIndex === bestSetIndex(item.sets) ? 'is-best' : undefined}>
-                            <th scope="row">{setIndex + 1}</th>
-                            <td>{set.reps}</td>
-                            <td>
-                              {number.format(set.weight)} kg
-                              {/* La etiqueta del tipo: la serie normal no lleva */}
-                              {set.type && set.type !== 'NORMAL' && <span className="session-exercise__type"> · {t(`session.type.${set.type}`)}</span>}
-                              {set.isRecord && <span className="session-exercise__record"> 🏆 {t('session.record')}</span>}
-                              {setIndex === bestSetIndex(item.sets) && <span className="session-exercise__best"> ★ {t('session.best')}</span>}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          <SessionExerciseList exercises={session.exercises} />
         </section>
       </div>
     </>
