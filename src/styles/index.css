@@ -1665,8 +1665,22 @@ a {
   margin-top: var(--space-6);
   max-width: none;
 }
-.summary-card__streak {
+/* La mascota de la racha semanal */
+.pet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   margin: var(--space-3) 0 0;
+}
+.pet__icon {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+.pet__text p {
+  margin: 0;
+}
+.pet__grew {
+  margin-top: var(--space-2);
 }
 .summary-card__heading {
   margin: var(--space-4) 0 var(--space-2);
