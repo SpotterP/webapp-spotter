@@ -13,11 +13,18 @@ interface ExerciseStatsPanelProps {
   refreshKey: unknown;
 }
 
-type Metric = 'weight' | 'volume';
+type Metric = 'weight' | 'volume' | 'oneRepMax';
+
+// El texto del botón y de la gráfica de cada vista
+const METRICS = {
+  weight: { button: 'progress.stats.metricWeight', chart: 'progress.stats.chartWeight' },
+  volume: { button: 'progress.stats.metricVolume', chart: 'progress.stats.chartVolume' },
+  oneRepMax: { button: 'progress.stats.metricOneRepMax', chart: 'progress.stats.chartOneRepMax' },
+} as const;
 
 // Estadísticas por ejercicio: se elige un ejercicio y se ven su récord, su mejor serie, su volumen y una gráfica
 // de cómo ha ido evolucionando entrenamiento a entrenamiento (GET /users/me/progress/exercises/:id).
-// Es una sola gráfica a la vez: peso máximo o volumen, que tienen escalas distintas y no se mezclan en un eje.
+// Es una sola gráfica a la vez: peso máximo, volumen o 1RM estimado, y los dos primeros que tienen escalas distintas y no se mezclan en un eje.
 export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanelProps) {
   const { t, lang, exerciseName } = useI18n();
   const locale = LANGUAGES[lang].locale;
@@ -54,9 +61,12 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
   const kg = (value: number) => `${number.format(value)} kg`;
   const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
-  const points: ChartPoint[] = (stats?.points ?? []).map((point) => ({
+  const oneRepMax = stats?.estimatedOneRepMax ?? 0;
+  // Los días sin 1RM estimado no se dibujan: un 0 parecería una bajada
+  const shown = (stats?.points ?? []).filter((point) => metric !== 'oneRepMax' || (point.estimatedOneRepMax ?? 0) > 0);
+  const points: ChartPoint[] = shown.map((point) => ({
     x: new Date(point.date).getTime(),
-    y: metric === 'weight' ? point.maxWeight : point.volume,
+    y: metric === 'weight' ? point.maxWeight : metric === 'volume' ? point.volume : (point.estimatedOneRepMax ?? 0),
     dateLabel: day(point.date),
     detail: t(point.sets === 1 ? 'progress.stats.setOne' : 'progress.stats.setMany', { n: point.sets }),
   }));
@@ -83,7 +93,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
           </select>
         </div>
         <div className="segmented" role="group" aria-label={t('progress.stats.show')}>
-          {(['weight', 'volume'] as const).map((option) => (
+          {(['weight', 'volume', 'oneRepMax'] as const).map((option) => (
             <button
               key={option}
               type="button"
@@ -91,7 +101,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
               aria-pressed={metric === option}
               onClick={() => setMetric(option)}
             >
-              {t(option === 'weight' ? 'progress.stats.metricWeight' : 'progress.stats.metricVolume')}
+              {t(METRICS[option].button)}
             </button>
           ))}
         </div>
@@ -118,6 +128,12 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
               </span>
               <span className="stat__label">{t('progress.stats.bestSet')}</span>
             </li>
+            {oneRepMax > 0 && (
+              <li className="stat">
+                <span className="stat__value">{kg(oneRepMax)}</span>
+                <span className="stat__label">{t('progress.stats.oneRepMax')}</span>
+              </li>
+            )}
             <li className="stat">
               <span className="stat__value">{kg(stats.totalVolume)}</span>
               <span className="stat__label">{t('progress.stats.totalVolume')}</span>
@@ -132,11 +148,11 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
             <p className="empty">{t('progress.stats.empty')}</p>
           ) : (
             <>
-              <LineChart
-                points={points}
-                formatValue={kg}
-                ariaLabel={t(metric === 'weight' ? 'progress.stats.chartWeight' : 'progress.stats.chartVolume', { exercise: selectedName })}
-              />
+              {metric === 'oneRepMax' && oneRepMax === 0 ? (
+                <p className="empty">{t('progress.stats.noOneRepMax')}</p>
+              ) : (
+                <LineChart points={points} formatValue={kg} ariaLabel={t(METRICS[metric].chart, { exercise: selectedName })} />
+              )}
 
               {/* La misma información en una tabla: no depende del ratón ni de ver la gráfica */}
               <details className="stats-panel__table">
@@ -148,6 +164,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
                       <th scope="col">{t('progress.stats.metricWeight')}</th>
                       <th scope="col">{t('progress.stats.metricVolume')}</th>
                       <th scope="col">{t('progress.stats.sets')}</th>
+                      <th scope="col">{t('progress.stats.metricOneRepMax')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -157,6 +174,7 @@ export function ExerciseStatsPanel({ exercises, refreshKey }: ExerciseStatsPanel
                         <td>{kg(point.maxWeight)}</td>
                         <td>{kg(point.volume)}</td>
                         <td>{number.format(point.sets)}</td>
+                        <td>{point.estimatedOneRepMax ? kg(point.estimatedOneRepMax) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>

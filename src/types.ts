@@ -161,6 +161,7 @@ export interface ExerciseStatsPoint {
   sets: number;
   maxWeight: number;
   volume: number;
+  estimatedOneRepMax?: number;
 }
 
 // Los logros de peso de un ejercicio (GET /users/me/achievements): el mejor peso, los hitos conseguidos con su fecha
@@ -177,6 +178,8 @@ export interface ExerciseStats {
   exercise: { _id: string; name: string; nameEn?: string | null; nameCa?: string | null; category?: ExerciseCategory };
   maxWeight: number;
   bestSet: { reps: number; weight: number; date: string } | null;
+  // Lo que se estima que levantaría a una repetición, 0 si no se puede estimar
+  estimatedOneRepMax?: number;
   totalVolume: number;
   totalSets: number;
   sessions: number;
