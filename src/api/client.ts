@@ -209,6 +209,8 @@ export const api = {
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  mySessionsPage: (page: number, limit: number) =>
+    request<{ sessions: TrainingSession[]; pagination: PageInfo }>(`/users/me/sessions?page=${page}&limit=${limit}`),
   // Las medidas del cuerpo
   myMeasurements: () => request<{ bodyMeasurements: BodyMeasurement[] }>('/users/me/body-measurements'),
   addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>

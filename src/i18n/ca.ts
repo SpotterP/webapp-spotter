@@ -193,6 +193,13 @@ export const ca: Record<MessageKey, string> = {
   'measures.delete': 'Esborra',
   'errors.measures': "No s'han pogut carregar o desar les teves mesures. Torna-ho a provar.",
 
+  'workouts.title': 'Els meus entrenaments',
+  'workouts.none': "Encara no has fet cap entrenament. Anima't a començar-ne un!",
+  'workouts.all': 'Veure tots els meus entrenaments',
+  'workouts.backProfile': 'Tornar a Perfil',
+  'errors.loadWorkouts': "No s'han pogut carregar els teus entrenaments. Torna-ho a provar.",
+  'session.backList': 'Tornar',
+
   'settings.title': 'Ajustos',
   'settings.language': 'Idioma',
   'settings.languageHelp': "L'idioma de la web. Es desa en aquest navegador.",

@@ -192,6 +192,13 @@ export const es = {
   'measures.delete': 'Borrar',
   'errors.measures': 'No se han podido cargar o guardar tus medidas. Inténtalo de nuevo.',
 
+  'workouts.title': 'Mis entrenos',
+  'workouts.none': 'Todavía no has hecho ningún entrenamiento. ¡Anímate a empezar uno!',
+  'workouts.all': 'Ver todos mis entrenos',
+  'workouts.backProfile': 'Volver a Perfil',
+  'errors.loadWorkouts': 'No se han podido cargar tus entrenos. Inténtalo de nuevo.',
+  'session.backList': 'Volver',
+
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
   'settings.languageHelp': 'El idioma de la web. Se guarda en este navegador.',
