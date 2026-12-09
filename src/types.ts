@@ -320,7 +320,14 @@ export interface PeriodMuscles {
 export type Measure = 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
 
 // Unas medidas apuntadas un día (AAAA-MM-DD). No tienen por qué estar todas
-export type BodyMeasurement = { _id: string; date: string } & Partial<Record<Measure, number>>;
+// Un peso corporal apuntado: los kilos y el día (AAAA-MM-DD)
+export interface BodyWeight {
+  _id: string;
+  date: string;
+  weightKg: number;
+}
+
+export type BodyMeasurement ={ _id: string; date: string } & Partial<Record<Measure, number>>;
 
 // Quién ve una foto de un entrenamiento
 export type PhotoVisibility = 'ONLY_ME' | 'FRIENDS';
