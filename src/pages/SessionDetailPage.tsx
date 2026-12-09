@@ -13,6 +13,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
 import { sharedPageUrl } from './sharedLink';
+import { initialShared, shareActions, sharedAfter } from './shareState';
 import { sessionGroups } from './sessionMuscles';
 import { previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
 
@@ -41,6 +42,8 @@ export function SessionDetailPage() {
   const [shareNotice, setShareNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [confirmingStop, setConfirmingStop] = useState(false);
+  // Si tiene un enlace activo: lo dice la API al cargar y cambia al compartir o dejar de compartir
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +57,8 @@ export function SessionDetailPage() {
         const previous = history ? previousSession(session, history.sessions) : undefined;
         setPreviousVolume(previous ? sessionVolume(previous) : null);
         setSession(session);
+        setShared(initialShared(session));
+        setShareNotice(null);
         setSelection(null);
       })
       .catch((e) => {
@@ -75,6 +80,7 @@ export function SessionDetailPage() {
     setShareNotice(null);
     try {
       const { token } = await api.shareSession(id);
+      setShared((current) => sharedAfter(current, 'share'));
       await navigator.clipboard.writeText(sharedPageUrl(window.location.origin, token));
       setShareNotice({ kind: 'ok', text: t('session.share.copied') });
     } catch (e) {
@@ -88,6 +94,7 @@ export function SessionDetailPage() {
     setSharing(true);
     try {
       await api.unshareSession(id);
+      setShared((current) => sharedAfter(current, 'stop'));
       setShareNotice({ kind: 'ok', text: t('session.share.stopped') });
     } catch (e) {
       setShareNotice({ kind: 'error', text: e instanceof ApiError ? e.message : t('session.share.stopError') });
@@ -142,6 +149,7 @@ export function SessionDetailPage() {
   const selectedGroup = selection ? groups.find((group) => group.category === selection.category) : undefined;
   // Se marca el músculo pulsado, o todos los del grupo si se eligió en la lista
   const selectedMuscles = selection ? (selection.muscle ? [selection.muscle] : musclesOf(selection.category)) : [];
+  const actions = shareActions(shared);
 
   return (
     <>
@@ -180,12 +188,17 @@ export function SessionDetailPage() {
           </p>
         )}
         <div className="session-share">
-          <button type="button" className="button" onClick={copyLink} disabled={sharing}>
-            {t('session.share.copy')}
-          </button>
-          <button type="button" className="button button--secondary" onClick={() => setConfirmingStop(true)} disabled={sharing}>
-            {t('session.share.stop')}
-          </button>
+          {actions.indicator && <span className="session-share__status">✓ {t('session.share.shared')}</span>}
+          {actions.copy && (
+            <button type="button" className="button" onClick={copyLink} disabled={sharing}>
+              {t('session.share.copy')}
+            </button>
+          )}
+          {actions.stop && (
+            <button type="button" className="button button--secondary" onClick={() => setConfirmingStop(true)} disabled={sharing}>
+              {t('session.share.stop')}
+            </button>
+          )}
         </div>
         {shareNotice && (
           <p

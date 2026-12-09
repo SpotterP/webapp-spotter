@@ -1957,6 +1957,12 @@ a {
 .session-share {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+.session-share__status {
+  flex-basis: 100%;
+  font-weight: 600;
 }

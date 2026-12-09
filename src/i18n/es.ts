@@ -465,6 +465,7 @@ export const es = {
   'shared.error': 'No se ha podido cargar el entrenamiento',
   'shared.heading': 'Entrenamiento de {name}',
   'session.share.copy': 'Copiar enlace',
+  'session.share.shared': 'Ya compartido',
   'session.share.copied': 'Enlace copiado. Quien lo abra verá este entrenamiento sin necesitar cuenta',
   'session.share.copyError': 'No se ha podido copiar el enlace',
   'session.share.stop': 'Dejar de compartir',
