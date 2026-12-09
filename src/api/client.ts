@@ -224,6 +224,12 @@ export const api = {
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
   mySessionsPage: (page: number, limit: number) =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>(`/users/me/sessions?page=${page}&limit=${limit}`),
+  // Compartir un entrenamiento con un enlace. Compartir dos veces da el mismo código; dejar de compartir
+  // responde 204 aunque no estuviera compartido
+  shareSession: (sessionId: string) =>
+    request<{ token: string; url: string }>(`/users/me/sessions/${sessionId}/share`, { method: 'POST' }),
+  unshareSession: (sessionId: string) =>
+    request<void>(`/users/me/sessions/${sessionId}/share`, { method: 'DELETE' }),
   // Las fotos de un entrenamiento. No tienen dirección pública: se piden con la sesión
   sessionPhotoImage: (sessionId: string, photoId: string) =>
     request<Blob>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {}, true),
