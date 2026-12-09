@@ -194,6 +194,8 @@ export const api = {
   // Importa el archivo spotter-mis-datos.json (el de GET /users/me/export) a la cuenta. 422 con el motivo si no vale
   importData: (file: Record<string, unknown>) =>
     request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
+  // Descarga todos los datos del usuario: JSON con todo o CSV con los entrenamientos
+  exportData: (format: 'json' | 'csv') => request<Blob>(`/users/me/export?format=${format}`, {}, true),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
   updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
