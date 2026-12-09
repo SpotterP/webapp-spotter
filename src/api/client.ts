@@ -4,6 +4,7 @@ import { translate } from '../i18n';
 import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
+  BodyWeight,
   PhotoVisibility,
   SessionPhoto,
   Measure,
@@ -239,6 +240,11 @@ export const api = {
   addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>
     request<{ bodyMeasurement: BodyMeasurement }>('/users/me/body-measurements', { method: 'POST', body: JSON.stringify(input) }),
   deleteMeasurement: (id: string) => request<void>(`/users/me/body-measurements/${id}`, { method: 'DELETE' }),
+  // El peso corporal: la lista va del más reciente al más viejo
+  myBodyWeights: () => request<{ bodyWeights: BodyWeight[] }>('/users/me/body-weights'),
+  addBodyWeight: (input: { weightKg: number; date: string }) =>
+    request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
+  deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
