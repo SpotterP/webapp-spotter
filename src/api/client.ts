@@ -4,6 +4,7 @@ import { translate } from '../i18n';
 import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
+  BodyWeight,
   PhotoVisibility,
   SessionPhoto,
   Measure,
@@ -197,6 +198,8 @@ export const api = {
   // Borra la cuenta tras comprobar la contraseña: 400 si no es correcta, 409 si es el único administrador
   deleteAccount: (password: string) =>
     request<void>('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  // Descarga todos los datos del usuario: JSON con todo o CSV con los entrenamientos
+  exportData: (format: 'json' | 'csv') => request<Blob>(`/users/me/export?format=${format}`, {}, true),
   // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
   updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
@@ -242,6 +245,11 @@ export const api = {
   addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>
     request<{ bodyMeasurement: BodyMeasurement }>('/users/me/body-measurements', { method: 'POST', body: JSON.stringify(input) }),
   deleteMeasurement: (id: string) => request<void>(`/users/me/body-measurements/${id}`, { method: 'DELETE' }),
+  // El peso corporal: la lista va del más reciente al más viejo
+  myBodyWeights: () => request<{ bodyWeights: BodyWeight[] }>('/users/me/body-weights'),
+  addBodyWeight: (input: { weightKg: number; date: string }) =>
+    request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
+  deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
