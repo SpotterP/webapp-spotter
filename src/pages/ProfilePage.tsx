@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { setLoginNotice } from '../auth/loginNotice';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { DeleteAccountForm } from '../components/DeleteAccountForm';
 import { EditProfileForm } from '../components/EditProfileForm';
 import { ImportDataForm } from '../components/ImportDataForm';
 import { RecentWorkouts } from '../components/RecentWorkouts';
@@ -43,6 +44,13 @@ export function ProfilePage() {
   // de este navegador y se va al login con un aviso (sin llamar a /auth/logout, que ya no valdría)
   function onPasswordChanged() {
     setLoginNotice('passwordChanged');
+    forgetSession();
+    navigate('/login', { replace: true });
+  }
+
+  // La cuenta ya está borrada y el servidor ha cerrado las sesiones: se va al login con un aviso
+  function onAccountDeleted() {
+    setLoginNotice('accountDeleted');
     forgetSession();
     navigate('/login', { replace: true });
   }
@@ -108,6 +116,7 @@ export function ProfilePage() {
       )}
       {user && <ImportDataForm />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
+      {user && <DeleteAccountForm onDeleted={onAccountDeleted} />}
     </>
   );
 }
