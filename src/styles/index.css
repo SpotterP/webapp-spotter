@@ -1953,3 +1953,10 @@ a {
 .photos__list select {
   margin-left: 8px;
 }
+
+.session-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

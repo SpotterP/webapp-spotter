@@ -7,10 +7,12 @@ import type { MuscleId } from '../components/bodyFigure';
 import { MuscleDetail } from '../components/MuscleDetail';
 import { IntensityScale, TrainedGroupList } from '../components/TrainedLegend';
 import { SessionExerciseList } from '../components/SessionExerciseList';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SessionPhotos } from '../components/SessionPhotos';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
+import { sharedPageUrl } from './sharedLink';
 import { sessionGroups } from './sessionMuscles';
 import { previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
 
@@ -35,6 +37,10 @@ export function SessionDetailPage() {
   const [previousVolume, setPreviousVolume] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
+  // Compartir con un enlace: el aviso de lo que pasó y la confirmación de dejar de compartir
+  const [shareNotice, setShareNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [confirmingStop, setConfirmingStop] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +69,33 @@ export function SessionDetailPage() {
       cancelled = true;
     };
   }, [id, navigate, t]);
+
+  async function copyLink() {
+    setSharing(true);
+    setShareNotice(null);
+    try {
+      const { token } = await api.shareSession(id);
+      await navigator.clipboard.writeText(sharedPageUrl(window.location.origin, token));
+      setShareNotice({ kind: 'ok', text: t('session.share.copied') });
+    } catch (e) {
+      setShareNotice({ kind: 'error', text: e instanceof ApiError ? e.message : t('session.share.copyError') });
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function stopSharing() {
+    setSharing(true);
+    try {
+      await api.unshareSession(id);
+      setShareNotice({ kind: 'ok', text: t('session.share.stopped') });
+    } catch (e) {
+      setShareNotice({ kind: 'error', text: e instanceof ApiError ? e.message : t('session.share.stopError') });
+    } finally {
+      setSharing(false);
+      setConfirmingStop(false);
+    }
+  }
 
   const groups = useMemo(() => (session ? sessionGroups(session) : []), [session]);
   const tones = useMemo(() => trainedTones(groups, 'week'), [groups]);
@@ -146,7 +179,33 @@ export function SessionDetailPage() {
             {t('progress.noWeight')} <Link to="/perfil">{t('progress.noWeightLink')}</Link>
           </p>
         )}
+        <div className="session-share">
+          <button type="button" className="button" onClick={copyLink} disabled={sharing}>
+            {t('session.share.copy')}
+          </button>
+          <button type="button" className="button button--secondary" onClick={() => setConfirmingStop(true)} disabled={sharing}>
+            {t('session.share.stop')}
+          </button>
+        </div>
+        {shareNotice && (
+          <p
+            className={shareNotice.kind === 'ok' ? 'notice notice--ok' : 'notice notice--error'}
+            role={shareNotice.kind === 'ok' ? 'status' : 'alert'}
+          >
+            {shareNotice.text}
+          </p>
+        )}
       </header>
+
+      <ConfirmDialog
+        open={confirmingStop}
+        title={t('session.share.stopTitle')}
+        message={t('session.share.stopMessage')}
+        confirmLabel={t('session.share.stop')}
+        busy={sharing}
+        onConfirm={stopSharing}
+        onCancel={() => setConfirmingStop(false)}
+      />
 
       {/* La valoración y la nota, solo si el entrenamiento las tiene (los antiguos no) */}
       {(session.rating || session.note) && (
