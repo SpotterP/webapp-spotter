@@ -7,6 +7,7 @@ import type {
   BodyWeight,
   PhotoVisibility,
   SessionPhoto,
+  SharedSession,
   Measure,
   ExerciseAchievements,
   Exercise,
@@ -96,6 +97,15 @@ async function publicRequest<T>(path: string, body?: unknown): Promise<T> {
     method: 'POST',
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  const data = await parse(response);
+  if (!response.ok) throw toError(response.status, data);
+  return data as T;
+}
+
+// Lo único público de la API que se lee: un entrenamiento compartido con un enlace. Sin sesión, sin token y
+// sin intento de refresco: lo abre quien no tiene cuenta.
+async function publicGet<T>(path: string): Promise<T> {
+  const response = await send(path, { method: 'GET' });
   const data = await parse(response);
   if (!response.ok) throw toError(response.status, data);
   return data as T;
@@ -230,6 +240,8 @@ export const api = {
     request<{ token: string; url: string }>(`/users/me/sessions/${sessionId}/share`, { method: 'POST' }),
   unshareSession: (sessionId: string) =>
     request<void>(`/users/me/sessions/${sessionId}/share`, { method: 'DELETE' }),
+  sharedSession: (token: string) =>
+    publicGet<{ session: SharedSession }>(`/shared/sessions/${encodeURIComponent(token)}`),
   // Las fotos de un entrenamiento. No tienen dirección pública: se piden con la sesión
   sessionPhotoImage: (sessionId: string, photoId: string) =>
     request<Blob>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {}, true),

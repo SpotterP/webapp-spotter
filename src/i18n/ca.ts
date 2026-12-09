@@ -458,6 +458,13 @@ export const ca: Record<MessageKey, string> = {
   'errors.loadSummary': "No s'ha pogut carregar el teu resum",
 
   'session.back': 'Torna a Progrés',
+  'shared.title': 'Entrenament compartit',
+  'shared.intro': '{name} ha compartit un entrenament amb tu',
+  'shared.gone': 'Aquest entrenament ja no està disponible',
+  'shared.goneHint': "L'enllaç ja no funciona: qui el va compartir ha deixat de fer-ho.",
+  'shared.tooMany': 'Massa peticions. Espera uns minuts i torna-ho a provar',
+  'shared.error': "No s'ha pogut carregar l'entrenament",
+  'shared.heading': 'Entrenament de {name}',
   'session.share.copy': "Copia l'enllaç",
   'session.share.copied': "Enllaç copiat. Qui l'obri veurà aquest entrenament sense necessitar compte",
   'session.share.copyError': "No s'ha pogut copiar l'enllaç",

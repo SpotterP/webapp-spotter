@@ -19,10 +19,13 @@ import { RoutinesPage } from './pages/RoutinesPage';
 import { MyWorkoutsPage } from './pages/MyWorkoutsPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SharedSessionPage } from './pages/SharedSessionPage';
 
 export function App() {
   return (
     <Routes>
+      {/* Pública: la abre quien recibe el enlace, tenga o no cuenta */}
+      <Route path="/compartido/:token" element={<SharedSessionPage />} />
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />

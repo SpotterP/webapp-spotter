@@ -141,6 +141,14 @@ export interface SessionSoreness {
   level: number;
 }
 
+/** Un entrenamiento compartido con un enlace (GET /shared/sessions/:token): solo el nombre de quien lo hizo, sin email. */
+export interface SharedSession {
+  startedAt: string;
+  finishedAt: string;
+  user: { name: string };
+  exercises: SessionExercise[];
+}
+
 /** Un entrenamiento realizado (GET /users/me/sessions). */
 export interface TrainingSession {
   _id: string;

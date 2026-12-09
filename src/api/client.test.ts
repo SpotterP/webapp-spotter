@@ -111,3 +111,27 @@ describe('restoreSession', () => {
     expect(loadSession()).toBeNull();
   });
 });
+
+describe('entrenamiento compartido (público)', () => {
+  it('se lee sin sesión: sin token, sin cookies y sin intentar refrescar', async () => {
+    saveSession(null);
+    fetchMock.mockResolvedValueOnce(json(200, { session: { user: { name: 'Marta' }, exercises: [] } }));
+
+    const { session } = await api.sharedSession('abc/1');
+
+    expect(session.user.name).toBe('Marta');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(call(0).path).toBe('/shared/sessions/abc%2F1');
+    expect(call(0).init.method).toBe('GET');
+    expect(new Headers(call(0).init.headers).has('Authorization')).toBe(false);
+    expect(call(0).init.credentials).toBeUndefined();
+  });
+
+  it('un enlace que ya no existe da un ApiError 404 y no toca la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(404, { message: 'not found' }));
+
+    await expect(api.sharedSession('viejo')).rejects.toMatchObject({ status: 404 });
+    expect(loadSession()).toEqual(session);
+  });
+});

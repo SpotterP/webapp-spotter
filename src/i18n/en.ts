@@ -458,6 +458,13 @@ export const en: Record<MessageKey, string> = {
   'errors.loadSummary': 'Could not load your summary',
 
   'session.back': 'Back to Progress',
+  'shared.title': 'Shared workout',
+  'shared.intro': '{name} shared a workout with you',
+  'shared.gone': 'This workout is no longer available',
+  'shared.goneHint': 'The link no longer works: the person who shared it stopped sharing.',
+  'shared.tooMany': 'Too many requests. Wait a few minutes and try again',
+  'shared.error': "Couldn't load the workout",
+  'shared.heading': "{name}'s workout",
   'session.share.copy': 'Copy link',
   'session.share.copied': 'Link copied. Anyone who opens it can see this workout without an account',
   'session.share.copyError': "Couldn't copy the link",

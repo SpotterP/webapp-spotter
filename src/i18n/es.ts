@@ -457,6 +457,13 @@ export const es = {
   'errors.loadSummary': 'No se ha podido cargar tu resumen',
 
   'session.back': 'Volver a Progreso',
+  'shared.title': 'Entrenamiento compartido',
+  'shared.intro': '{name} ha compartido un entrenamiento contigo',
+  'shared.gone': 'Este entrenamiento ya no está disponible',
+  'shared.goneHint': 'El enlace ya no funciona: quien lo compartió ha dejado de hacerlo.',
+  'shared.tooMany': 'Demasiadas peticiones. Espera unos minutos y vuelve a probar',
+  'shared.error': 'No se ha podido cargar el entrenamiento',
+  'shared.heading': 'Entrenamiento de {name}',
   'session.share.copy': 'Copiar enlace',
   'session.share.copied': 'Enlace copiado. Quien lo abra verá este entrenamiento sin necesitar cuenta',
   'session.share.copyError': 'No se ha podido copiar el enlace',
