@@ -466,6 +466,7 @@ export const en: Record<MessageKey, string> = {
   'shared.error': "Couldn't load the workout",
   'shared.heading': "{name}'s workout",
   'session.share.copy': 'Copy link',
+  'session.share.shared': 'Already shared',
   'session.share.copied': 'Link copied. Anyone who opens it can see this workout without an account',
   'session.share.copyError': "Couldn't copy the link",
   'session.share.stop': 'Stop sharing',

@@ -466,6 +466,7 @@ export const ca: Record<MessageKey, string> = {
   'shared.error': "No s'ha pogut carregar l'entrenament",
   'shared.heading': 'Entrenament de {name}',
   'session.share.copy': "Copia l'enllaç",
+  'session.share.shared': 'Ja compartit',
   'session.share.copied': "Enllaç copiat. Qui l'obri veurà aquest entrenament sense necessitar compte",
   'session.share.copyError': "No s'ha pogut copiar l'enllaç",
   'session.share.stop': 'Deixa de compartir',

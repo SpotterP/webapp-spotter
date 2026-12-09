@@ -166,6 +166,8 @@ export interface TrainingSession {
   soreness?: SessionSoreness[];
   /** Las fotos del entrenamiento. En los antiguos puede no venir. */
   photos?: SessionPhoto[];
+  /** Si tiene un enlace público activo. La API nunca da el código; en respuestas antiguas no viene (= no compartido). */
+  shared?: boolean;
 }
 
 /** Un entrenamiento de una amiga: solo lo que ella deja ver. */
