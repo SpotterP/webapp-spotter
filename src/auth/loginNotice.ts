@@ -3,7 +3,7 @@
 // redirige al login por su cuenta y el estado que se pasara al navegar se perdería.
 const KEY = 'spotter.loginNotice';
 
-export type LoginNotice = 'passwordChanged';
+export type LoginNotice = 'passwordChanged' | 'accountDeleted';
 
 export function setLoginNotice(notice: LoginNotice): void {
   try {
@@ -16,7 +16,8 @@ export function setLoginNotice(notice: LoginNotice): void {
 /** Lee el aviso pendiente sin borrarlo (React puede pintar dos veces); se borra con clearLoginNotice. */
 export function readLoginNotice(): LoginNotice | null {
   try {
-    return sessionStorage.getItem(KEY) === 'passwordChanged' ? 'passwordChanged' : null;
+    const notice = sessionStorage.getItem(KEY);
+    return notice === 'passwordChanged' || notice === 'accountDeleted' ? notice : null;
   } catch {
     return null;
   }

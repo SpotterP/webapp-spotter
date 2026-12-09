@@ -69,6 +69,11 @@ export function LoginPage() {
           {t('login.passwordChanged')}
         </p>
       )}
+      {notice === 'accountDeleted' && (
+        <p className="notice notice--ok" role="status">
+          {t('login.accountDeleted')}
+        </p>
+      )}
       <form className="form" onSubmit={onSubmit}>
         <div className="field">
           <label htmlFor="email">{t('common.email')}</label>
