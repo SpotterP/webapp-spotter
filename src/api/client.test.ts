@@ -112,6 +112,59 @@ describe('restoreSession', () => {
   });
 });
 
+describe('estimateMealPhoto', () => {
+  const estimate = {
+    description: 'arroz con pollo',
+    items: [],
+    byMeal: {},
+    totals: { day: 0, desayuno: 0, comida: 0, cena: 0, snack: 0 },
+    source: 'USDA',
+    attribution: 'USDA FoodData Central',
+  };
+
+  it('manda la foto en multipart al campo photo con la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, estimate));
+
+    const result = await api.estimateMealPhoto(new Blob([new Uint8Array([1, 2])], { type: 'image/jpeg' }));
+
+    expect(call(0).path).toBe('/users/me/meals/estimate-photo');
+    expect(call(0).init.method).toBe('POST');
+    const body = call(0).init.body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    const file = body.get('photo') as File;
+    expect(file.name).toBe('foto.jpg');
+    // El Content-Type lo pone el navegador (con el boundary): no se manda a mano
+    expect(new Headers(call(0).init.headers).has('Content-Type')).toBe(false);
+    expect(new Headers(call(0).init.headers).get('Authorization')).toBe('Bearer viejo');
+    expect(result.description).toBe('arroz con pollo');
+  });
+
+  it('el nombre de fichero lleva la extensión del tipo de imagen', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValue(json(200, estimate));
+
+    await api.estimateMealPhoto(new Blob([new Uint8Array([1])], { type: 'image/png' }));
+    expect(((call(0).init.body as FormData).get('photo') as File).name).toBe('foto.png');
+
+    await api.estimateMealPhoto(new Blob([new Uint8Array([1])], { type: 'image/webp' }));
+    expect(((call(1).init.body as FormData).get('photo') as File).name).toBe('foto.webp');
+
+    // Un tipo desconocido cae en jpg
+    await api.estimateMealPhoto(new Blob([new Uint8Array([1])], { type: 'image/gif' }));
+    expect(((call(2).init.body as FormData).get('photo') as File).name).toBe('foto.jpg');
+  });
+
+  it('un 422 de la API se propaga como ApiError', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(422, { message: 'no se reconoce comida' }));
+
+    await expect(
+      api.estimateMealPhoto(new Blob([new Uint8Array([1])], { type: 'image/jpeg' })),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+});
+
 describe('entrenamiento compartido (público)', () => {
   it('se lee sin sesión: sin token, sin cookies y sin intentar refrescar', async () => {
     saveSession(null);
