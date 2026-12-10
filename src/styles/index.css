@@ -239,11 +239,29 @@ a {
   display: block;
 }
 
-/* Botón de tema */
+/* Botón de tema: botón de icono circular, sin borde fuerte, como el resto del menú */
 .theme-toggle {
-  width: 40px;
-  min-height: 40px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
   padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+.theme-toggle:hover {
+  background: var(--surface-raised);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--focus);
 }
 .theme-toggle svg {
   width: 20px;

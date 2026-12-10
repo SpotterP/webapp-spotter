@@ -1,0 +1,316 @@
+/* Inicio: cabecera con la fecha y el saludo, y dos columnas con lo de hoy, la semana y la racha */
+.home-page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Cabecera: la fecha de hoy, pequeña y amarilla, encima del saludo */
+.home-header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.home-kick {
+  margin: 0;
+  color: var(--spot-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dos columnas: la izquierda ocupa lo que sobre y la derecha se queda con lo suyo */
+.home-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.home-split__left {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-split__right {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* El título de los últimos entrenos venía con aire de otra página: aquí pega a la tarjeta de la semana */
+.home-split__left .section-title {
+  margin-top: 0;
+}
+
+/* Bloque de hoy: amarillo de Spotter, figura a un lado y rutina al otro */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--spot);
+  color: var(--on-spot);
+}
+
+/* La figura es pequeña y solo acompaña al nombre de la rutina */
+.home-hero__figure {
+  flex: none;
+  width: 192px;
+  max-width: 100%;
+}
+
+.home-hero__figure .body-figure {
+  gap: 0;
+  max-width: 192px;
+}
+
+.home-hero__figure .body-figure__caption {
+  display: none;
+}
+
+.home-hero__body {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.home-hero__eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-hero__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.home-hero__meta {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Los grupos musculares de la rutina, en chips sobre el amarillo */
+.home-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--on-spot) 12%, transparent);
+  color: var(--on-spot);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Botón oscuro dentro del bloque amarillo */
+.home-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-12);
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  background: var(--on-spot);
+  color: var(--spot);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.home-hero__cta:hover {
+  filter: brightness(1.15);
+}
+
+.home-hero__also {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Hoy no toca entreno: el aviso dentro de una tarjeta normal */
+.home-rest {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.home-rest__card {
+  justify-items: stretch;
+}
+
+/* Tu semana: objetivo, barra de progreso y la rejilla de siete días */
+.home-week {
+  justify-items: stretch;
+}
+
+.home-week__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+.home-week__head h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.home-week__goal {
+  margin: 0;
+}
+
+.home-week__track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.home-week__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--spot);
+  transition: width var(--motion);
+}
+
+.home-week__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada día: una caja alta con el día, el número y la rutina */
+.home-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-day.is-trained {
+  background: var(--spot-tint);
+}
+
+.home-day.is-today {
+  border: 2px solid var(--spot-text);
+}
+
+.home-day__name {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-day__number {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-day__routines {
+  color: var(--spot-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* El descanso se ve apagado, como en el mockup */
+.home-day__routines.is-rest {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.home-day__check {
+  color: var(--spot-text);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* La racha: la mascota y, debajo, las semanas en grande */
+.home-streak {
+  justify-items: stretch;
+}
+
+.home-streak__title {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.home-streak__weeks {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* En el móvil las cajas de los días se aprietan para que quepan siete */
+@media (max-width: 640px) {
+  .home-week__days {
+    gap: var(--space-1);
+  }
+  .home-day {
+    padding: var(--space-2) var(--space-1);
+  }
+  .home-day__name {
+    font-size: 10px;
+  }
+  /* El "· hoy" sobra: el borde amarillo ya marca el día */
+  .home-day__today {
+    display: none;
+  }
+  .home-day__number {
+    font-size: 18px;
+  }
+  .home-day__routines {
+    font-size: 10px;
+  }
+}

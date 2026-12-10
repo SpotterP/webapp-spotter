@@ -20,6 +20,6 @@ export function ProtectedRoute() {
 export function PublicOnlyRoute() {
   const { user, loading } = useAuth();
   if (loading) return <Restoring />;
-  if (user) return <Navigate to="/rutinas" replace />;
+  if (user) return <Navigate to="/inicio" replace />;
   return <Outlet />;
 }

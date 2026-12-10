@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { BodyMuscles } from '../components/BodyMuscles';
 import { TrainedMonth } from '../components/TrainedMonth';
-import { useI18n } from '../i18n';
+import { LANGUAGES, useI18n } from '../i18n';
 import type { DayOfWeek, Workout } from '../types';
 import {
   addDay,
@@ -20,23 +21,34 @@ import {
   WEEK_DAYS,
   withDays,
 } from './calendarDays';
+import { isoDate, workoutTones } from './planWeek';
+import './CalendarPage.css';
 
 // Lo que se suelta encima de la zona "Sin día"
 const NO_DAY = 'NO_DAY';
 type DropTarget = DayOfWeek | typeof NO_DAY;
 
-// Calendario de la semana: de lunes a domingo, con las rutinas que el usuario tiene asignadas a cada
-// día (GET /users/me/workouts). Desde aquí se organiza la semana entera:
+// Vuelve a una fecha local desde una clave de fecha (AAAA-MM-DD)
+function dateFromKey(key: string): Date {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// La vista Mes: el calendario del mes con el panel del día elegido (TrainedMonth) y, debajo, la
+// organización de la semana (GET /users/me/workouts). Desde aquí se organiza la semana entera:
 // - mover una rutina a otro día: arrastrándola, o con el selector "Mover a…";
 // - añadir una rutina a un día: con el selector "Añadir rutina…" de ese día, o arrastrándola desde "Sin día";
 // - quitar una rutina de un día (no se borra la rutina): con la ×, o arrastrándola a "Sin día".
 // "Sin día" es la zona con las rutinas que no están en ningún día. Al pulsar una rutina se abre su edición.
-export function CalendarPage() {
-  const { t } = useI18n();
+export function CalendarPage({ embedded = false }: { embedded?: boolean }) {
+  const { t, lang } = useI18n();
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // El día de hoy, calculado al abrir la página (no cambia si se deja abierta pasada la medianoche)
   const [today] = useState(() => dayOfWeekOf(new Date()));
+  // La fecha de hoy (AAAA-MM-DD) y el día elegido: el panel empieza en hoy
+  const [todayKey] = useState(() => isoDate(new Date()));
+  const [selected, setSelected] = useState(todayKey);
 
   // El mes que se ve (su primer día) y sus días entrenados (GET /users/me/sessions/days)
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -178,18 +190,71 @@ export function CalendarPage() {
   const week = workouts ? groupByDay(workouts) : null;
   const withoutDay = workouts ? unassigned(workouts) : [];
 
+  // El día elegido: sus rutinas, si se entrenó y su estado. El estado solo sale si es entrenado,
+  // hoy con rutina o descanso (un día planificado que no es hoy no tiene clave que lo nombre)
+  const selectedDate = dateFromKey(selected);
+  const selectedRoutines = week ? week[dayOfWeekOf(selectedDate)] : [];
+  const selectedTrained = trainedDays.includes(selected);
+  const selectedLabel = new Intl.DateTimeFormat(LANGUAGES[lang].locale, {
+    weekday: 'long',
+    day: 'numeric',
+  }).format(selectedDate);
+  const dayStatus = selectedTrained
+    ? t('plan.trained')
+    : selected === todayKey && selectedRoutines.length > 0
+      ? t('calendar.today')
+      : selectedRoutines.length === 0
+        ? t('plan.rest')
+        : null;
+
   return (
     <>
-      <h1 className="display-lg">{t('calendar.title')}</h1>
+      {!embedded && <h1 className="display-lg">{t('calendar.title')}</h1>}
       <p className="muted">{t('calendar.intro')}</p>
 
-      <TrainedMonth
-        month={month}
-        trainedDays={trainedDays}
-        error={daysError}
-        onPrevious={() => changeMonth(-1)}
-        onNext={() => changeMonth(1)}
-      />
+      <div className="mcal-split">
+        <TrainedMonth
+          month={month}
+          trainedDays={trainedDays}
+          error={daysError}
+          onPrevious={() => changeMonth(-1)}
+          onNext={() => changeMonth(1)}
+          week={week}
+          selected={selected}
+          todayKey={todayKey}
+          onSelect={setSelected}
+        />
+
+        {week && (
+          <section className="card mcal-day-card" aria-labelledby="mcal-day-title">
+            {dayStatus && <p className="mcal-day-card__status">{dayStatus}</p>}
+            <h2 id="mcal-day-title" className="mcal-day-card__date">
+              {selectedLabel}
+            </h2>
+            {selectedRoutines.map((workout) => (
+              <article key={workout._id} className="mcal-day-card__routine">
+                {/* La figura solo decora el panel: no se puede pulsar */}
+                <div className="mcal-day-card__figure" aria-hidden="true" inert>
+                  <BodyMuscles
+                    tones={workoutTones(workout)}
+                    onSelect={() => {}}
+                    describe={() => ''}
+                    label={t('home.musclesAria', { name: workout.name })}
+                  />
+                </div>
+                <h3 className="mcal-day-card__name">{workout.name}</h3>
+                <Link
+                  to={`/rutinas/${workout._id}`}
+                  className="mcal-day-card__edit"
+                  aria-label={t('plan.editAria', { name: workout.name })}
+                >
+                  {t('plan.edit')}
+                </Link>
+              </article>
+            ))}
+          </section>
+        )}
+      </div>
 
       {loadError && (
         <p className="notice notice--error" role="alert">
