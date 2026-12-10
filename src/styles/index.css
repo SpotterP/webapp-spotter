@@ -1971,3 +1971,39 @@ a {
   flex-basis: 100%;
   font-weight: 600;
 }
+
+/* Comparar fotos de progreso: una al lado de la otra, apiladas en pantallas estrechas */
+.photo-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.photo-compare figure {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.photo-compare img,
+.photo-compare .photos__placeholder {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.photo-compare__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .photo-compare {
+    grid-template-columns: 1fr;
+  }
+}

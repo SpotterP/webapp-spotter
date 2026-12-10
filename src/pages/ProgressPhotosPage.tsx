@@ -5,7 +5,7 @@ import { api, ApiError } from '../api/client';
 import { LANGUAGES, useI18n } from '../i18n';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ProgressPhoto } from '../types';
-import { newestFirst, uploadProblem, withoutPhoto } from './progressPhotos';
+import { comparePair, newestFirst, toggleSelection, uploadProblem, withoutPhoto } from './progressPhotos';
 
 // La imagen de una foto de progreso. No tiene dirección pública: se descarga con la sesión y se pinta desde memoria
 function ProgressPhotoImage({ photoId, alt }: { photoId: string; alt: string }) {
@@ -43,6 +43,9 @@ export function ProgressPhotosPage() {
   const [toDelete, setToDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Ids elegidos para comparar y si se está viendo la comparación
+  const [selected, setSelected] = useState<string[]>([]);
+  const [comparing, setComparing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -89,6 +92,8 @@ export function ProgressPhotosPage() {
     try {
       await api.deleteProgressPhoto(id);
       setPhotos((current) => (current ? withoutPhoto(current, id) : current));
+      // Una foto borrada sale también de la selección
+      setSelected((current) => current.filter((x) => x !== id));
     } catch (e) {
       setDeleteError(e instanceof ApiError ? e.message : t('errors.progressPhotoDelete'));
     } finally {
@@ -108,6 +113,30 @@ export function ProgressPhotosPage() {
       return;
     }
     void upload(file);
+  }
+
+  const pair = photos && comparing ? comparePair(photos, selected) : null;
+
+  if (pair) {
+    return (
+      <>
+        <h1 className="display-lg">{t('progressPhotos.compareTitle')}</h1>
+        <p>
+          <button type="button" className="link-button" onClick={() => setComparing(false)}>
+            ← {t('progressPhotos.back')}
+          </button>
+        </p>
+        {/* De la más antigua (izquierda) a la más reciente (derecha); en pantallas estrechas se apilan */}
+        <div className="photo-compare">
+          {pair.map((photo) => (
+            <figure key={photo._id}>
+              <ProgressPhotoImage photoId={photo._id} alt={t('progressPhotos.alt', { date: formatDay(photo.date) })} />
+              <figcaption className="body-sm">{formatDay(photo.date)}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </>
+    );
   }
 
   return (
@@ -139,6 +168,15 @@ export function ProgressPhotosPage() {
       )}
       {!loadError && !photos && <p className="muted">{t('common.loading')}</p>}
 
+      {photos && photos.length > 1 && (
+        <div className="photo-compare__bar">
+          <span className="body-sm">{t('progressPhotos.pick', { n: selected.length })}</span>
+          <button type="button" className="button" disabled={selected.length !== 2} onClick={() => setComparing(true)}>
+            {t('progressPhotos.compare')}
+          </button>
+        </div>
+      )}
+
       {photos && photos.length === 0 && <p className="empty">{t('progressPhotos.empty')}</p>}
       {photos && photos.length > 0 && (
         <ul className="photos__list progress-photos">
@@ -146,6 +184,18 @@ export function ProgressPhotosPage() {
             <li key={photo._id}>
               <ProgressPhotoImage photoId={photo._id} alt={t('progressPhotos.alt', { date: formatDay(photo.date) })} />
               <span className="body-sm">{formatDay(photo.date)}</span>
+              {photos.length > 1 && (
+                <label className="body-sm">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(photo._id)}
+                    // Con dos elegidas, las demás se deshabilitan (ver toggleSelection)
+                    disabled={!selected.includes(photo._id) && selected.length >= 2}
+                    onChange={() => setSelected((current) => toggleSelection(current, photo._id))}
+                  />{' '}
+                  {t('progressPhotos.select')}
+                </label>
+              )}
               <button type="button" className="link-button" disabled={deleting} onClick={() => setToDelete(photo._id)}>
                 {t('photos.delete')}
               </button>

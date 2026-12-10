@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PHOTO_BYTES } from './sessionPhotos';
-import { newestFirst, uploadProblem, withoutPhoto } from './progressPhotos';
+import { comparePair, toggleSelection, uploadProblem, newestFirst, withoutPhoto } from './progressPhotos';
 
 const photo = (_id: string, date: string, createdAt?: string) => ({ _id, date, contentType: 'image/jpeg', createdAt });
 
@@ -46,5 +46,42 @@ describe('withoutPhoto', () => {
   it('si el id no está, deja la lista igual', () => {
     const list = [photo('a', '2026-01-02')];
     expect(withoutPhoto(list, 'zzz')).toEqual(list);
+  });
+});
+
+describe('toggleSelection', () => {
+  it('marca y desmarca una foto', () => {
+    expect(toggleSelection([], 'a')).toEqual(['a']);
+    expect(toggleSelection(['a', 'b'], 'a')).toEqual(['b']);
+  });
+
+  it('no deja elegir una tercera: la selección queda igual', () => {
+    const selected = ['a', 'b'];
+    expect(toggleSelection(selected, 'c')).toEqual(['a', 'b']);
+    expect(selected).toEqual(['a', 'b']);
+  });
+});
+
+describe('comparePair', () => {
+  const list = [
+    photo('sep', '2026-09-10'),
+    photo('dic', '2026-12-01'),
+    photo('x', '2026-12-01', '2026-12-01T20:00:00.000Z'),
+    photo('y', '2026-12-01', '2026-12-01T08:00:00.000Z'),
+  ];
+
+  it('pone la más antigua a la izquierda y la más reciente a la derecha, elijas en el orden que elijas', () => {
+    expect(comparePair(list, ['dic', 'sep'])?.map((p) => p._id)).toEqual(['sep', 'dic']);
+    expect(comparePair(list, ['sep', 'dic'])?.map((p) => p._id)).toEqual(['sep', 'dic']);
+  });
+
+  it('el mismo día, la subida antes va a la izquierda', () => {
+    expect(comparePair(list, ['x', 'y'])?.map((p) => p._id)).toEqual(['y', 'x']);
+  });
+
+  it('sin exactamente dos fotos existentes no hay comparación', () => {
+    expect(comparePair(list, ['sep'])).toBeNull();
+    expect(comparePair(list, ['sep', 'nope'])).toBeNull();
+    expect(comparePair(list, [])).toBeNull();
   });
 });
