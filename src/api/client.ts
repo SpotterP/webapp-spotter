@@ -21,6 +21,7 @@ import type {
   LoginResponse,
   Meal,
   MealEstimate,
+  MealEstimateAudio,
   MealTime,
   DayMeals,
   MuscleComparison,
@@ -294,6 +295,16 @@ export const api = {
   // Estima por texto usando Gemma y referencias de USDA FoodData Central.
   estimateMeal: (description: string) =>
     request<MealEstimate>('/users/me/meals/estimate', { method: 'POST', body: JSON.stringify({ description }) }),
+  // Estima por audio: manda la grabación en multipart (campo `audio`). 422 si el audio está vacío o
+  // no se entiende, 429 si se pasa el límite y 503 si el servicio de estimación está caído.
+  // El Content-Type lo pone el navegador al mandar FormData (con el boundary del multipart).
+  estimateMealAudio: (file: Blob) => {
+    const form = new FormData();
+    // El nombre de fichero solo le da una pista del formato al servidor: webm si no lo sabemos
+    const extension = file.type.includes('mp4') ? 'mp4' : file.type.includes('ogg') ? 'ogg' : 'webm';
+    form.append('audio', file, `audio.${extension}`);
+    return request<MealEstimateAudio>('/users/me/meals/estimate-audio', { method: 'POST', body: form });
+  },
   // Guarda una propuesta devuelta por estimateMeal; los tokens temporales impiden alterar sus valores.
   addEstimatedMeal: (input: { items: Array<{ estimateToken: string; grams: number }>; date: string; mealTime: MealTime }) =>
     request<{ meals: Meal[]; totalCalories: number }>('/users/me/meals/batch', { method: 'POST', body: JSON.stringify(input) }),

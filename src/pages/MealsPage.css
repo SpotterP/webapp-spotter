@@ -1,0 +1,257 @@
+/* Bloque de "estimar calorías con un audio" en Comidas */
+.meal-audio {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* El textarea de describir la comida va fijo: no se puede redimensionar (descuadra la tarjeta) */
+#meals-ai-description {
+  resize: none;
+}
+
+/* Fila del botón de estimar por texto y el micro de audio */
+.meal-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* El micro ocupa el hueco de la derecha de la fila */
+.meal-ai-mic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--spot);
+  color: var(--on-spot);
+  cursor: pointer;
+  transition:
+    transform var(--motion),
+    background-color var(--motion);
+}
+
+.meal-ai-mic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.meal-ai-mic:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.meal-ai-mic:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.meal-ai-mic:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.meal-ai-mic.is-recording {
+  background: var(--danger);
+  color: #fff;
+  animation: meal-audio-pulse 1.1s ease-in-out infinite;
+}
+
+.meal-ai-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.meal-audio__head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.meal-audio__head p {
+  margin: 4px 0 0;
+}
+
+.meal-audio__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--spot);
+  color: var(--on-spot);
+  transition: background-color var(--motion);
+}
+
+.meal-audio__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.meal-audio__record {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: start;
+}
+
+.meal-audio__record svg {
+  width: 18px;
+  height: 18px;
+}
+
+.meal-audio.is-recording .meal-audio__icon {
+  background: var(--danger);
+  color: #fff;
+}
+
+.meal-audio__recording {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.meal-audio__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: meal-audio-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes meal-audio-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 8px rgba(0, 0, 0, 0.06);
+    transform: scale(0.9);
+  }
+}
+
+.meal-audio__status {
+  margin: 0;
+}
+
+.meal-audio__result {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.meal-audio__transcription {
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 3px solid var(--spot);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-style: italic;
+}
+
+.meal-audio__label {
+  display: block;
+  margin-bottom: 4px;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.meal-audio__approx {
+  margin: 0;
+}
+
+.meal-audio__group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meal-audio__group h4 {
+  margin: 0;
+}
+
+.meal-audio__items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-audio__item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.meal-audio__item-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.meal-audio__source {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.meal-audio__item-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.field--inline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.field--inline input,
+.field--inline select {
+  width: 160px;
+  max-width: 100%;
+}
+
+.meal-audio__totals {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.meal-audio__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .meal-audio__item-controls {
+    flex-direction: column;
+  }
+
+  .field--inline input,
+  .field--inline select {
+    width: 100%;
+  }
+}
