@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PHOTO_BYTES } from './sessionPhotos';
-import { comparePair, toggleSelection, uploadProblem, newestFirst, withoutPhoto } from './progressPhotos';
+import { comparePair, newestFirst, pruneSelection, toggleSelection, uploadProblem, withoutPhoto } from './progressPhotos';
 
 const photo = (_id: string, date: string, createdAt?: string) => ({ _id, date, contentType: 'image/jpeg', createdAt });
 
@@ -83,5 +83,44 @@ describe('comparePair', () => {
     expect(comparePair(list, ['sep'])).toBeNull();
     expect(comparePair(list, ['sep', 'nope'])).toBeNull();
     expect(comparePair(list, [])).toBeNull();
+  });
+});
+
+describe('pruneSelection', () => {
+  const two = [photo('sep', '2026-09-01'), photo('dic', '2026-12-01')];
+
+  it('quita los ids de fotos que ya no existen', () => {
+    expect(pruneSelection(['sep', 'nope'], two)).toEqual(['sep']);
+  });
+
+  it('con menos de dos fotos no queda nada elegido', () => {
+    expect(pruneSelection(['sep'], [photo('sep', '2026-09-01')])).toEqual([]);
+    expect(pruneSelection(['sep'], [])).toEqual([]);
+  });
+
+  it('con dos fotos o más conserva la selección válida', () => {
+    expect(pruneSelection(['sep', 'dic'], two)).toEqual(['sep', 'dic']);
+  });
+});
+
+describe('regresiones de la verificación', () => {
+  const two = [photo('sep', '2026-09-01'), photo('dic', '2026-12-01')];
+
+  it('comparePair: el mismo id dos veces no es una pareja', () => {
+    expect(comparePair(two, ['sep', 'sep'])).toBeNull();
+  });
+
+  it('comparePair: si una de las elegidas se borra, no hay comparación', () => {
+    expect(comparePair(withoutPhoto(two, 'dic'), ['sep', 'dic'])).toBeNull();
+  });
+
+  it('newestFirst: diciembre antes que septiembre se suban en el orden que se suban', () => {
+    expect(newestFirst(two).map((p) => p._id)).toEqual(['dic', 'sep']);
+    expect(newestFirst([...two].reverse()).map((p) => p._id)).toEqual(['dic', 'sep']);
+  });
+
+  it('uploadProblem: un PDF vacío o un archivo sin tipo no valen', () => {
+    expect(uploadProblem({ type: 'application/pdf', size: 0 })).toBe('type');
+    expect(uploadProblem({ type: '', size: 10 })).toBe('type');
   });
 });

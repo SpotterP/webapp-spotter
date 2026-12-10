@@ -32,6 +32,15 @@ export function toggleSelection(selected: string[], id: string): string[] {
   return [...selected, id];
 }
 
+/**
+ * La selección que sigue valiendo: solo ids de fotos que existen, y ninguna si quedan menos de dos fotos
+ * (con menos de dos no se puede comparar y las casillas están ocultas, así que no debe quedar nada elegido a escondidas).
+ */
+export function pruneSelection<T extends Pick<ProgressPhoto, '_id'>>(selected: string[], photos: T[]): string[] {
+  if (photos.length < COMPARE_SIZE) return [];
+  return selected.filter((id) => photos.some((photo) => photo._id === id));
+}
+
 /** Las dos fotos elegidas, la más antigua primero (izquierda). Null si no son dos fotos que existan. */
 export function comparePair<T extends Pick<ProgressPhoto, '_id' | 'date' | 'createdAt'>>(
   photos: T[],

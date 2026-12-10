@@ -5,7 +5,14 @@ import { api, ApiError } from '../api/client';
 import { LANGUAGES, useI18n } from '../i18n';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ProgressPhoto } from '../types';
-import { comparePair, newestFirst, toggleSelection, uploadProblem, withoutPhoto } from './progressPhotos';
+import {
+  comparePair,
+  newestFirst,
+  pruneSelection,
+  toggleSelection,
+  uploadProblem,
+  withoutPhoto,
+} from './progressPhotos';
 
 // La imagen de una foto de progreso. No tiene dirección pública: se descarga con la sesión y se pinta desde memoria
 function ProgressPhotoImage({ photoId, alt }: { photoId: string; alt: string }) {
@@ -77,7 +84,18 @@ export function ProgressPhotosPage() {
     setUploadError(null);
     try {
       const { photo } = await api.addProgressPhoto(file);
-      setPhotos((current) => [...(current ?? []), photo]);
+      if (photos) {
+        setPhotos((current) => [...(current ?? []), photo]);
+      } else {
+        // La lista no llegó a cargar: se vuelve a pedir entera, para no enseñar una lista con solo la foto nueva
+        try {
+          const { photos: all } = await api.listProgressPhotos();
+          setPhotos(all);
+          setLoadError(null);
+        } catch {
+          // Se queda el error de carga; la foto ya está subida y saldrá al recargar
+        }
+      }
     } catch (e) {
       setUploadError(e instanceof ApiError ? e.message : t('errors.progressPhotoUpload'));
     } finally {
@@ -91,9 +109,10 @@ export function ProgressPhotosPage() {
     setDeleteError(null);
     try {
       await api.deleteProgressPhoto(id);
-      setPhotos((current) => (current ? withoutPhoto(current, id) : current));
-      // Una foto borrada sale también de la selección
-      setSelected((current) => current.filter((x) => x !== id));
+      const rest = photos ? withoutPhoto(photos, id) : null;
+      setPhotos(rest);
+      // Una foto borrada sale también de la selección, y con menos de dos fotos no queda ninguna elegida
+      setSelected((current) => (rest ? pruneSelection(current, rest) : []));
     } catch (e) {
       setDeleteError(e instanceof ApiError ? e.message : t('errors.progressPhotoDelete'));
     } finally {
