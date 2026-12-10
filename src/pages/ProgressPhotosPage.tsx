@@ -3,8 +3,9 @@ import type { ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { LANGUAGES, useI18n } from '../i18n';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ProgressPhoto } from '../types';
-import { newestFirst, uploadProblem } from './progressPhotos';
+import { newestFirst, uploadProblem, withoutPhoto } from './progressPhotos';
 
 // La imagen de una foto de progreso. No tiene dirección pública: se descarga con la sesión y se pinta desde memoria
 function ProgressPhotoImage({ photoId, alt }: { photoId: string; alt: string }) {
@@ -39,6 +40,9 @@ export function ProgressPhotosPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [toDelete, setToDelete] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -78,6 +82,20 @@ export function ProgressPhotosPage() {
     }
   }
 
+  // La foto sale de la lista solo cuando la API confirma el borrado; si falla se queda y se enseña el motivo
+  async function remove(id: string) {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api.deleteProgressPhoto(id);
+      setPhotos((current) => (current ? withoutPhoto(current, id) : current));
+    } catch (e) {
+      setDeleteError(e instanceof ApiError ? e.message : t('errors.progressPhotoDelete'));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Se vacía para que se pueda volver a elegir el mismo archivo
@@ -109,6 +127,11 @@ export function ProgressPhotosPage() {
           {uploadError}
         </p>
       )}
+      {deleteError && (
+        <p className="notice notice--error" role="alert">
+          {deleteError}
+        </p>
+      )}
       {loadError && (
         <p className="notice notice--error" role="alert">
           {loadError}
@@ -123,10 +146,27 @@ export function ProgressPhotosPage() {
             <li key={photo._id}>
               <ProgressPhotoImage photoId={photo._id} alt={t('progressPhotos.alt', { date: formatDay(photo.date) })} />
               <span className="body-sm">{formatDay(photo.date)}</span>
+              <button type="button" className="link-button" disabled={deleting} onClick={() => setToDelete(photo._id)}>
+                {t('photos.delete')}
+              </button>
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={t('photos.deleteTitle')}
+        message={t('photos.deleteMessage')}
+        confirmLabel={t('photos.delete')}
+        busy={deleting}
+        onCancel={() => setToDelete(null)}
+        onConfirm={() => {
+          const id = toDelete!;
+          setToDelete(null);
+          void remove(id);
+        }}
+      />
     </>
   );
 }

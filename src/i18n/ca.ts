@@ -245,6 +245,7 @@ export const ca: Record<MessageKey, string> = {
   'progressPhotos.empty': "Encara no tens fotos de progrés. Puja la primera i comença a veure el teu canvi!",
   'errors.progressPhotos': "No s'han pogut carregar les fotos de progrés",
   'errors.progressPhotoUpload': "No s'ha pogut pujar la foto. Torna-ho a provar.",
+  'errors.progressPhotoDelete': "No s'ha pogut esborrar la foto. Torna-ho a provar.",
   'errors.photos': "No s'han pogut desar les fotos. Torna-ho a provar.",
 
   'friendProfile.back': 'Torna a Amics',

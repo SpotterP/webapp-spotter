@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PHOTO_BYTES } from './sessionPhotos';
-import { newestFirst, uploadProblem } from './progressPhotos';
+import { newestFirst, uploadProblem, withoutPhoto } from './progressPhotos';
 
 const photo = (_id: string, date: string, createdAt?: string) => ({ _id, date, contentType: 'image/jpeg', createdAt });
 
@@ -33,5 +33,18 @@ describe('uploadProblem', () => {
   it('rechaza un PDF y una foto de más de 10 MB', () => {
     expect(uploadProblem({ type: 'application/pdf', size: 10 })).toBe('type');
     expect(uploadProblem({ type: 'image/png', size: MAX_PHOTO_BYTES + 1 })).toBe('size');
+  });
+});
+
+describe('withoutPhoto', () => {
+  it('quita la foto con ese id sin tocar la lista original', () => {
+    const list = [photo('a', '2026-01-02'), photo('b', '2026-03-01')];
+    expect(withoutPhoto(list, 'a').map((p) => p._id)).toEqual(['b']);
+    expect(list).toHaveLength(2);
+  });
+
+  it('si el id no está, deja la lista igual', () => {
+    const list = [photo('a', '2026-01-02')];
+    expect(withoutPhoto(list, 'zzz')).toEqual(list);
   });
 });

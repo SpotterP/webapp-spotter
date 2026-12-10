@@ -244,6 +244,7 @@ export const es = {
   'progressPhotos.empty': 'Todavía no tienes fotos de progreso. ¡Sube la primera y empieza a ver tu cambio!',
   'errors.progressPhotos': 'No se han podido cargar las fotos de progreso',
   'errors.progressPhotoUpload': 'No se ha podido subir la foto. Inténtalo de nuevo.',
+  'errors.progressPhotoDelete': 'No se ha podido borrar la foto. Inténtalo de nuevo.',
   'errors.photos': 'No se han podido guardar las fotos. Inténtalo de nuevo.',
 
   'friendProfile.back': 'Volver a Amigos',

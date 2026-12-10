@@ -259,6 +259,8 @@ export const api = {
     form.append('file', file);
     return request<{ photo: ProgressPhoto }>('/users/me/progress-photos', { method: 'POST', body: form });
   },
+  deleteProgressPhoto: (photoId: string) =>
+    request<void>(`/users/me/progress-photos/${photoId}`, { method: 'DELETE' }),
   progressPhotoImage: (photoId: string) => request<Blob>(`/users/me/progress-photos/${photoId}`, {}, true),
   setPhotoVisibility: (sessionId: string, photoId: string, visibility: PhotoVisibility) =>
     request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {

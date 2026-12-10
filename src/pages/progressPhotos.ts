@@ -13,3 +13,8 @@ export function newestFirst<T extends Pick<ProgressPhoto, 'date' | 'createdAt'>>
 export function uploadProblem(file: { type: string; size: number }): 'type' | 'size' | null {
   return photoProblem(file);
 }
+
+/** La lista sin la foto con ese id (la original no se toca). */
+export function withoutPhoto<T extends Pick<ProgressPhoto, '_id'>>(photos: T[], id: string): T[] {
+  return photos.filter((photo) => photo._id !== id);
+}

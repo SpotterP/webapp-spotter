@@ -245,6 +245,7 @@ export const en: Record<MessageKey, string> = {
   'progressPhotos.empty': "You don't have any progress photos yet. Upload your first one and start seeing your change!",
   'errors.progressPhotos': 'Could not load your progress photos',
   'errors.progressPhotoUpload': "The photo couldn't be uploaded. Please try again.",
+  'errors.progressPhotoDelete': "The photo couldn't be deleted. Please try again.",
   'errors.photos': "Your photos couldn't be saved. Please try again.",
 
   'friendProfile.back': 'Back to Friends',
