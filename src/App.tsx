@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { AchievementsPage } from './pages/AchievementsPage';
+import { ProgressPhotosPage } from './pages/ProgressPhotosPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { ComparePage } from './pages/ComparePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -44,6 +45,7 @@ export function App() {
           <Route path="/amigos/:friendId/entrenos/:sessionId" element={<FriendSessionPage />} />
           <Route path="/progreso" element={<ProgressPage />} />
           <Route path="/logros" element={<AchievementsPage />} />
+          <Route path="/progreso/fotos" element={<ProgressPhotosPage />} />
           <Route path="/progreso/:id" element={<SessionDetailPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/perfil/entrenos" element={<MyWorkoutsPage />} />

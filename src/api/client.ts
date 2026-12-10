@@ -6,6 +6,7 @@ import type {
   BodyMeasurement,
   BodyWeight,
   PhotoVisibility,
+  ProgressPhoto,
   SessionPhoto,
   SharedSession,
   Measure,
@@ -251,6 +252,16 @@ export const api = {
     form.append('visibility', visibility);
     return request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos`, { method: 'POST', body: form });
   },
+  // Las fotos de progreso: también privadas, la imagen se pide con la sesión
+  listProgressPhotos: () => request<{ photos: ProgressPhoto[] }>('/users/me/progress-photos'),
+  addProgressPhoto: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<{ photo: ProgressPhoto }>('/users/me/progress-photos', { method: 'POST', body: form });
+  },
+  deleteProgressPhoto: (photoId: string) =>
+    request<void>(`/users/me/progress-photos/${photoId}`, { method: 'DELETE' }),
+  progressPhotoImage: (photoId: string) => request<Blob>(`/users/me/progress-photos/${photoId}`, {}, true),
   setPhotoVisibility: (sessionId: string, photoId: string, visibility: PhotoVisibility) =>
     request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {
       method: 'PATCH',
