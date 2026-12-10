@@ -22,6 +22,7 @@ import type {
   Meal,
   MealEstimate,
   MealEstimateAudio,
+  MealEstimatePhoto,
   MealTime,
   DayMeals,
   MuscleComparison,
@@ -304,6 +305,16 @@ export const api = {
     const extension = file.type.includes('mp4') ? 'mp4' : file.type.includes('ogg') ? 'ogg' : 'webm';
     form.append('audio', file, `audio.${extension}`);
     return request<MealEstimateAudio>('/users/me/meals/estimate-audio', { method: 'POST', body: form });
+  },
+  // Estima por foto: manda la imagen en multipart (campo `photo`). 422 si falta la foto, si el tipo no vale
+  // o si no se reconoce comida, 429 si se pasa el límite y 503 si el servicio de estimación está caído.
+  // La foto no se guarda en el servidor. El Content-Type lo pone el navegador al mandar FormData.
+  estimateMealPhoto: (file: Blob) => {
+    const form = new FormData();
+    // El nombre de fichero solo le da una pista del formato al servidor: jpeg, png o webp
+    const extension = file.type.includes('png') ? 'png' : file.type.includes('webp') ? 'webp' : 'jpg';
+    form.append('photo', file, `foto.${extension}`);
+    return request<MealEstimatePhoto>('/users/me/meals/estimate-photo', { method: 'POST', body: form });
   },
   // Guarda una propuesta devuelta por estimateMeal; los tokens temporales impiden alterar sus valores.
   addEstimatedMeal: (input: { items: Array<{ estimateToken: string; grams: number }>; date: string; mealTime: MealTime }) =>
