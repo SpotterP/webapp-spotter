@@ -37,7 +37,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       await login(email.trim(), password);
-      navigate(state.from && state.from !== '/login' ? state.from : '/rutinas', { replace: true });
+      navigate(state.from && state.from !== '/login' ? state.from : '/inicio', { replace: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('errors.login'));
       setBusy(false);
@@ -50,7 +50,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       await googleLogin(idToken);
-      navigate(state.from && state.from !== '/login' ? state.from : '/rutinas', { replace: true });
+      navigate(state.from && state.from !== '/login' ? state.from : '/inicio', { replace: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('errors.google'));
       setBusy(false);

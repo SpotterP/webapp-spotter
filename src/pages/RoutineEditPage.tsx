@@ -125,7 +125,7 @@ export function RoutineEditPage() {
 
   return (
     <>
-      <Link to="/rutinas" className="body-sm">
+      <Link to="/plan" className="body-sm">
         {t('edit.back')}
       </Link>
       <h1 className="display-lg">{t('edit.title')}</h1>

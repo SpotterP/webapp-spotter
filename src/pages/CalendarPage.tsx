@@ -31,7 +31,7 @@ type DropTarget = DayOfWeek | typeof NO_DAY;
 // - añadir una rutina a un día: con el selector "Añadir rutina…" de ese día, o arrastrándola desde "Sin día";
 // - quitar una rutina de un día (no se borra la rutina): con la ×, o arrastrándola a "Sin día".
 // "Sin día" es la zona con las rutinas que no están en ningún día. Al pulsar una rutina se abre su edición.
-export function CalendarPage() {
+export function CalendarPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -180,7 +180,7 @@ export function CalendarPage() {
 
   return (
     <>
-      <h1 className="display-lg">{t('calendar.title')}</h1>
+      {!embedded && <h1 className="display-lg">{t('calendar.title')}</h1>}
       <p className="muted">{t('calendar.intro')}</p>
 
       <TrainedMonth

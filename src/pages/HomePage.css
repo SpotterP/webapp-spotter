@@ -1,0 +1,225 @@
+.home-today {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Bloque de hoy: amarillo de Spotter, figura a un lado y rutina al otro */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--spot);
+  color: var(--on-spot);
+}
+
+.home-hero__figure {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 320px;
+}
+
+.home-hero__body {
+  flex: 1 1 260px;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.home-hero__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-hero__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 9vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.home-hero__meta {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Botón oscuro dentro del bloque amarillo */
+.home-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-12);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--on-spot);
+  color: var(--spot);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.home-hero__cta:hover {
+  filter: brightness(1.15);
+}
+
+.home-hero__also {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.home-today__card {
+  justify-items: stretch;
+}
+
+/* Tu semana: objetivo, barra de progreso y la rejilla de siete días */
+.home-week {
+  justify-items: stretch;
+}
+
+.home-week__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  width: 100%;
+}
+
+.home-week__head h2,
+.home-week__goal {
+  margin: 0;
+}
+
+.home-week__track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.home-week__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--spot);
+  transition: width var(--motion);
+}
+
+.home-week__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-day {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-day.is-trained {
+  background: var(--spot-tint);
+}
+
+.home-day.is-today {
+  border-color: var(--spot);
+}
+
+.home-day__name {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-day__number {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-day__routines {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.home-day__check {
+  color: var(--spot-text);
+  font-weight: 700;
+}
+
+/* Dos columnas (últimos entrenos y racha) que se apilan en pantallas estrechas */
+.home-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.home-columns > * {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.home-streak {
+  justify-items: stretch;
+}
+
+.home-streak h2 {
+  margin: 0;
+}
+
+.home-streak__weeks {
+  margin: 0;
+  color: var(--spot-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .home-week__days {
+    gap: var(--space-1);
+  }
+  .home-day {
+    padding: var(--space-1) 2px;
+    border-radius: var(--radius-sm);
+  }
+  .home-day__name {
+    font-size: 0.625rem;
+  }
+  .home-day__number {
+    font-size: 1.125rem;
+  }
+  .home-day__routines {
+    font-size: 0.625rem;
+  }
+}

@@ -3,7 +3,6 @@ import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { ProgressPhotosPage } from './pages/ProgressPhotosPage';
-import { CalendarPage } from './pages/CalendarPage';
 import { ComparePage } from './pages/ComparePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { FriendProfilePage } from './pages/FriendProfilePage';
@@ -11,12 +10,13 @@ import { FriendSessionPage } from './pages/FriendSessionPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MealsPage } from './pages/MealsPage';
+import { HomePage } from './pages/HomePage';
+import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ProgressPage } from './pages/ProgressPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { RoutineEditPage } from './pages/RoutineEditPage';
-import { RoutinesPage } from './pages/RoutinesPage';
 import { MyWorkoutsPage } from './pages/MyWorkoutsPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -35,9 +35,12 @@ export function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/rutinas" element={<RoutinesPage />} />
+          <Route path="/inicio" element={<HomePage />} />
+          <Route path="/plan" element={<PlanPage view="week" />} />
+          <Route path="/plan/mes" element={<PlanPage view="month" />} />
+          <Route path="/rutinas" element={<Navigate to="/plan" replace />} />
           <Route path="/rutinas/:id" element={<RoutineEditPage />} />
-          <Route path="/calendario" element={<CalendarPage />} />
+          <Route path="/calendario" element={<Navigate to="/plan/mes" replace />} />
           <Route path="/comidas" element={<MealsPage />} />
           <Route path="/amigos" element={<FriendsPage />} />
           <Route path="/amigos/:friendId/comparar" element={<ComparePage />} />
@@ -50,7 +53,7 @@ export function App() {
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/perfil/entrenos" element={<MyWorkoutsPage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/rutinas" replace />} />
+          <Route path="*" element={<Navigate to="/inicio" replace />} />
         </Route>
       </Route>
     </Routes>

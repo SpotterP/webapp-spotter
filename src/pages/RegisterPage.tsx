@@ -59,7 +59,7 @@ export function RegisterPage() {
     setBusy(true);
     try {
       await googleLogin(idToken);
-      navigate('/rutinas', { replace: true });
+      navigate('/inicio', { replace: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('errors.google'));
       setBusy(false);
