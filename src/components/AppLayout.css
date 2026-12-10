@@ -11,17 +11,18 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 248px;
+  width: 232px;
   height: 100vh;
   padding: 24px 16px;
   border-right: 1px solid var(--border);
   background: var(--surface);
 }
 
+/* Logo arriba, con más aire debajo */
 .sidebar__logo {
-  display: block;
-  line-height: 0;
-  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 20px;
 }
 
 .sidebar__nav {
@@ -30,15 +31,16 @@
   gap: 4px;
 }
 
-/* Un enlace del menú: icono, texto y, al estar activo, fondo amarillo */
+/* Un enlace del menú: icono, texto y, al estar activo, fondo amarillo (píldora de 48px) */
 .sidebar__link {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
   color: var(--ink-muted);
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -63,20 +65,67 @@
 
 .sidebar__link svg {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
-/* Empuja ajustes y la sesión hacia abajo */
+/* Empuja ajustes y la tarjeta de sesión hacia abajo */
 .sidebar__spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+/* Ajustes y el botón de tema, uno junto al otro, a la misma altura */
+.sidebar__bottom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sidebar__bottom .sidebar__link {
   flex: 1;
 }
 
-.sidebar__user {
-  padding: 0 16px;
+/* Tarjeta de sesión al final del menú: avatar, nombre y cerrar sesión */
+.sidebar__card {
+  display: grid;
+  gap: var(--space-3);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.sidebar__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Avatar redondo con las iniciales del usuario */
+.sidebar__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--spot-tint);
+  color: var(--spot-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sidebar__card-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 700;
+}
+
+.sidebar__logout {
+  width: 100%;
 }
 
 .shell .shell__main {
@@ -114,7 +163,7 @@
   }
 
   .sidebar__logo {
-    margin-bottom: 0;
+    padding: 4px 0;
   }
 
   .sidebar__nav {
@@ -125,5 +174,13 @@
 
   .sidebar__spacer {
     display: none;
+  }
+
+  .sidebar__bottom {
+    flex: 1;
+  }
+
+  .sidebar__card {
+    flex-basis: 100%;
   }
 }

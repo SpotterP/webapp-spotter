@@ -9,7 +9,7 @@ import './AppLayout.css';
 
 type IconName = 'dumbbell' | 'calendar' | 'chart' | 'meals' | 'friends' | 'profile' | 'sliders';
 
-// Iconos de 24x24, con el trazo del color del texto
+// Iconos de 20px, con el trazo del color del texto
 const ICONS: Record<IconName, ReactNode> = {
   dumbbell: <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" />,
   calendar: (
@@ -45,8 +45,8 @@ function NavIcon({ name }: { name: IconName }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="24"
-      height="24"
+      width="20"
+      height="20"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -57,6 +57,16 @@ function NavIcon({ name }: { name: IconName }) {
       {ICONS[name]}
     </svg>
   );
+}
+
+// Iniciales del avatar: la primera letra de, como máximo, dos palabras del nombre
+function initials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
 }
 
 const LINKS: { to: string; key: MessageKey; icon: IconName }[] = [
@@ -71,12 +81,13 @@ const LINKS: { to: string; key: MessageKey; icon: IconName }[] = [
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { t } = useI18n();
+  const name = user?.name ?? '';
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <NavLink to="/inicio" className="sidebar__logo" aria-label="Spotter">
-          <Logo />
+          <Logo height={30} />
         </NavLink>
         <nav className="sidebar__nav" aria-label={t('nav.main')}>
           {LINKS.map(({ to, key, icon }) => (
@@ -87,19 +98,28 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="sidebar__spacer" />
-        <NavLink to="/ajustes" className="sidebar__link">
-          <NavIcon name="sliders" />
-          <span>{t('nav.settings')}</span>
-        </NavLink>
-        <ThemeToggle />
-        <span className="sidebar__user body-sm muted">{user?.name}</span>
-        <button
-          type="button"
-          className="button button--secondary button--small"
-          onClick={() => void logout()}
-        >
-          {t('common.logout')}
-        </button>
+        <div className="sidebar__bottom">
+          <NavLink to="/ajustes" className="sidebar__link">
+            <NavIcon name="sliders" />
+            <span>{t('nav.settings')}</span>
+          </NavLink>
+          <ThemeToggle />
+        </div>
+        <div className="sidebar__card">
+          <div className="sidebar__card-head">
+            <span className="sidebar__avatar" aria-hidden="true">
+              {initials(name)}
+            </span>
+            <span className="sidebar__card-name">{name}</span>
+          </div>
+          <button
+            type="button"
+            className="button button--secondary button--small sidebar__logout"
+            onClick={() => void logout()}
+          >
+            {t('common.logout')}
+          </button>
+        </div>
       </aside>
       <main className="shell__main page">
         <div className="shell__content">

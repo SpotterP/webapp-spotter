@@ -1,10 +1,20 @@
-/* Cabecera de Plan: el título y el selector Semana / Mes */
+/* Cabecera de Plan: el título, el selector Semana / Mes y los botones de crear o copiar */
 .plan-header {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-4);
 }
 
+/* Los botones de la cabecera, empujados a la derecha */
+.plan-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* El selector Semana / Mes, en píldora */
 .plan-views {
   display: inline-flex;
   gap: var(--space-1);
@@ -17,7 +27,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-full);
@@ -44,6 +54,43 @@
   color: var(--ink);
 }
 
+/* El formulario del nombre de la rutina nueva: una fila compacta debajo de la cabecera */
+.create.plan-create {
+  align-items: center;
+  gap: var(--space-3);
+  max-width: none;
+}
+
+.plan-create__label {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plan-create__input {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: var(--space-12);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color var(--motion);
+}
+
+.plan-create__input:hover {
+  border-color: var(--border-strong);
+}
+
+.plan-create__input:focus-visible {
+  border-color: var(--spot);
+  outline-offset: 0;
+}
+
 /* La tira de los siete días de la semana */
 .plan-week {
   display: grid;
@@ -61,10 +108,11 @@
 
 .plan-week__day {
   position: relative;
-  display: grid;
-  gap: var(--space-1);
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
+  min-height: 112px;
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -72,7 +120,7 @@
 }
 
 .plan-week__day.is-today {
-  border: 2px solid var(--spot);
+  border: 2px solid var(--spot-text);
 }
 
 .plan-week__day.is-trained {
@@ -89,16 +137,23 @@
 
 .plan-week__number {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: 1.625rem;
   font-weight: 700;
   line-height: 1;
 }
 
+/* La rutina del día, en amarillo; el descanso, apagado */
 .plan-week__routines {
-  color: var(--ink-muted);
-  font-size: 0.75rem;
+  color: var(--spot-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.plan-week__routines.is-rest {
+  color: var(--ink-muted);
+  font-weight: 600;
 }
 
 .plan-week__check {
@@ -110,11 +165,6 @@
   line-height: 1;
 }
 
-/* El formulario de crear rutina ocupa la fila entera */
-.create.plan-create {
-  max-width: none;
-}
-
 /* Las rutinas, en tarjetas que ocupan lo que quepa */
 .plan-routines {
   display: grid;
@@ -122,19 +172,23 @@
 }
 
 .plan-routines__head {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
 }
 
 .plan-routines__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: var(--space-4);
 }
 
 .card.plan-card {
   gap: var(--space-4);
   justify-items: stretch;
+  padding: 20px;
 }
 
 .plan-card__top {
@@ -147,11 +201,16 @@
 /* La figura es pequeña y solo decora la tarjeta */
 .plan-card__figure {
   flex: none;
-  width: 140px;
+  width: 120px;
 }
 
 .plan-card__figure .body-figure {
-  max-width: 140px;
+  max-width: 120px;
+}
+
+/* A este tamaño los rótulos «Frente» y «Espalda» no caben: la figura solo decora */
+.plan-card__figure .body-figure__caption {
+  display: none;
 }
 
 .plan-card__info {
@@ -164,21 +223,73 @@
 
 .plan-card__name {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1;
   overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
+/* Los grupos musculares de la rutina, en píldoras */
+.plan-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* El botón redondo de editar */
 .plan-card__edit {
-  font-weight: 600;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+
+.plan-card__edit:hover {
+  background: var(--spot-tint);
+  color: var(--spot-text);
+}
+
+/* Los ejercicios de la rutina, en dos columnas */
+.plan-card__exercises {
+  columns: 2;
+  column-gap: var(--space-6);
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.plan-card__exercises li {
+  break-inside: avoid;
 }
 
 /* Los siete botones redondos de los días */
 .plan-card__days {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
@@ -186,15 +297,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
   height: 40px;
+  min-width: 0;
   padding: 0;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--ink-muted);
   font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
@@ -225,7 +336,7 @@
   justify-content: flex-end;
 }
 
-/* En el móvil las tarjetas ocupan todo el ancho y los días del calendario se aprietan */
+/* En el móvil las tarjetas ocupan todo el ancho y la semana se aprieta */
 @media (max-width: 520px) {
   .plan-routines__grid {
     grid-template-columns: 1fr;
@@ -238,9 +349,13 @@
   }
 
   .plan-week__day {
-    justify-items: center;
+    align-items: center;
     padding: var(--space-2) var(--space-1);
     text-align: center;
+  }
+
+  .plan-week__number {
+    font-size: 1.25rem;
   }
 
   .plan-week__routines {

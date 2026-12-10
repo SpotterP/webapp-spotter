@@ -1,0 +1,247 @@
+/* Vista Mes: el calendario y el panel del día elegido, una al lado de otra (apiladas si no caben) */
+.mcal-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+/* El calendario se queda con el ancho que puede; el panel, estrecho */
+.card.mcal-month {
+  flex: 999 1 560px;
+  min-width: 0;
+  gap: var(--space-4);
+  justify-items: stretch;
+}
+
+.card.mcal-day-card {
+  flex: 1 1 320px;
+  min-width: 0;
+  gap: var(--space-3);
+  justify-items: stretch;
+}
+
+/* Cabecera del mes: flechas, nombre grande en mayúsculas y el año al lado */
+.mcal-month__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mcal-month__nav {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--motion);
+}
+
+.mcal-month__nav:hover {
+  background: var(--border);
+}
+
+.mcal-month__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7vw, 44px);
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mcal-month__year {
+  font-size: clamp(14px, 4vw, 22px);
+  color: var(--ink-muted);
+}
+
+/* La rejilla del mes: siete columnas, una casilla por día */
+.mcal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcal-grid__weekday {
+  padding: 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mcal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 96px;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    color var(--motion);
+}
+
+.mcal-day b {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mcal-day small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}
+
+/* Entrenado: fondo teñido y la marca en amarillo */
+.mcal-day.is-trained {
+  background: var(--spot-tint);
+}
+
+.mcal-day.is-trained small {
+  color: var(--spot-text);
+}
+
+/* Con rutina pero sin entrenar: borde discontinuo */
+.mcal-day.is-planned {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+}
+
+/* Hoy: borde amarillo de 2 px (en tema claro, el amarillo oscuro que ya se usa para el texto) */
+.mcal-day.is-today {
+  border: 2px solid var(--spot-text);
+}
+
+/* El día elegido: relleno de amarillo */
+.mcal-day.is-selected {
+  border-color: var(--spot);
+  background: var(--spot);
+  color: var(--on-spot);
+}
+
+.mcal-day.is-selected small {
+  color: var(--on-spot);
+}
+
+/* Los días del mes de al lado: atenuados y sin poder elegirlos */
+.mcal-day.is-out {
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+/* Panel del día elegido: estado pequeño, fecha grande y las rutinas con su figura */
+.mcal-day-card__status {
+  margin: 0;
+  color: var(--spot-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mcal-day-card__date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mcal-day-card__routine {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.mcal-day-card__figure {
+  width: 100%;
+  max-width: 240px;
+}
+
+.mcal-day-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mcal-day-card__edit {
+  font-weight: 600;
+}
+
+/* En pantallas estrechas las casillas se aprietan y las tarjetas ocupan todo el ancho */
+@media (max-width: 640px) {
+  .card.mcal-month,
+  .card.mcal-day-card {
+    padding: var(--space-4);
+  }
+
+  .mcal-grid {
+    gap: var(--space-1);
+  }
+
+  .mcal-grid__weekday {
+    padding: 0;
+    text-align: center;
+  }
+
+  .mcal-day {
+    align-items: center;
+    min-height: 56px;
+    padding: var(--space-1);
+    text-align: center;
+  }
+
+  .mcal-day b {
+    font-size: 0.875rem;
+  }
+
+  .mcal-day small {
+    -webkit-line-clamp: 2;
+    font-size: 0.5625rem;
+  }
+}

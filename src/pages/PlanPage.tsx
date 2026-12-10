@@ -9,13 +9,48 @@ import { useI18n } from '../i18n';
 import type { DayOfWeek, Workout } from '../types';
 import { CalendarPage } from './CalendarPage';
 import { sameDays, WEEK_DAYS, withDays } from './calendarDays';
-import { toggleDay, weekMonths, weekStrip, workoutSets, workoutTones } from './planWeek';
+import { toggleDay, weekMonths, weekStrip, workoutGroups, workoutSets, workoutTones } from './planWeek';
 import './PlanPage.css';
 
 // Plan junta en una página las rutinas y el calendario: la vista Semana crea y organiza las rutinas,
 // y la vista Mes enseña el calendario de siempre.
 export function PlanPage({ view }: { view: 'week' | 'month' }) {
+  const navigate = useNavigate();
   const { t } = useI18n();
+
+  // El nombre de la rutina nueva y si se está creando
+  const [name, setName] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  // Elegir una plantilla de rutina para copiarla a las propias
+  const [pickingTemplate, setPickingTemplate] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+
+  // Sube al copiar una plantilla, para que la lista de rutinas se vuelva a pedir
+  const [reloadKey, setReloadKey] = useState(0);
+
+  async function onCreate(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || creating) return;
+    setCreateError(null);
+    setCreating(true);
+    try {
+      const { workout } = await api.createMyWorkout(trimmed);
+      navigate(`/rutinas/${workout._id}`);
+    } catch (e) {
+      setCreateError(e instanceof ApiError ? e.message : t('errors.createRoutine'));
+      setCreating(false);
+    }
+  }
+
+  // Se ha copiado una plantilla: la rutina nueva sale en la lista y se avisa
+  function onTemplateCopied(workout: Workout) {
+    setPickingTemplate(false);
+    setCopiedNotice(t('templates.copied', { name: workout.name }));
+    setReloadKey((current) => current + 1);
+  }
 
   return (
     <>
@@ -36,17 +71,78 @@ export function PlanPage({ view }: { view: 'week' | 'month' }) {
             {t('plan.month')}
           </NavLink>
         </nav>
+        {view === 'week' && (
+          <div className="plan-header__actions">
+            <button
+              type="button"
+              className="button button--secondary button--small"
+              onClick={() => {
+                setCopiedNotice(null);
+                setPickingTemplate(true);
+              }}
+            >
+              {t('routines.fromTemplate')}
+            </button>
+            {/* El botón envía el formulario del nombre, que está debajo de la cabecera */}
+            <button
+              type="submit"
+              form="plan-create"
+              className="button button--primary button--small"
+              disabled={creating || !name.trim()}
+            >
+              {creating ? t('routines.creating') : t('routines.create')}
+            </button>
+          </div>
+        )}
       </header>
 
-      {view === 'week' ? <PlanWeek /> : <CalendarPage embedded />}
+      {view === 'week' && (
+        <>
+          <form id="plan-create" className="create plan-create" onSubmit={onCreate}>
+            <label className="plan-create__label" htmlFor="new-routine">
+              {t('routines.new')}
+            </label>
+            <input
+              id="new-routine"
+              className="plan-create__input"
+              type="text"
+              placeholder={t('routines.placeholder')}
+              required
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </form>
+          {copiedNotice && (
+            <p className="notice notice--ok" role="status">
+              {copiedNotice}
+            </p>
+          )}
+          {createError && (
+            <p className="notice notice--error" role="alert">
+              {createError}
+            </p>
+          )}
+        </>
+      )}
+
+      {view === 'week' ? <PlanWeek reloadKey={reloadKey} /> : <CalendarPage embedded />}
+
+      {view === 'week' && (
+        <TemplatePicker
+          open={pickingTemplate}
+          onCopied={onTemplateCopied}
+          onClose={() => setPickingTemplate(false)}
+        />
+      )}
     </>
   );
 }
 
 // Vista Semana: la tira de los siete días y las rutinas, con sus días asignados y su botón de borrar.
-function PlanWeek() {
-  const navigate = useNavigate();
-  const { t } = useI18n();
+// `reloadKey` sube al copiar una plantilla y hace que la lista se vuelva a pedir.
+function PlanWeek({ reloadKey }: { reloadKey: number }) {
+  const { t, exerciseName } = useI18n();
 
   // El día de hoy, calculado al abrir la vista (no cambia si se deja abierta pasada la medianoche)
   const [today] = useState(() => new Date());
@@ -57,14 +153,6 @@ function PlanWeek() {
   // Los días entrenados de los meses que toca la semana (puede caer entre dos)
   const [trainedDates, setTrainedDates] = useState<string[]>([]);
   const [daysError, setDaysError] = useState<string | null>(null);
-
-  const [name, setName] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
-
-  // Elegir una plantilla de rutina para copiarla a las propias
-  const [pickingTemplate, setPickingTemplate] = useState(false);
-  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
 
   const [toDelete, setToDelete] = useState<Workout | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -90,7 +178,7 @@ function PlanWeek() {
     return () => {
       cancelled = true;
     };
-  }, [t]);
+  }, [t, reloadKey]);
 
   // Cada mes de la semana se pide por separado y los días se juntan
   useEffect(() => {
@@ -108,31 +196,6 @@ function PlanWeek() {
       cancelled = true;
     };
   }, [today, t]);
-
-  async function onCreate(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    setCreateError(null);
-    setCreating(true);
-    try {
-      const { workout } = await api.createMyWorkout(trimmed);
-      navigate(`/rutinas/${workout._id}`);
-    } catch (e) {
-      setCreateError(e instanceof ApiError ? e.message : t('errors.createRoutine'));
-      setCreating(false);
-    }
-  }
-
-  // Se ha copiado una plantilla: la rutina nueva sale en la lista y se avisa
-  function onTemplateCopied(workout: Workout) {
-    setPickingTemplate(false);
-    setCopiedNotice(t('templates.copied', { name: workout.name }));
-    api
-      .myWorkouts()
-      .then(({ workouts }) => setWorkouts(workouts))
-      .catch((e) => setLoadError(e instanceof ApiError ? e.message : t('errors.loadRoutines')));
-  }
 
   async function onConfirmDelete() {
     if (!toDelete) return;
@@ -189,68 +252,35 @@ function PlanWeek() {
         )}
         {workouts && (
           <ul className="plan-week__strip">
-            {strip.map((day) => (
-              <li
-                key={day.date}
-                className={`plan-week__day${day.isToday ? ' is-today' : ''}${day.trained ? ' is-trained' : ''}`}
-                aria-current={day.isToday ? 'date' : undefined}
-              >
-                <span className="plan-week__weekday">{t(`day.short.${day.day}`)}</span>
-                <span className="plan-week__number">{day.dayNumber}</span>
-                <span className="plan-week__routines">
-                  {day.workouts.length > 0
-                    ? day.workouts.map((workout) => workout.name).join(', ')
-                    : t('plan.rest')}
-                </span>
-                {day.trained && (
-                  <span className="plan-week__check" aria-hidden="true">
-                    ✓
+            {strip.map((day) => {
+              const weekday = t(`day.short.${day.day}`);
+              return (
+                <li
+                  key={day.date}
+                  className={`plan-week__day${day.isToday ? ' is-today' : ''}${day.trained ? ' is-trained' : ''}`}
+                  aria-current={day.isToday ? 'date' : undefined}
+                >
+                  <span className="plan-week__weekday">
+                    {day.isToday ? `${weekday} · ${t('plan.today')}` : weekday}
                   </span>
-                )}
-              </li>
-            ))}
+                  <span className="plan-week__number">{day.dayNumber}</span>
+                  <span className={`plan-week__routines${day.workouts.length === 0 ? ' is-rest' : ''}`}>
+                    {day.workouts.length > 0
+                      ? day.workouts.map((workout) => workout.name).join(', ')
+                      : t('plan.rest')}
+                  </span>
+                  {day.trained && (
+                    <span className="plan-week__check" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
 
-      <form className="create plan-create" onSubmit={onCreate}>
-        <div className="field create__field">
-          <label htmlFor="new-routine">{t('routines.new')}</label>
-          <input
-            id="new-routine"
-            type="text"
-            placeholder={t('routines.placeholder')}
-            required
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <button type="submit" className="button button--primary" disabled={creating || !name.trim()}>
-          {creating ? t('routines.creating') : t('routines.create')}
-        </button>
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => {
-            setCopiedNotice(null);
-            setPickingTemplate(true);
-          }}
-        >
-          {t('routines.fromTemplate')}
-        </button>
-      </form>
-
-      {copiedNotice && (
-        <p className="notice notice--ok" role="status">
-          {copiedNotice}
-        </p>
-      )}
-      {createError && (
-        <p className="notice notice--error" role="alert">
-          {createError}
-        </p>
-      )}
       {deleteError && (
         <p className="notice notice--error" role="alert">
           {deleteError}
@@ -309,15 +339,46 @@ function PlanWeek() {
                       {' · '}
                       {t('plan.sets', { n: workoutSets(workout) })}
                     </p>
-                    <Link
-                      to={`/rutinas/${workout._id}`}
-                      className="plan-card__edit"
-                      aria-label={t('plan.editAria', { name: workout.name })}
-                    >
-                      {t('plan.edit')}
-                    </Link>
+                    <div className="plan-card__chips">
+                      {workoutGroups(workout).map((group) => (
+                        <span key={group.category} className="plan-chip">
+                          {t(`category.${group.category}`)}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+                  <Link
+                    to={`/rutinas/${workout._id}`}
+                    className="plan-card__edit"
+                    aria-label={t('plan.editAria', { name: workout.name })}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                    </svg>
+                  </Link>
                 </div>
+
+                {workout.exercises.length > 0 && (
+                  <ul className="plan-card__exercises">
+                    {workout.exercises.slice(0, 4).map((item, index) => (
+                      <li key={index}>
+                        {typeof item.exercise === 'string' ? item.exercise : exerciseName(item.exercise)}
+                        {' '}
+                        {item.sets}×{item.reps}
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <div
                   className="plan-card__days"
@@ -357,8 +418,6 @@ function PlanWeek() {
           </div>
         )}
       </section>
-
-      <TemplatePicker open={pickingTemplate} onCopied={onTemplateCopied} onClose={() => setPickingTemplate(false)} />
 
       <ConfirmDialog
         open={toDelete !== null}
