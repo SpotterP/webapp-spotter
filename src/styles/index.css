@@ -1954,6 +1954,11 @@ a {
   margin-left: 8px;
 }
 
+/* Fotos de progreso: la lista va con aire respecto al botón de subir */
+.progress-photos {
+  margin-top: 16px;
+}
+
 .session-share {
   display: flex;
   flex-wrap: wrap;

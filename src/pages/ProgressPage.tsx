@@ -85,6 +85,9 @@ export function ProgressPage() {
       <p>
         <Link to="/logros">🏅 {t('achievements.link')}</Link>
       </p>
+      <p>
+        <Link to="/progreso/fotos">📷 {t('progressPhotos.link')}</Link>
+      </p>
 
       {notice && (
         <p className="notice notice--error" role="alert">

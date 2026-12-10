@@ -237,6 +237,13 @@ export const es = {
   'photos.max': 'El máximo son {n} fotos por entrenamiento.',
   'photos.badType': 'Solo valen fotos JPG o PNG.',
   'photos.tooBig': 'La foto no puede pasar de 10 MB.',
+  'progressPhotos.link': 'Fotos de progreso',
+  'progressPhotos.title': 'Fotos de progreso',
+  'progressPhotos.add': 'Subir foto',
+  'progressPhotos.alt': 'Foto de progreso del {date}',
+  'progressPhotos.empty': 'Todavía no tienes fotos de progreso. ¡Sube la primera y empieza a ver tu cambio!',
+  'errors.progressPhotos': 'No se han podido cargar las fotos de progreso',
+  'errors.progressPhotoUpload': 'No se ha podido subir la foto. Inténtalo de nuevo.',
   'errors.photos': 'No se han podido guardar las fotos. Inténtalo de nuevo.',
 
   'friendProfile.back': 'Volver a Amigos',

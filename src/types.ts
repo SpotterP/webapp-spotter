@@ -342,6 +342,15 @@ export type BodyMeasurement ={ _id: string; date: string } & Partial<Record<Meas
 // Quién ve una foto de un entrenamiento
 export type PhotoVisibility = 'ONLY_ME' | 'FRIENDS';
 
+/** Una foto de progreso. La imagen no tiene dirección pública: se pide con la sesión. */
+export interface ProgressPhoto {
+  _id: string;
+  contentType: string;
+  /** El día en que se subió (AAAA-MM-DD, en UTC). */
+  date: string;
+  createdAt?: string;
+}
+
 export interface SessionPhoto {
   _id: string;
   visibility: PhotoVisibility;

@@ -238,6 +238,13 @@ export const en: Record<MessageKey, string> = {
   'photos.max': 'You can add up to {n} photos per workout.',
   'photos.badType': 'Only JPG or PNG photos are allowed.',
   'photos.tooBig': 'The photo must be 10 MB or smaller.',
+  'progressPhotos.link': 'Progress photos',
+  'progressPhotos.title': 'Progress photos',
+  'progressPhotos.add': 'Upload photo',
+  'progressPhotos.alt': 'Progress photo from {date}',
+  'progressPhotos.empty': "You don't have any progress photos yet. Upload your first one and start seeing your change!",
+  'errors.progressPhotos': 'Could not load your progress photos',
+  'errors.progressPhotoUpload': "The photo couldn't be uploaded. Please try again.",
   'errors.photos': "Your photos couldn't be saved. Please try again.",
 
   'friendProfile.back': 'Back to Friends',
