@@ -290,6 +290,30 @@ export interface MealEstimateAudio {
   attribution: string;
 }
 
+/** Un alimento estimado a partir de una foto (POST /users/me/meals/estimate-photo). */
+export interface MealEstimatePhotoItem {
+  /** Franja del día que la IA le ha dado a este alimento. */
+  mealTime: MealTime;
+  food: Food;
+  grams: number;
+  calories: number;
+  estimateToken: string;
+  source: { name: string; dataType: string; foodId: number; url: string };
+}
+
+/** Respuesta de POST /users/me/meals/estimate-photo: lo que ha entendido la IA de la foto, los items y los totales. */
+export interface MealEstimatePhoto {
+  /** Lo que la IA ha entendido de la foto. */
+  description: string;
+  items: MealEstimatePhotoItem[];
+  /** Items ya agrupados por franja del día. */
+  byMeal: Partial<Record<MealTime, MealEstimatePhotoItem[]>>;
+  /** Calorías de cada franja y del día entero. */
+  totals: Record<MealTime | 'day', number>;
+  source: string;
+  attribution: string;
+}
+
 /** Una persona de la lista de amigos: su id, su nombre y su nombre de usuario (la API nunca manda el email). */
 export interface Friend {
   _id: string;

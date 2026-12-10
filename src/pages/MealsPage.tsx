@@ -4,7 +4,7 @@ import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import { MEAL_TIMES } from '../types';
-import type { DayMeals, Food, MealEstimateAudio, MealTime } from '../types';
+import type { DayMeals, Food, MealEstimateAudio, MealEstimatePhoto, MealTime } from '../types';
 import { goalStatus, groupByMealTime, mealCalories, parseGrams, todayLocal } from './mealsMath';
 import { MAX_BATCH_ITEMS, chunkIntoBatches, groupAudioByMealTime, pickAudioMime } from './mealsAudio';
 import './MealsPage.css';
@@ -17,6 +17,16 @@ function MicIcon() {
       <path d="M5 10a7 7 0 0 0 14 0" />
       <path d="M12 17v5" />
       <path d="M8 22h8" />
+    </svg>
+  );
+}
+
+// Icono de cámara, para el botón de elegir foto
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5l-2-3z" />
+      <circle cx="12" cy="13" r="3" />
     </svg>
   );
 }
@@ -63,6 +73,22 @@ export function MealsPage() {
   const audioChunksRef = useRef<Blob[]>([]);
   // Si se cancela mientras se para la grabación, el audio se tira y no se envía
   const audioAbortRef = useRef(false);
+
+  // Estimación por foto. Fases: idle (nada), sending (la IA está mirando la foto) y listo
+  // (la estimación ya se puede revisar y guardar)
+  const [photoPhase, setPhotoPhase] = useState<'idle' | 'sending' | 'ready'>('idle');
+  const [photoEstimate, setPhotoEstimate] = useState<MealEstimatePhoto | null>(null);
+  // Los items de la estimación, con la franja que el usuario pueda cambiarles
+  const [photoRows, setPhotoRows] = useState<MealEstimatePhoto['items']>([]);
+  // Los gramos que el usuario escribe para cada item (texto, porque puede borrarlos para editarlos)
+  const [photoGrams, setPhotoGrams] = useState<string[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  // La foto elegida y su vista previa (una URL temporal del Blob, que se libera al cambiarla o al salir)
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const photoPreviewRef = useRef<string | null>(null);
 
   const loadDay = useCallback(
     (forDate: string) =>
@@ -127,6 +153,15 @@ export function MealsPage() {
       streamRef.current = null;
       recorderRef.current = null;
       audioChunksRef.current = [];
+    },
+    [],
+  );
+
+  // Al salir de la página se libera la vista previa de la foto para no dejar el Blob abierto
+  useEffect(
+    () => () => {
+      if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+      photoPreviewRef.current = null;
     },
     [],
   );
@@ -336,6 +371,96 @@ export function MealsPage() {
     }
   }
 
+  // Al elegir una foto: se muestra su vista previa y se descarta cualquier estimación anterior
+  function onPhotoChange(event: SyntheticEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    // Se libera la vista previa anterior antes de crear la nueva
+    if (photoPreviewRef.current) {
+      URL.revokeObjectURL(photoPreviewRef.current);
+      photoPreviewRef.current = null;
+    }
+    setPhotoFile(file);
+    const preview = file ? URL.createObjectURL(file) : null;
+    photoPreviewRef.current = preview;
+    setPhotoPreview(preview);
+    // Con una foto nueva se tira la estimación anterior
+    setPhotoPhase('idle');
+    setPhotoEstimate(null);
+    setPhotoRows([]);
+    setPhotoGrams([]);
+    setPhotoError(null);
+    // Se vacía el input para poder volver a elegir la misma foto
+    event.currentTarget.value = '';
+  }
+
+  // Envía la foto elegida a la IA y muestra lo que ha entendido
+  async function onEstimatePhoto() {
+    if (!photoFile) return;
+    setPhotoPhase('sending');
+    setPhotoError(null);
+    setPhotoEstimate(null);
+    try {
+      const estimate = await api.estimateMealPhoto(photoFile);
+      setPhotoEstimate(estimate);
+      setPhotoRows(estimate.items);
+      setPhotoGrams(estimate.items.map((item) => String(item.grams)));
+      setPhotoPhase('ready');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 422) {
+        // La foto no se reconoce como comida: se puede probar con otra o apuntarla a mano
+        setPhotoError(t('meals.photoNotUnderstood'));
+      } else if (e instanceof ApiError && e.status === 503) {
+        setPhotoError(t('meals.photoServiceDown'));
+      } else {
+        setPhotoError(e instanceof ApiError ? e.message : t('meals.photoError'));
+      }
+      setPhotoPhase('idle');
+    }
+  }
+
+  // Tira la estimación por foto: no se guarda nada
+  function onPhotoCancel() {
+    setPhotoPhase('idle');
+    setPhotoEstimate(null);
+    setPhotoRows([]);
+    setPhotoGrams([]);
+    setPhotoError(null);
+  }
+
+  // Guarda la estimación por foto: una llamada por franja y, si una franja pasa de 8 items,
+  // en tandas de 8 (el límite de la API). Después se recarga el día
+  async function onSavePhotoEstimate() {
+    if (!photoEstimate) return;
+    const confirmedGrams = photoGrams.map(parseGrams);
+    if (confirmedGrams.some((value) => value === null)) {
+      setPhotoError(t('meals.gramsInvalid'));
+      return;
+    }
+    setPhotoSaving(true);
+    setPhotoError(null);
+    try {
+      const rows = photoRows.map((row, index) => ({ ...row, grams: confirmedGrams[index]! }));
+      for (const group of groupAudioByMealTime(rows)) {
+        for (const batch of chunkIntoBatches(group.items, MAX_BATCH_ITEMS)) {
+          await api.addEstimatedMeal({
+            items: batch.map(({ estimateToken, grams }) => ({ estimateToken, grams })),
+            date,
+            mealTime: group.time,
+          });
+        }
+      }
+      setPhotoPhase('idle');
+      setPhotoEstimate(null);
+      setPhotoRows([]);
+      setPhotoGrams([]);
+      await loadDay(date);
+    } catch (e) {
+      setPhotoError(e instanceof ApiError ? e.message : t('meals.photoError'));
+    } finally {
+      setPhotoSaving(false);
+    }
+  }
+
   return (
     <>
       <h1 className="display-lg">{t('meals.title')}</h1>
@@ -466,6 +591,113 @@ export function MealsPage() {
             </div>
           </div>
         )}
+        {/* Estimación por foto: se elige una foto (en el móvil también se puede hacer) y la IA
+            reconoce la comida; se puede revisar (gramos y franja de cada item) antes de guardar */}
+        <div className="meal-photo">
+          <h4 className="display-sm">{t('meals.photoTitle')}</h4>
+          <input
+            ref={photoInputRef}
+            id="meals-photo"
+            type="file"
+            accept="image/*"
+            className="meal-photo__input"
+            onChange={onPhotoChange}
+          />
+          {photoPreview && <img className="meal-photo__preview" src={photoPreview} alt={t('meals.photoPreviewAlt')} />}
+          <div className="meal-photo__actions">
+            <button
+              type="button"
+              className="button button--secondary meal-photo__pick"
+              onClick={() => photoInputRef.current?.click()}
+              disabled={photoPhase === 'sending'}
+            >
+              <CameraIcon /> {t('meals.photoPick')}
+            </button>
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => void onEstimatePhoto()}
+              disabled={!photoFile || photoPhase === 'sending'}
+            >
+              {photoPhase === 'sending' ? t('meals.photoSending') : t('meals.photoEstimate')}
+            </button>
+          </div>
+          {photoError && <p className="notice notice--error" role="alert">{photoError}</p>}
+          {photoPhase === 'ready' && photoEstimate && (
+            <div className="meal-audio__result" aria-live="polite">
+              <blockquote className="meal-audio__transcription">
+                <span className="meal-audio__label">{t('meals.photoDescription')}</span>
+                {photoEstimate.description}
+              </blockquote>
+              <p className="notice meal-audio__approx">{t('meals.photoApproximate')}</p>
+              {/* Los items agrupados por la franja elegida, con los gramos y la comida editables */}
+              {groupAudioByMealTime(photoRows).map((group) => {
+                const groupCalories = group.items.reduce((sum, item) => {
+                  const index = photoRows.indexOf(item);
+                  const itemGrams = parseGrams(photoGrams[index] ?? '') ?? item.grams;
+                  return sum + mealCalories(item.food.caloriesPer100g, itemGrams);
+                }, 0);
+                return (
+                  <section key={group.time} className="meal-audio__group" aria-labelledby={`meals-photo-group-${group.time}`}>
+                    <h4 id={`meals-photo-group-${group.time}`} className="display-sm">
+                      {t(`meals.time.${group.time}`)} <span className="muted body-sm">· {t('meals.kcal', { n: groupCalories })}</span>
+                    </h4>
+                    <ul className="meal-audio__items">
+                      {group.items.map((item) => {
+                        const index = photoRows.indexOf(item);
+                        const itemGrams = parseGrams(photoGrams[index] ?? '') ?? item.grams;
+                        return (
+                          <li key={item.estimateToken} className="meal-audio__item">
+                            <div className="meal-audio__item-main">
+                              <strong>{item.food.name}</strong>
+                              <span className="muted body-sm">{mealCalories(item.food.caloriesPer100g, itemGrams)} kcal</span>
+                            </div>
+                            {item.source && (
+                              <a className="meal-audio__source" href={item.source.url} target="_blank" rel="noreferrer">
+                                {item.source.name} ({item.source.dataType})
+                              </a>
+                            )}
+                            <div className="meal-audio__item-controls">
+                              <label className="field field--inline">
+                                <span>{t('meals.grams')}</span>
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={photoGrams[index] ?? ''}
+                                  onChange={(event) => { const value = event.target.value; setPhotoGrams((previous) => previous.map((grams, itemIndex) => itemIndex === index ? value : grams)); }}
+                                />
+                              </label>
+                              <label className="field field--inline">
+                                <span>{t('meals.photoChangeMeal')}</span>
+                                <select
+                                  value={item.mealTime}
+                                  onChange={(event) => { const changed = event.target.value as MealTime; setPhotoRows((previous) => previous.map((row, itemIndex) => itemIndex === index ? { ...row, mealTime: changed } : row)); }}
+                                >
+                                  {MEAL_TIMES.map((time) => <option key={time} value={time}>{t(`meals.time.${time}`)}</option>)}
+                                </select>
+                              </label>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                );
+              })}
+              <div className="meal-audio__totals">
+                <strong>{t('meals.total')}: {t('meals.kcal', { n: photoRows.reduce((sum, item, index) => sum + mealCalories(item.food.caloriesPer100g, parseGrams(photoGrams[index] ?? '') ?? item.grams), 0) })}</strong>
+              </div>
+              <div className="meal-audio__actions">
+                <button type="button" className="button button--primary" onClick={() => void onSavePhotoEstimate()} disabled={photoSaving}>
+                  {photoSaving ? t('meals.adding') : t('meals.aiSave')}
+                </button>
+                <button type="button" className="button button--secondary" onClick={onPhotoCancel} disabled={photoSaving}>
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
         {aiEstimate && (
           <div className="profile" aria-live="polite">
             <p><strong>{t('meals.aiSource')}</strong></p>
