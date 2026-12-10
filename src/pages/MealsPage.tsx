@@ -1,11 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import { MEAL_TIMES } from '../types';
-import type { DayMeals, Food, MealTime } from '../types';
+import type { DayMeals, Food, MealEstimateAudio, MealTime } from '../types';
 import { goalStatus, groupByMealTime, mealCalories, parseGrams, todayLocal } from './mealsMath';
+import { MAX_BATCH_ITEMS, chunkIntoBatches, groupAudioByMealTime, pickAudioMime } from './mealsAudio';
+import './MealsPage.css';
+
+// Icono de micro, para el botón de grabar
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10a7 7 0 0 0 14 0" />
+      <path d="M12 17v5" />
+      <path d="M8 22h8" />
+    </svg>
+  );
+}
 
 // Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
 export function MealsPage() {
@@ -33,6 +47,22 @@ export function MealsPage() {
   const [aiEstimate, setAiEstimate] = useState<Awaited<ReturnType<typeof api.estimateMeal>> | null>(null);
   const [aiGrams, setAiGrams] = useState<string[]>([]);
   const [estimating, setEstimating] = useState(false);
+
+  // Estimación por audio. Fases: idle (nada), grabando, enviando (la IA está escuchando) y listo
+  // (la estimación ya se puede revisar y guardar)
+  const [audioPhase, setAudioPhase] = useState<'idle' | 'recording' | 'sending' | 'ready'>('idle');
+  const [audioEstimate, setAudioEstimate] = useState<MealEstimateAudio | null>(null);
+  // Los items de la estimación, con la franja que el usuario pueda cambiarles
+  const [audioRows, setAudioRows] = useState<MealEstimateAudio['items']>([]);
+  // Los gramos que el usuario escribe para cada item (texto, porque puede borrarlos para editarlos)
+  const [audioGrams, setAudioGrams] = useState<string[]>([]);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [audioSaving, setAudioSaving] = useState(false);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  // Si se cancela mientras se para la grabación, el audio se tira y no se envía
+  const audioAbortRef = useRef(false);
 
   const loadDay = useCallback(
     (forDate: string) =>
@@ -85,6 +115,21 @@ export function MealsPage() {
       cancelled = true;
     };
   }, [search, t]);
+
+  // Al salir de la página se corta la grabación y se liberan las pistas del micro, para que el
+  // navegador no deje la luz de grabación encendida
+  useEffect(
+    () => () => {
+      audioAbortRef.current = true;
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      recorderRef.current = null;
+      audioChunksRef.current = [];
+    },
+    [],
+  );
 
   const grams = parseGrams(gramsText);
   // Lo que queda (o lo que se pasa) del objetivo con lo comido ese día
@@ -160,6 +205,137 @@ export function MealsPage() {
     }
   }
 
+  // Empieza a grabar: pide el micro y usa el primer formato que soporte el navegador.
+  // Si el permiso se deniega o no hay formato, se avisa y se puede apuntar la comida a mano.
+  async function onRecord() {
+    setAudioError(null);
+    setAudioEstimate(null);
+    setAudioRows([]);
+    setAudioGrams([]);
+    audioAbortRef.current = false;
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setAudioError(t('meals.audioMicDenied'));
+      return;
+    }
+    const mimeType = pickAudioMime((mime) => MediaRecorder.isTypeSupported(mime));
+    if (!mimeType) {
+      stream.getTracks().forEach((track) => track.stop());
+      setAudioError(t('meals.audioNoFormat'));
+      return;
+    }
+    const recorder = new MediaRecorder(stream, { mimeType });
+    audioChunksRef.current = [];
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) audioChunksRef.current.push(event.data);
+    };
+    recorder.onstop = () => {
+      // Al pararse el recorder se cortan las pistas del micro, se vaya a estimar o a cancelar
+      stream.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      recorderRef.current = null;
+      const blob = new Blob(audioChunksRef.current, { type: mimeType });
+      audioChunksRef.current = [];
+      if (audioAbortRef.current) {
+        // Cancelada: el audio se tira, no se envía ni se guarda
+        setAudioPhase('idle');
+        setAudioEstimate(null);
+        setAudioRows([]);
+        setAudioGrams([]);
+        return;
+      }
+      void sendAudio(blob);
+    };
+    streamRef.current = stream;
+    recorderRef.current = recorder;
+    recorder.start();
+    setAudioPhase('recording');
+  }
+
+  // Envia la grabación terminada a la IA y muestra lo que ha entendido
+  async function sendAudio(blob: Blob) {
+    setAudioPhase('sending');
+    try {
+      const estimate = await api.estimateMealAudio(blob);
+      setAudioEstimate(estimate);
+      setAudioRows(estimate.items);
+      setAudioGrams(estimate.items.map((item) => String(item.grams)));
+      setAudioPhase('ready');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 422) {
+        // Audio vacío o no entendido: se puede grabar otra vez o apuntarlo a mano
+        setAudioError(t('meals.audioNotUnderstood'));
+      } else if (e instanceof ApiError && e.status === 503) {
+        setAudioError(t('meals.audioServiceDown'));
+      } else {
+        setAudioError(e instanceof ApiError ? e.message : t('meals.audioError'));
+      }
+      setAudioPhase('idle');
+    }
+  }
+
+  // Para la grabación; al pararse el recorder se envía el audio a la IA
+  function onStopAndEstimate() {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+  }
+
+  // Tira la grabación (o la estimación ya hecha): no se envía ni se guarda, y se libera el micro
+  function onAudioCancel() {
+    audioAbortRef.current = true;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      // El onstop se encarga de tirar el audio y de resetear la fase
+      recorder.stop();
+      return;
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+    audioChunksRef.current = [];
+    setAudioPhase('idle');
+    setAudioEstimate(null);
+    setAudioRows([]);
+    setAudioGrams([]);
+    setAudioError(null);
+  }
+
+  // Guarda la estimación por audio: una llamada por franja y, si una franja pasa de 8 items,
+  // en tandas de 8 (el límite de la API). Después se recarga el día
+  async function onSaveAudioEstimate() {
+    if (!audioEstimate) return;
+    const confirmedGrams = audioGrams.map(parseGrams);
+    if (confirmedGrams.some((value) => value === null)) {
+      setAudioError(t('meals.gramsInvalid'));
+      return;
+    }
+    setAudioSaving(true);
+    setAudioError(null);
+    try {
+      const rows = audioRows.map((row, index) => ({ ...row, grams: confirmedGrams[index]! }));
+      for (const group of groupAudioByMealTime(rows)) {
+        for (const batch of chunkIntoBatches(group.items, MAX_BATCH_ITEMS)) {
+          await api.addEstimatedMeal({
+            items: batch.map(({ estimateToken, grams }) => ({ estimateToken, grams })),
+            date,
+            mealTime: group.time,
+          });
+        }
+      }
+      setAudioPhase('idle');
+      setAudioEstimate(null);
+      setAudioRows([]);
+      setAudioGrams([]);
+      await loadDay(date);
+    } catch (e) {
+      setAudioError(e instanceof ApiError ? e.message : t('meals.audioError'));
+    } finally {
+      setAudioSaving(false);
+    }
+  }
+
   return (
     <>
       <h1 className="display-lg">{t('meals.title')}</h1>
@@ -190,9 +366,106 @@ export function MealsPage() {
             onChange={(event) => { setAiDescription(event.target.value); setAiEstimate(null); }}
           />
         </div>
-        <button className="button button--secondary" type="submit" disabled={estimating || aiDescription.trim().length < 3}>
-          {estimating ? t('meals.aiSearching') : t('meals.aiEstimate')}
-        </button>
+        <div className="meal-ai-actions">
+          <button className="button button--secondary" type="submit" disabled={estimating || aiDescription.trim().length < 3}>
+            {estimating ? t('meals.aiSearching') : t('meals.aiEstimate')}
+          </button>
+          {/* El micro va en el hueco de la derecha: graba y estima por audio */}
+          <button
+            type="button"
+            className={`meal-ai-mic${audioPhase === 'recording' ? ' is-recording' : ''}`}
+            onClick={() => (audioPhase === 'recording' ? onStopAndEstimate() : void onRecord())}
+            disabled={audioPhase === 'sending'}
+            aria-label={audioPhase === 'recording' ? t('meals.audioStopEstimate') : t('meals.audioRecord')}
+            title={audioPhase === 'recording' ? t('meals.audioStopEstimate') : t('meals.audioRecord')}
+          >
+            <MicIcon />
+          </button>
+          {audioPhase === 'recording' && (
+            <button type="button" className="button button--secondary button--small" onClick={onAudioCancel}>
+              {t('common.cancel')}
+            </button>
+          )}
+        </div>
+        {audioPhase === 'recording' && (
+          <p className="meal-ai-status" role="status"><span className="meal-audio__dot" aria-hidden="true" /> {t('meals.audioRecording')}</p>
+        )}
+        {audioPhase === 'sending' && <p className="meal-ai-status" role="status">{t('meals.audioSending')}</p>}
+        {audioError && <p className="notice notice--error" role="alert">{audioError}</p>}
+        {audioPhase === 'ready' && audioEstimate && (
+          <div className="meal-audio__result" aria-live="polite">
+            <blockquote className="meal-audio__transcription">
+              <span className="meal-audio__label">{t('meals.audioTranscription')}</span>
+              {audioEstimate.transcription}
+            </blockquote>
+            <p className="notice meal-audio__approx">{t('meals.audioApproximate')}</p>
+            {/* Los items agrupados por la franja elegida, con los gramos y la comida editables */}
+            {groupAudioByMealTime(audioRows).map((group) => {
+              const groupCalories = group.items.reduce((sum, item) => {
+                const index = audioRows.indexOf(item);
+                const itemGrams = parseGrams(audioGrams[index] ?? '') ?? item.grams;
+                return sum + mealCalories(item.food.caloriesPer100g, itemGrams);
+              }, 0);
+              return (
+                <section key={group.time} className="meal-audio__group" aria-labelledby={`meals-audio-group-${group.time}`}>
+                  <h4 id={`meals-audio-group-${group.time}`} className="display-sm">
+                    {t(`meals.time.${group.time}`)} <span className="muted body-sm">· {t('meals.kcal', { n: groupCalories })}</span>
+                  </h4>
+                  <ul className="meal-audio__items">
+                    {group.items.map((item) => {
+                      const index = audioRows.indexOf(item);
+                      const itemGrams = parseGrams(audioGrams[index] ?? '') ?? item.grams;
+                      return (
+                        <li key={item.estimateToken} className="meal-audio__item">
+                          <div className="meal-audio__item-main">
+                            <strong>{item.food.name}</strong>
+                            <span className="muted body-sm">{mealCalories(item.food.caloriesPer100g, itemGrams)} kcal</span>
+                          </div>
+                          {item.source && (
+                            <a className="meal-audio__source" href={item.source.url} target="_blank" rel="noreferrer">
+                              {item.source.name} ({item.source.dataType})
+                            </a>
+                          )}
+                          <div className="meal-audio__item-controls">
+                            <label className="field field--inline">
+                              <span>{t('meals.grams')}</span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={audioGrams[index] ?? ''}
+                                onChange={(event) => { const value = event.target.value; setAudioGrams((previous) => previous.map((grams, itemIndex) => itemIndex === index ? value : grams)); }}
+                              />
+                            </label>
+                            <label className="field field--inline">
+                              <span>{t('meals.audioChangeMeal')}</span>
+                              <select
+                                value={item.mealTime}
+                                onChange={(event) => { const changed = event.target.value as MealTime; setAudioRows((previous) => previous.map((row, itemIndex) => itemIndex === index ? { ...row, mealTime: changed } : row)); }}
+                              >
+                                {MEAL_TIMES.map((time) => <option key={time} value={time}>{t(`meals.time.${time}`)}</option>)}
+                              </select>
+                            </label>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+            <div className="meal-audio__totals">
+              <strong>{t('meals.total')}: {t('meals.kcal', { n: audioRows.reduce((sum, item, index) => sum + mealCalories(item.food.caloriesPer100g, parseGrams(audioGrams[index] ?? '') ?? item.grams), 0) })}</strong>
+            </div>
+            <div className="meal-audio__actions">
+              <button type="button" className="button button--primary" onClick={() => void onSaveAudioEstimate()} disabled={audioSaving}>
+                {audioSaving ? t('meals.adding') : t('meals.aiSave')}
+              </button>
+              <button type="button" className="button button--secondary" onClick={onAudioCancel} disabled={audioSaving}>
+                {t('common.cancel')}
+              </button>
+            </div>
+          </div>
+        )}
         {aiEstimate && (
           <div className="profile" aria-live="polite">
             <p><strong>{t('meals.aiSource')}</strong></p>
@@ -222,6 +495,9 @@ export function MealsPage() {
         )}
         {formError && <p className="notice notice--error" role="alert">{formError}</p>}
       </form>
+
+      {/* Estimación por audio: se graba con el micro, la IA transcribe y estima, y se puede
+          revisar (gramos y franja de cada item) antes de guardar */}
       <p className="muted">{t('meals.aiOrCatalog')}</p>
       <div className="field">
         <label htmlFor="meals-search">{t('meals.search')}</label>
