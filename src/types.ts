@@ -403,3 +403,20 @@ export interface SessionPhoto {
   _id: string;
   visibility: PhotoVisibility;
 }
+
+// El rango de fuerza relativa de un grupo muscular (GET /users/me/progress/muscle-ranks).
+// `ready`: hay rango; `missing_body_weight`: falta apuntar el peso corporal; `missing_valid_sets`: faltan series válidas.
+// La fuerza relativa es el 1RM estimado entre el peso corporal; `nextRank.minimum` es la que hace falta para subir.
+export interface MuscleRank {
+  category: ExerciseCategory;
+  status: 'ready' | 'missing_body_weight' | 'missing_valid_sets';
+  bodyWeightKg: number | null;
+  relativeStrength: number | null;
+  rank: string | null;
+  nextRank: { name: string; minimum: number } | null;
+}
+
+export interface MuscleRanks {
+  bodyWeightKg: number | null;
+  muscles: MuscleRank[];
+}
