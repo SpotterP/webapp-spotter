@@ -109,8 +109,8 @@ export interface ProgressSummary {
     weight: number;
     date: string;
   }>;
-  /** Lo levantado cada semana (repeticiones × peso), de la más antigua a la más reciente. `weekStart` es el lunes (AAAA-MM-DD). */
-  weeks: Array<{ weekStart: string; volume: number }>;
+  /** Lo levantado (repeticiones × peso), los minutos y las repeticiones de cada semana, de la más antigua a la más reciente. Las semanas sin entrenar vienen con ceros. `weekStart` es el lunes (AAAA-MM-DD). */
+  weeks: Array<{ weekStart: string; volume: number; durationMinutes: number; repetitions: number }>;
 }
 
 /** El tipo de una serie: normal (por defecto), calentamiento, al fallo o dropset. */
