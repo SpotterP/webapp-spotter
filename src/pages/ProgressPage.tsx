@@ -5,6 +5,7 @@ import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
 import { BodyWeightCard } from '../components/BodyWeightCard';
 import { MeasurementsCard } from '../components/MeasurementsCard';
+import { MuscleRanksCard } from '../components/MuscleRanksCard';
 import { MusclesCard } from '../components/MusclesCard';
 import { ProgressSummaryCard } from '../components/ProgressSummaryCard';
 import { useI18n } from '../i18n';
@@ -129,6 +130,9 @@ export function ProgressPage() {
           {/* La figura del cuerpo, con dos pestañas: músculos trabajados en la semana o el mes, y recuperación por el
               tiempo desde su último entrenamiento. Se vuelven a pedir cuando cambia el progreso */}
           <MusclesCard refreshKey={progress} />
+
+          {/* El rango de fuerza de cada grupo muscular. Se vuelve a pedir cuando cambia el progreso */}
+          <MuscleRanksCard refreshKey={progress} />
 
           {/* Récords y evolución del ejercicio que se elija. Se vuelve a pedir cada vez que cambia el progreso */}
           {progress.exercises.length > 0 && (

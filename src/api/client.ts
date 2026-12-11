@@ -26,6 +26,7 @@ import type {
   MealTime,
   DayMeals,
   MuscleComparison,
+  MuscleRanks,
   PageInfo,
   PeriodMuscles,
   Progress,
@@ -224,6 +225,8 @@ export const api = {
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
   // La racha de días, el récord de cada ejercicio y lo levantado cada semana
   progressSummary: () => request<{ summary: ProgressSummary }>('/users/me/progress/summary'),
+  // El rango de fuerza relativa de cada grupo muscular
+  muscleRanks: () => request<{ ranks: MuscleRanks }>('/users/me/progress/muscle-ranks'),
   // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
   exerciseStats: (exerciseId: string) =>
     request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
