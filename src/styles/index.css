@@ -2068,3 +2068,47 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Barras por semana en el Perfil */
+.weekly {
+  justify-items: stretch;
+  margin-top: var(--space-6);
+  max-width: none;
+}
+.weekly__total {
+  margin: 0;
+}
+.weekly__detail {
+  margin: var(--space-3) 0 0;
+}
+.weekly__bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 180px;
+  margin: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.weekly__slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.weekly__bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--spot);
+  opacity: 0.55;
+}
+.weekly__slot.is-active .weekly__bar,
+.weekly__slot:hover .weekly__bar {
+  opacity: 1;
+}
+.weekly__slot:focus-visible {
+  outline: 2px solid var(--focus);
+}

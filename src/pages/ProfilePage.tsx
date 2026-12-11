@@ -9,6 +9,7 @@ import { EditProfileForm } from '../components/EditProfileForm';
 import { ExportDataForm } from '../components/ExportDataForm';
 import { ImportDataForm } from '../components/ImportDataForm';
 import { RecentWorkouts } from '../components/RecentWorkouts';
+import { WeeklyBarsCard } from '../components/WeeklyBarsCard';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
 
@@ -102,6 +103,9 @@ export function ProfilePage() {
           </button>
         </div>
       )}
+
+      {/* Horas y barras por semana */}
+      {user && <WeeklyBarsCard />}
 
       {/* Los últimos entrenamientos, con acceso a todos */}
       {user && <RecentWorkouts />}

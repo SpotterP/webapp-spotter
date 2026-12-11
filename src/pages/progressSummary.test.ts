@@ -11,8 +11,8 @@ const summary: ProgressSummary = {
   weeklyGoal: 3,
   records: [{ exercise: { _id: 'e1', name: 'Sentadilla' }, weight: 85, date: '2026-12-02T17:30:00.000Z' }],
   weeks: [
-    { weekStart: '2026-11-23', volume: 1800 },
-    { weekStart: '2026-11-30', volume: 2400 },
+    { weekStart: '2026-11-23', volume: 1800, durationMinutes: 120, repetitions: 80 },
+    { weekStart: '2026-11-30', volume: 2400, durationMinutes: 180, repetitions: 110 },
   ],
 };
 
