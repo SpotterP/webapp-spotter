@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -123,7 +124,10 @@ export function AppLayout() {
       </aside>
       <main className="shell__main page">
         <div className="shell__content">
-          <Outlet />
+          {/* El menú se queda en pantalla mientras se descarga la pantalla nueva */}
+          <Suspense fallback={<p className="muted">{t('common.loading')}</p>}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>
