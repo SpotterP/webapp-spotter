@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { RoutineHistory } from '../components/RoutineHistory';
 import { useI18n } from '../i18n';
 import type { Exercise } from '../types';
 import {
@@ -12,11 +14,12 @@ import {
   unrepresentableRows,
   unresolvedIds,
 } from './routineRows';
+import { canLinkSuperset, renumber, supersetLinks } from './supersets';
 import type { RoutineRow } from './routineRows';
 
 export function RoutineEditPage() {
   const { id } = useParams();
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
 
   const [name, setName] = useState('');
   const [rows, setRows] = useState<RoutineRow[]>([]);
@@ -82,11 +85,19 @@ export function RoutineEditPage() {
   function move(index: number, direction: -1 | 1) {
     const next = [...rows];
     [next[index], next[index + direction]] = [next[index + direction], next[index]];
-    changeRows(next);
+    changeRows(renumber(next));
   }
 
   function remove(index: number) {
-    changeRows(rows.filter((_, i) => i !== index));
+    changeRows(renumber(rows.filter((_, i) => i !== index)));
+  }
+
+  // Qué filas van unidas con la siguiente
+  const links = supersetLinks(rows.map((r) => r.supersetGroup));
+
+  // Une o separa un ejercicio del siguiente
+  function toggleSuperset(index: number) {
+    changeRows(renumber(rows, links.map((linked, i) => (i === index ? !linked : linked))));
   }
 
   async function onSave(event: SyntheticEvent<HTMLFormElement>) {
@@ -114,7 +125,7 @@ export function RoutineEditPage() {
 
   return (
     <>
-      <Link to="/rutinas" className="body-sm">
+      <Link to="/plan" className="body-sm">
         {t('edit.back')}
       </Link>
       <h1 className="display-lg">{t('edit.title')}</h1>
@@ -155,8 +166,10 @@ export function RoutineEditPage() {
                 key={row.exercise._id || `missing-${index}`}
                 className={`exercise-row${row.missing ? ' exercise-row--missing' : ''}`}
               >
+                {row.supersetGroup && <span className="superset-mark">🔗 {t('superset.label', { n: row.supersetGroup })}</span>}
                 <span className="exercise-row__name">
-                  {row.missing ? t('edit.missingName') : row.exercise.name}
+                  {!row.missing && <ExerciseMedia exercise={row.exercise} size="thumb" />}
+                  <span>{row.missing ? t('edit.missingName') : exerciseName(row.exercise)}</span>
                 </span>
                 <div className="field exercise-row__num">
                   <label htmlFor={`sets-${index}`}>{t('edit.sets')}</label>
@@ -188,7 +201,7 @@ export function RoutineEditPage() {
                     className="button button--secondary button--small"
                     onClick={() => move(index, -1)}
                     disabled={index === 0}
-                    aria-label={t('edit.moveUp', { name: row.exercise.name })}
+                    aria-label={t('edit.moveUp', { name: exerciseName(row.exercise) })}
                   >
                     ↑
                   </button>
@@ -197,7 +210,7 @@ export function RoutineEditPage() {
                     className="button button--secondary button--small"
                     onClick={() => move(index, 1)}
                     disabled={index === rows.length - 1}
-                    aria-label={t('edit.moveDown', { name: row.exercise.name })}
+                    aria-label={t('edit.moveDown', { name: exerciseName(row.exercise) })}
                   >
                     ↓
                   </button>
@@ -205,11 +218,16 @@ export function RoutineEditPage() {
                     type="button"
                     className="button button--secondary button--small"
                     onClick={() => remove(index)}
-                    aria-label={t('edit.removeAria', { name: row.exercise.name })}
+                    aria-label={t('edit.removeAria', { name: exerciseName(row.exercise) })}
                   >
                     {t('common.remove')}
                   </button>
                 </div>
+                {(links[index] || canLinkSuperset(links, index)) && (
+                  <button type="button" className="button button--secondary button--small superset-toggle" onClick={() => toggleSuperset(index)}>
+                    {t(links[index] ? 'superset.unlink' : 'superset.link')}
+                  </button>
+                )}
               </li>
             ))}
           </ol>
@@ -243,6 +261,9 @@ export function RoutineEditPage() {
           </div>
         </form>
       )}
+
+      {/* El historial de esta rutina: lo que levantó las veces anteriores */}
+      {loaded && id && <RoutineHistory workoutId={id} />}
 
       <ExercisePicker
         open={picking}

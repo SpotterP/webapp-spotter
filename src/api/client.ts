@@ -1,15 +1,40 @@
 import { API_URL } from '../config';
-import { loadSession, saveSession } from '../auth/session';
+import { loadSession, purgeLegacySession, saveSession } from '../auth/session';
 import { translate } from '../i18n';
+import type { ImportResult } from '../pages/importData';
 import type {
+  BodyMeasurement,
+  BodyWeight,
+  PhotoVisibility,
+  ProgressPhoto,
+  SessionPhoto,
+  SharedSession,
+  Measure,
+  ExerciseAchievements,
   Exercise,
   ExerciseCategory,
+  ExerciseStats,
+  Food,
+  FriendRef,
+  FriendSession,
+  FriendsData,
   LoginResponse,
+  Meal,
+  MealEstimate,
+  MealEstimateAudio,
+  MealEstimatePhoto,
+  MealTime,
+  DayMeals,
+  MuscleComparison,
+  MuscleRanks,
   PageInfo,
+  PeriodMuscles,
   Progress,
+  ProgressSummary,
   TrainingSession,
   User,
   Workout,
+  WorkoutTemplate,
 } from '../types';
 
 export class ApiError extends Error {
@@ -57,17 +82,34 @@ function toError(status: number, body: unknown): ApiError {
 
 async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set('Content-Type', 'application/json');
+  // Con FormData (subir un archivo) el navegador pone el Content-Type él solo
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  // El refresh token viaja en una cookie HttpOnly que solo se manda y se recibe en /auth
+  const credentials: RequestCredentials | undefined = path.startsWith('/auth/')
+    ? 'include'
+    : undefined;
   try {
-    return await fetch(`${API_URL}${path}`, { ...init, headers });
+    return await fetch(`${API_URL}${path}`, { ...init, headers, credentials });
   } catch {
     throw new ApiError(0, translate('errors.network'));
   }
 }
 
-async function publicRequest<T>(path: string, body: unknown): Promise<T> {
-  const response = await send(path, { method: 'POST', body: JSON.stringify(body) });
+async function publicRequest<T>(path: string, body?: unknown): Promise<T> {
+  const response = await send(path, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await parse(response);
+  if (!response.ok) throw toError(response.status, data);
+  return data as T;
+}
+
+// Lo único público de la API que se lee: un entrenamiento compartido con un enlace. Sin sesión, sin token y
+// sin intento de refresco: lo abre quien no tiene cuenta.
+async function publicGet<T>(path: string): Promise<T> {
+  const response = await send(path, { method: 'GET' });
   const data = await parse(response);
   if (!response.ok) throw toError(response.status, data);
   return data as T;
@@ -77,13 +119,11 @@ let refreshing: Promise<string> | null = null;
 
 function refreshToken(): Promise<string> {
   refreshing ??= (async () => {
-    const session = loadSession();
-    if (!session) throw new ApiError(401, translate('errors.noSession'));
     try {
-      const { token } = await publicRequest<{ token: string }>('/auth/refresh', {
-        refreshToken: session.refreshToken,
-      });
-      saveSession({ ...session, token });
+      // Sin cuerpo: el refresh token lo manda el navegador en la cookie
+      const { token } = await publicRequest<{ token: string }>('/auth/refresh');
+      const session = loadSession();
+      if (session) saveSession({ ...session, token });
       return token;
     } catch (error) {
       // Un 401/403 significa que la sesión ya no sirve: se borra para que la UI no siga
@@ -100,7 +140,27 @@ function refreshToken(): Promise<string> {
   return refreshing;
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+/**
+ * Recupera la sesión al abrir o recargar la web: el token de acceso no se guarda, así que
+ * se pide uno nuevo con la cookie y con él se carga el usuario. Si no hay cookie válida
+ * (o no hay red) se queda sin sesión y la web lleva al login; nunca lanza.
+ */
+export async function restoreSession(): Promise<void> {
+  purgeLegacySession();
+  try {
+    const token = await refreshToken();
+    const response = await send('/users/me', {}, token);
+    const data = await parse(response);
+    if (!response.ok) throw toError(response.status, data);
+    saveSession({ token, user: (data as { user: User }).user });
+  } catch {
+    saveSession(null);
+  }
+}
+
+// `file` es para las rutas que devuelven un archivo: si va bien se lee como Blob y no como JSON
+async function request<T>(path: string, init: RequestInit = {}, file = false): Promise<T> {
+  const read = (result: Response) => (file && result.ok ? result.blob() : parse(result));
   const session = loadSession();
   if (!session) {
     // Sin sesión guardada (otra pestaña la borró, o quedó inválida) hay que avisar a la
@@ -110,14 +170,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   let response = await send(path, init, session.token);
-  let data = await parse(response);
+  let data: unknown = await read(response);
 
   // Solo el token caducado se renueva. Cualquier otro 401 (sesión revocada, token
   // inválido o ausente) cae abajo, que borra la sesión y propaga el error.
   if (response.status === 401 && isTokenExpired(data)) {
     const token = await refreshToken();
     response = await send(path, init, token);
-    data = await parse(response);
+    data = await read(response);
   }
 
   if (!response.ok) {
@@ -132,22 +192,185 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
+  // Entrar con Google: se envía el ID token que da Google y devuelve la misma sesión que login
+  googleLogin: (input: { idToken: string }) =>
+    publicRequest<LoginResponse>('/auth/google', input),
+  // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
+  forgotPassword: (input: { email: string }) =>
+    publicRequest<null>('/auth/forgot-password', input),
+  // Elige la contraseña nueva con el token del correo. 400 si el token no vale, ya se usó o ha caducado
+  resetPassword: (input: { token: string; newPassword: string }) =>
+    publicRequest<null>('/auth/reset-password', input),
   // Cerrar sesión en el servidor sube el `tokenVersion` del usuario, así que deja de
   // servir tanto el access token como el refresh token. Sin esta llamada, el refresh
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
+  // Importa el archivo spotter-mis-datos.json (el de GET /users/me/export) a la cuenta. 422 con el motivo si no vale
+  importData: (file: Record<string, unknown>) =>
+    request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),
+  // Borra la cuenta tras comprobar la contraseña: 400 si no es correcta, 409 si es el único administrador
+  deleteAccount: (password: string) =>
+    request<void>('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  // Descarga todos los datos del usuario: JSON con todo o CSV con los entrenamientos
+  exportData: (format: 'json' | 'csv') => request<Blob>(`/users/me/export?format=${format}`, {}, true),
+  // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
+  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
+    request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
+  // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
+  // Si va bien, el servidor cierra todas las sesiones, también esta.
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<null>('/users/me/password', { method: 'PUT', body: JSON.stringify(input) }),
   myWorkouts: () => request<{ workouts: Workout[] }>('/users/me/workouts'),
   myProgress: () => request<{ progress: Progress }>('/users/me/progress'),
+  // La racha de días, el récord de cada ejercicio y lo levantado cada semana
+  progressSummary: () => request<{ summary: ProgressSummary }>('/users/me/progress/summary'),
+  // El rango de fuerza relativa de cada grupo muscular
+  muscleRanks: () => request<{ ranks: MuscleRanks }>('/users/me/progress/muscle-ranks'),
+  // Récords y evolución del usuario en un ejercicio. Si nunca lo ha hecho, todo a 0 y sin puntos
+  exerciseStats: (exerciseId: string) =>
+    request<{ stats: ExerciseStats }>(`/users/me/progress/exercises/${exerciseId}`),
+  // Los músculos trabajados entre `from` (incluido) y `to` (excluido). El periodo se calcula en la hora del navegador
+  muscles: (from: Date, to: Date) =>
+    request<{ muscles: PeriodMuscles }>(
+      `/users/me/progress/muscles?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
+    ),
   // 100 es el máximo que da la API en una página
   mySessions: () =>
     request<{ sessions: TrainingSession[]; pagination: PageInfo }>('/users/me/sessions?limit=100'),
+  mySessionsPage: (page: number, limit: number) =>
+    request<{ sessions: TrainingSession[]; pagination: PageInfo }>(`/users/me/sessions?page=${page}&limit=${limit}`),
+  // Compartir un entrenamiento con un enlace. Compartir dos veces da el mismo código; dejar de compartir
+  // responde 204 aunque no estuviera compartido
+  shareSession: (sessionId: string) =>
+    request<{ token: string; url: string }>(`/users/me/sessions/${sessionId}/share`, { method: 'POST' }),
+  unshareSession: (sessionId: string) =>
+    request<void>(`/users/me/sessions/${sessionId}/share`, { method: 'DELETE' }),
+  sharedSession: (token: string) =>
+    publicGet<{ session: SharedSession }>(`/shared/sessions/${encodeURIComponent(token)}`),
+  // Las fotos de un entrenamiento. No tienen dirección pública: se piden con la sesión
+  sessionPhotoImage: (sessionId: string, photoId: string) =>
+    request<Blob>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  addSessionPhoto: (sessionId: string, file: File, visibility: PhotoVisibility) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('visibility', visibility);
+    return request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos`, { method: 'POST', body: form });
+  },
+  // Las fotos de progreso: también privadas, la imagen se pide con la sesión
+  listProgressPhotos: () => request<{ photos: ProgressPhoto[] }>('/users/me/progress-photos'),
+  addProgressPhoto: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<{ photo: ProgressPhoto }>('/users/me/progress-photos', { method: 'POST', body: form });
+  },
+  deleteProgressPhoto: (photoId: string) =>
+    request<void>(`/users/me/progress-photos/${photoId}`, { method: 'DELETE' }),
+  progressPhotoImage: (photoId: string) => request<Blob>(`/users/me/progress-photos/${photoId}`, {}, true),
+  setPhotoVisibility: (sessionId: string, photoId: string, visibility: PhotoVisibility) =>
+    request<{ photo: SessionPhoto }>(`/users/me/sessions/${sessionId}/photos/${photoId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ visibility }),
+    }),
+  deleteSessionPhoto: (sessionId: string, photoId: string) =>
+    request<void>(`/users/me/sessions/${sessionId}/photos/${photoId}`, { method: 'DELETE' }),
+  // Las medidas del cuerpo
+  myMeasurements: () => request<{ bodyMeasurements: BodyMeasurement[] }>('/users/me/body-measurements'),
+  addMeasurement: (input: Partial<Record<Measure, number>> & { date: string }) =>
+    request<{ bodyMeasurement: BodyMeasurement }>('/users/me/body-measurements', { method: 'POST', body: JSON.stringify(input) }),
+  deleteMeasurement: (id: string) => request<void>(`/users/me/body-measurements/${id}`, { method: 'DELETE' }),
+  // El peso corporal: la lista va del más reciente al más viejo
+  myBodyWeights: () => request<{ bodyWeights: BodyWeight[] }>('/users/me/body-weights'),
+  addBodyWeight: (input: { weightKg: number; date: string }) =>
+    request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
+  deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
+  // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
+  myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
+  // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
+  trainedDays: (month: string) =>
+    request<{ days: string[] }>(`/users/me/sessions/days?month=${encodeURIComponent(month)}`),
+  // Busca alimentos del catálogo por nombre (sin mayúsculas ni tildes). Sin texto, da los primeros por orden alfabético
+  foods: (search: string, limit = 8) =>
+    request<{ foods: Food[]; pagination: PageInfo }>(
+      `/foods?${new URLSearchParams({ search, limit: String(limit) })}`,
+    ),
+  // Las comidas de un día (AAAA-MM-DD) con el total de calorías
+  myMeals: (date: string) => request<DayMeals>(`/users/me/meals?${new URLSearchParams({ date })}`),
+  // Estima por texto usando Gemma y referencias de USDA FoodData Central.
+  estimateMeal: (description: string) =>
+    request<MealEstimate>('/users/me/meals/estimate', { method: 'POST', body: JSON.stringify({ description }) }),
+  // Estima por audio: manda la grabación en multipart (campo `audio`). 422 si el audio está vacío o
+  // no se entiende, 429 si se pasa el límite y 503 si el servicio de estimación está caído.
+  // El Content-Type lo pone el navegador al mandar FormData (con el boundary del multipart).
+  estimateMealAudio: (file: Blob) => {
+    const form = new FormData();
+    // El nombre de fichero solo le da una pista del formato al servidor: webm si no lo sabemos
+    const extension = file.type.includes('mp4') ? 'mp4' : file.type.includes('ogg') ? 'ogg' : 'webm';
+    form.append('audio', file, `audio.${extension}`);
+    return request<MealEstimateAudio>('/users/me/meals/estimate-audio', { method: 'POST', body: form });
+  },
+  // Estima por foto: manda la imagen en multipart (campo `photo`). 422 si falta la foto, si el tipo no vale
+  // o si no se reconoce comida, 429 si se pasa el límite y 503 si el servicio de estimación está caído.
+  // La foto no se guarda en el servidor. El Content-Type lo pone el navegador al mandar FormData.
+  estimateMealPhoto: (file: Blob) => {
+    const form = new FormData();
+    // El nombre de fichero solo le da una pista del formato al servidor: jpeg, png o webp
+    const extension = file.type.includes('png') ? 'png' : file.type.includes('webp') ? 'webp' : 'jpg';
+    form.append('photo', file, `foto.${extension}`);
+    return request<MealEstimatePhoto>('/users/me/meals/estimate-photo', { method: 'POST', body: form });
+  },
+  // Guarda una propuesta devuelta por estimateMeal; los tokens temporales impiden alterar sus valores.
+  addEstimatedMeal: (input: { items: Array<{ estimateToken: string; grams: number }>; date: string; mealTime: MealTime }) =>
+    request<{ meals: Meal[]; totalCalories: number }>('/users/me/meals/batch', { method: 'POST', body: JSON.stringify(input) }),
+  // Apunta una comida: la API calcula las calorías. 404 si el alimento no existe, 422 si los gramos no valen
+  addMeal: (input: { food: string; grams: number; date: string; mealTime?: MealTime }) =>
+    request<{ meal: Meal }>('/users/me/meals', { method: 'POST', body: JSON.stringify(input) }),
+  deleteMeal: (mealId: string) => request<void>(`/users/me/meals/${mealId}`, { method: 'DELETE' }),
+  // Mis amigos y mis solicitudes pendientes (recibidas y enviadas)
+  myFriends: () => request<FriendsData>('/users/me/friends'),
+  // Envía una solicitud de amistad por email. 404 si no existe, 409 si ya la envió, 422 si es el suyo
+  sendFriendRequest: (username: string) =>
+    request<unknown>('/users/me/friends', { method: 'POST', body: JSON.stringify({ username }) }),
+  // Acepta una solicitud que me han enviado
+  acceptFriendRequest: (requestId: string) =>
+    request<unknown>(`/users/me/friends/${requestId}/accept`, { method: 'POST' }),
+  // Compara mis músculos con los de una amiga en los últimos días. 404 si no son amigas, 422 si los días no valen
+  // Cancelar (la que envié) o rechazar (la que recibí) una solicitud pendiente
+  deleteFriendRequest: (requestId: string) =>
+    request<void>(`/users/me/friends/requests/${requestId}`, { method: 'DELETE' }),
+
+  compareWithFriend: (friendId: string, days: number) =>
+    request<{ comparison: MuscleComparison }>(`/users/me/friends/${friendId}/compare?${new URLSearchParams({ days: String(days) })}`),
+  // Los entrenamientos de una amiga y sus fotos compartidas. 404 si ya no son amigas
+  friendSessions: (friendId: string, page: number, limit: number) =>
+    request<{ friend: FriendRef; sessions: FriendSession[]; pagination: PageInfo }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/sessions?page=${page}&limit=${limit}`,
+    ),
+  friendSession: (friendId: string, sessionId: string) =>
+    request<{ friend: FriendRef; session: FriendSession }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/sessions/${encodeURIComponent(sessionId)}`,
+    ),
+  friendPhotoImage: (friendId: string, sessionId: string, photoId: string) =>
+    request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  // Quita a una amiga (el id es el del usuario amigo)
+  removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
+  // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
+  mySession: (id: string) =>
+    request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
   createMyWorkout: (name: string) =>
     request<{ workout: Workout }>('/users/me/workouts', {
       method: 'POST',
       body: JSON.stringify({ name }),
     }),
+  // Las plantillas de rutina (full body, empuje...)
+  workoutTemplates: () => request<{ templates: WorkoutTemplate[] }>('/workout-templates'),
+  // Copia una plantilla a las rutinas del usuario: crea una rutina nueva suya, con "(2)" si ya tiene una con ese nombre
+  copyWorkoutTemplate: (id: string) =>
+    request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
+  workoutHistory: (id: string) =>
+    request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),
   exercise: (id: string) => request<{ exercise: Exercise }>(`/exercises/${id}`),
   updateMyWorkout: (
     id: string,
@@ -155,7 +378,8 @@ export const api = {
       name: string;
       description?: string;
       days?: string[];
-      exercises: Array<{ exercise: string; sets: number; reps: number }>;
+      // Si no se manda, la API deja los ejercicios como estaban
+      exercises?: Array<{ exercise: string; sets: number; reps: number; supersetGroup?: number }>;
     },
   ) =>
     request<{ workout: Workout }>(`/users/me/workouts/${id}`, {

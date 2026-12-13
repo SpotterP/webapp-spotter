@@ -1,0 +1,186 @@
+/* Estructura con menú lateral y contenido */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 232px;
+  height: 100vh;
+  padding: 24px 16px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Logo arriba, con más aire debajo */
+.sidebar__logo {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 20px;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Un enlace del menú: icono, texto y, al estar activo, fondo amarillo (píldora de 48px) */
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+
+.sidebar__link:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.sidebar__link.active {
+  background: var(--spot);
+  color: var(--on-spot);
+  font-weight: 700;
+}
+
+.sidebar__link:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.sidebar__link svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Empuja ajustes y la tarjeta de sesión hacia abajo */
+.sidebar__spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+/* Ajustes y el botón de tema, uno junto al otro, a la misma altura */
+.sidebar__bottom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sidebar__bottom .sidebar__link {
+  flex: 1;
+}
+
+/* Tarjeta de sesión al final del menú: avatar, nombre y cerrar sesión */
+.sidebar__card {
+  display: grid;
+  gap: var(--space-3);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.sidebar__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Avatar redondo con las iniciales del usuario */
+.sidebar__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--spot-tint);
+  color: var(--spot-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sidebar__card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.sidebar__logout {
+  width: 100%;
+}
+
+.shell .shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px var(--page-margin);
+}
+
+.shell__content {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+}
+
+/* En pantallas estrechas, el menú pasa a la parte de arriba y los enlaces van en fila */
+@media (max-width: 900px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    height: auto;
+    padding: var(--space-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar__logo {
+    padding: 4px 0;
+  }
+
+  .sidebar__nav {
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sidebar__spacer {
+    display: none;
+  }
+
+  .sidebar__bottom {
+    flex: 1;
+  }
+
+  .sidebar__card {
+    flex-basis: 100%;
+  }
+}

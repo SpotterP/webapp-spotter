@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
+import { ExerciseMedia } from './ExerciseMedia';
 import { EXERCISE_CATEGORIES } from '../types';
 import type { Exercise, ExerciseCategory, PageInfo } from '../types';
 
@@ -18,7 +19,7 @@ export function ExercisePicker({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { t } = useI18n();
+  const { t, exerciseName } = useI18n();
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<ExerciseCategory | ''>('');
@@ -26,6 +27,10 @@ export function ExercisePicker({
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
   const [pagination, setPagination] = useState<PageInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Ejercicio resaltado (foco o ratón) cuya ficha se enseña; por defecto el primero de la lista
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewed =
+    exercises?.find((ex) => ex._id === previewId) ?? exercises?.[0] ?? null;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -114,6 +119,12 @@ export function ExercisePicker({
       {!error && exercises && exercises.length === 0 && (
         <p className="empty">{t('picker.empty')}</p>
       )}
+      {previewed && (
+        <div className="picker__preview" aria-live="polite">
+          <ExerciseMedia key={previewed._id} exercise={previewed} size="large" />
+          <p className="picker__preview-name">{exerciseName(previewed)}</p>
+        </div>
+      )}
       {exercises && exercises.length > 0 && (
         <ul className="picker__list">
           {exercises.map((ex) => {
@@ -124,9 +135,11 @@ export function ExercisePicker({
                   type="button"
                   className="picker__item"
                   disabled={added}
+                  onMouseEnter={() => setPreviewId(ex._id)}
+                  onFocus={() => setPreviewId(ex._id)}
                   onClick={() => onPick(ex)}
                 >
-                  <span>{ex.name}</span>
+                  <span>{exerciseName(ex)}</span>
                   <span className="status">
                     {added
                       ? t('picker.added')
