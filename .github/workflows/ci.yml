@@ -55,7 +55,7 @@ jobs:
       - name: Image name and tags
         id: image
         env:
-          API_URL_LATEST: ${{ vars.VITE_API_URL_LATEST }}
+          API_URL_LATEST: ${{ vars.VITE_API_URL }}
           API_URL_DEV: ${{ vars.VITE_API_URL_DEV }}
         run: |
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
