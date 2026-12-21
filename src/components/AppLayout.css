@@ -86,6 +86,24 @@
   flex: 1;
 }
 
+/* Usuarios conectados ahora, con un punto verde */
+.sidebar__online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.sidebar__online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--success);
+}
+
 /* Tarjeta de sesión al final del menú: avatar, nombre y cerrar sesión */
 .sidebar__card {
   display: grid;

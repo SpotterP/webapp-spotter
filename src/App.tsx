@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { useI18n } from './i18n';
+import { initMatomo, trackPageView } from './matomo';
 
 // Cada pantalla se descarga solo cuando se abre, para que la primera carga pese menos.
 const AchievementsPage = lazy(() =>
@@ -60,6 +61,17 @@ const SharedSessionPage = lazy(() =>
 
 export function App() {
   const { t } = useI18n();
+  const location = useLocation();
+
+  useEffect(() => {
+    initMatomo();
+  }, []);
+
+  // Cada vez que cambia la ruta, se cuenta como una visita a esa pantalla
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname]);
+
   return (
     <Suspense fallback={<p className="muted">{t('common.loading')}</p>}>
       <Routes>

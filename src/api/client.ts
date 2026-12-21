@@ -206,6 +206,8 @@ export const api = {
   // token seguiría siendo válido días después de que el usuario crea que ha salido.
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ user: User }>('/users/me'),
+  // Cuántos usuarios hay conectados ahora (cuentas con actividad en los últimos minutos)
+  onlineUsers: () => request<{ online: number }>('/stats/online'),
   // Importa el archivo spotter-mis-datos.json (el de GET /users/me/export) a la cuenta. 422 con el motivo si no vale
   importData: (file: Record<string, unknown>) =>
     request<ImportResult>('/users/me/import', { method: 'POST', body: JSON.stringify(file) }),

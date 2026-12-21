@@ -17,6 +17,7 @@ export const ca: Record<MessageKey, string> = {
   'nav.calendar': 'Calendari',
   'nav.profile': 'Perfil',
   'nav.settings': 'Configuració',
+  'stats.online': 'Connectats ara: {count}',
 
   'calendar.title': 'Calendari',
   'calendar.intro': 'Les rutines que tens assignades a cada dia de la setmana.',

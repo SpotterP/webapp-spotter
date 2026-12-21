@@ -16,6 +16,7 @@ export const es = {
   'nav.calendar': 'Calendario',
   'nav.profile': 'Perfil',
   'nav.settings': 'Ajustes',
+  'stats.online': 'Conectados ahora: {count}',
 
   'calendar.title': 'Calendario',
   'calendar.intro': 'Las rutinas que tienes asignadas a cada día de la semana.',

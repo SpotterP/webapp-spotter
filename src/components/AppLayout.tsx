@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n';
 import type { MessageKey } from '../i18n';
 import { Logo } from './Logo';
+import { OnlineUsers } from './OnlineUsers';
 import { ThemeToggle } from './ThemeToggle';
 import './AppLayout.css';
 
@@ -99,6 +100,7 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="sidebar__spacer" />
+        <OnlineUsers />
         <div className="sidebar__bottom">
           <NavLink to="/ajustes" className="sidebar__link">
             <NavIcon name="sliders" />

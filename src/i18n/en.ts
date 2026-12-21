@@ -17,6 +17,7 @@ export const en: Record<MessageKey, string> = {
   'nav.calendar': 'Calendar',
   'nav.profile': 'Profile',
   'nav.settings': 'Settings',
+  'stats.online': 'Online now: {count}',
 
   'calendar.title': 'Calendar',
   'calendar.intro': 'The routines you have assigned to each day of the week.',
