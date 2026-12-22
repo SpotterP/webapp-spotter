@@ -11,6 +11,7 @@ interface AuthValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   googleLogin: (idToken: string) => Promise<void>;
+  keycloakLogin: (accessToken: string) => Promise<void>;
   logout: () => Promise<void>;
   // Cambia el usuario guardado en la sesión (por ejemplo, tras editar el perfil)
   updateUser: (user: User) => void;
@@ -48,6 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession({ token, user });
   }, []);
 
+  const keycloakLogin = useCallback(async (accessToken: string) => {
+    const { token, user } = await api.keycloakLogin({ accessToken });
+    saveSession({ token, user });
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       // Avisar al servidor invalida los tokens: sin esto, el refresh token seguiría
@@ -79,11 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       googleLogin,
+      keycloakLogin,
       logout,
       updateUser,
       forgetSession,
     }),
-    [session, loading, login, googleLogin, logout, updateUser, forgetSession],
+    [session, loading, login, googleLogin, keycloakLogin, logout, updateUser, forgetSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
