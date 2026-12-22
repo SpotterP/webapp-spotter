@@ -22,6 +22,7 @@ npm-debug.log*
 # Documentación: solo los .md del seminario
 *.md
 !README.md
+!IA_LOG.md
 !GUIA.md
 !EJERCICIO.md
 !CAMBIOS_MIGRACION.md
