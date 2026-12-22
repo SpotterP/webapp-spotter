@@ -4,6 +4,10 @@ dist
 *.local
 *.tsbuildinfo
 
+# Resultados de Playwright
+test-results
+playwright-report
+
 # Logs
 logs
 *.log
