@@ -5,9 +5,9 @@ name: CI
 # Al publicar una nueva :dev o :latest, GHCR mueve esa etiqueta a la versión nueva y la anterior conserva su :sha-<corto>.
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, minim2_moha]
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, minim2_moha]
 
 # En pull requests se cancelan runs viejos del mismo ref; en pushes a dev/main se encolan
 # para no cortar publicaciones y asegurar que :dev / :latest queden en el último commit.
@@ -36,11 +36,40 @@ jobs:
       - run: npm run test
       - run: npm run build
 
+  # Abre la web en un navegador y la prueba con el backend de verdad
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # El backend, en la carpeta backend
+      - uses: actions/checkout@v4
+        with:
+          repository: SpotterP/backend-spotter
+          ref: dev
+          path: backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          BACKEND_DIR: backend
+
   image:
     name: Build and push image
     # La imagen solo se publica en push a main (:latest) o dev (:dev), nunca en pull requests.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    needs: verify
+    # Si falla verify o e2e, la imagen no se publica
+    needs: [verify, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
