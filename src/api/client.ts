@@ -18,6 +18,10 @@ import type {
   FriendRef,
   FriendSession,
   FriendsData,
+  Group,
+  GroupMessage,
+  GroupsData,
+  GroupStats,
   LoginResponse,
   Meal,
   MealEstimate,
@@ -354,6 +358,34 @@ export const api = {
     request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
+
+  // Entrenamientos en grupo
+  myGroups: () => request<GroupsData>('/users/me/groups'),
+
+  createGroup: (name: string, date?: string, workout?: string) =>
+    request<{ group: Group }>('/users/me/groups', { method: 'POST', body: JSON.stringify({ name, date, workout }) }),
+
+  group: (groupId: string) => request<{ group: Group }>(`/users/me/groups/${groupId}`),
+
+  deleteGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}`, { method: 'DELETE' }),
+
+  inviteToGroup: (groupId: string, username: string) =>
+    request<unknown>(`/users/me/groups/${groupId}/invitations`, { method: 'POST', body: JSON.stringify({ username }) }),
+
+  acceptGroup: (groupId: string) => request<unknown>(`/users/me/groups/${groupId}/accept`, { method: 'POST' }),
+
+  rejectGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}/invitations`, { method: 'DELETE' }),
+
+  removeGroupMember: (groupId: string, memberId: string) =>
+    request<void>(`/users/me/groups/${groupId}/members/${memberId}`, { method: 'DELETE' }),
+
+  groupMessages: (groupId: string) => request<{ messages: GroupMessage[] }>(`/users/me/groups/${groupId}/messages`),
+
+  sendGroupMessage: (groupId: string, text: string) =>
+    request<{ message: GroupMessage }>(`/users/me/groups/${groupId}/messages`, { method: 'POST', body: JSON.stringify({ text }) }),
+
+  groupStats: (groupId: string, days: number) =>
+    request<{ stats: GroupStats }>(`/users/me/groups/${groupId}/stats?days=${days}`),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
   mySession: (id: string) =>
     request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),

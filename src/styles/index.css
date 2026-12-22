@@ -2112,3 +2112,32 @@ a {
 .weekly__slot:focus-visible {
   outline: 2px solid var(--focus);
 }
+
+/* Chat de los entrenamientos en grupo */
+.group-chat__list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.group-chat__list li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.group-chat__list p {
+  margin: 2px 0 0;
+}
+
+.group-chat__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-chat__field {
+  flex: 1;
+  margin: 0;
+}

@@ -76,6 +76,7 @@ const LINKS: { to: string; key: MessageKey; icon: IconName }[] = [
   { to: '/progreso', key: 'nav.progress', icon: 'chart' },
   { to: '/comidas', key: 'nav.meals', icon: 'meals' },
   { to: '/amigos', key: 'nav.friends', icon: 'friends' },
+  { to: '/grupos', key: 'nav.groups', icon: 'friends' },
   { to: '/perfil', key: 'nav.profile', icon: 'profile' },
 ];
 

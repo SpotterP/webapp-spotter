@@ -420,3 +420,44 @@ export interface MuscleRanks {
   bodyWeightKg: number | null;
   muscles: MuscleRank[];
 }
+
+/** Un entrenamiento en grupo. En la lista el propietario viene con su nombre; en el detalle también los miembros e invitados. */
+export interface Group {
+  _id: string;
+  name: string;
+  date?: string;
+  /** La rutina del grupo (opcional). En el detalle viene con el nombre de cada ejercicio. */
+  workout?: GroupWorkout | null;
+  owner: Friend;
+  members: Friend[];
+  invited: Friend[];
+}
+
+/** respuesta de GET /users/me/groups (grupos e invitaciones) */
+export interface GroupsData {
+  groups: Group[];
+  invitations: Group[];
+}
+
+/** mensaje del chat del grupo */
+export interface GroupMessage {
+  _id: string;
+  group: string;
+  author: Friend;
+  text: string;
+  createdAt: string;
+}
+
+/** Las gráficas del grupo: el volumen de cada músculo sumando a todos y el total de cada miembro. */
+export interface GroupStats {
+  days: number;
+  muscles: { category: ExerciseCategory; volume: number }[];
+  members: { _id: string; name: string; volume: number }[];
+}
+
+/** La rutina que hace el grupo: su nombre y sus ejercicios con las series y repeticiones. */
+export interface GroupWorkout {
+  _id: string;
+  name: string;
+  exercises: { exercise: { _id: string; name: string } | null; sets: number; reps: number }[];
+}

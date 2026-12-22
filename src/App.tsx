@@ -26,6 +26,10 @@ const FriendSessionPage = lazy(() =>
 const FriendsPage = lazy(() =>
   import('./pages/FriendsPage').then((m) => ({ default: m.FriendsPage })),
 );
+const GroupsPage = lazy(() =>
+  import('./pages/GroupsPage').then((m) => ({ default: m.GroupsPage })),
+);
+const GroupPage = lazy(() => import('./pages/GroupPage').then((m) => ({ default: m.GroupPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const MealsPage = lazy(() => import('./pages/MealsPage').then((m) => ({ default: m.MealsPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -84,6 +88,8 @@ export function App() {
             <Route path="/amigos/:friendId/comparar" element={<ComparePage />} />
             <Route path="/amigos/:friendId" element={<FriendProfilePage />} />
             <Route path="/amigos/:friendId/entrenos/:sessionId" element={<FriendSessionPage />} />
+            <Route path="/grupos" element={<GroupsPage />} />
+            <Route path="/grupos/:groupId" element={<GroupPage />} />
             <Route path="/progreso" element={<ProgressPage />} />
             <Route path="/logros" element={<AchievementsPage />} />
             <Route path="/progreso/fotos" element={<ProgressPhotosPage />} />
