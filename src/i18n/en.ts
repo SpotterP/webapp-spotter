@@ -62,6 +62,9 @@ export const en: Record<MessageKey, string> = {
   'errors.login': 'Could not log in',
   'errors.google': 'Could not log in with Google',
   'errors.googleScript': 'Could not load Google. Please try again.',
+  'errors.keycloak': 'Could not log in with Keycloak',
+  'errors.keycloakCancelled': 'You cancelled the Keycloak login',
+  'errors.keycloakInsecure': 'To log in with Keycloak the site must be opened over HTTPS',
   'errors.register': 'Could not create the account',
   'errors.loadProfile': 'Could not load the profile',
   'errors.saveProfile': 'Could not save the profile changes',
@@ -104,6 +107,7 @@ export const en: Record<MessageKey, string> = {
   'login.toRegister': 'Sign up',
   'login.forgot': 'Forgot your password?',
   'login.or': 'or',
+  'login.keycloak': 'Log in with Keycloak',
 
   'forgot.title': 'Recover your password',
   'forgot.intro': 'Enter your email and we will send you a link to choose a new password.',

@@ -61,6 +61,9 @@ export const es = {
   'errors.login': 'No se ha podido iniciar sesión',
   'errors.google': 'No se ha podido entrar con Google',
   'errors.googleScript': 'No se ha podido cargar Google. Prueba otra vez.',
+  'errors.keycloak': 'No se ha podido entrar con Keycloak',
+  'errors.keycloakCancelled': 'Has cancelado el acceso con Keycloak',
+  'errors.keycloakInsecure': 'Para entrar con Keycloak la web tiene que abrirse con HTTPS',
   'errors.register': 'No se ha podido crear la cuenta',
   'errors.loadProfile': 'No se ha podido cargar el perfil',
   'errors.saveProfile': 'No se han podido guardar los cambios del perfil',
@@ -103,6 +106,7 @@ export const es = {
   'login.toRegister': 'Regístrate',
   'login.forgot': '¿Has olvidado la contraseña?',
   'login.or': 'o',
+  'login.keycloak': 'Entrar con Keycloak',
 
   'forgot.title': 'Recupera tu contraseña',
   'forgot.intro': 'Escribe tu email y te enviaremos un enlace para elegir una contraseña nueva.',

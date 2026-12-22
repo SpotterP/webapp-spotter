@@ -62,6 +62,9 @@ export const ca: Record<MessageKey, string> = {
   'errors.login': "No s'ha pogut iniciar la sessió",
   'errors.google': "No s'ha pogut entrar amb Google",
   'errors.googleScript': "No s'ha pogut carregar Google. Torna-ho a provar.",
+  'errors.keycloak': "No s'ha pogut entrar amb Keycloak",
+  'errors.keycloakCancelled': "Has cancel·lat l'accés amb Keycloak",
+  'errors.keycloakInsecure': "Per entrar amb Keycloak el web s'ha d'obrir amb HTTPS",
   'errors.register': "No s'ha pogut crear el compte",
   'errors.loadProfile': "No s'ha pogut carregar el perfil",
   'errors.saveProfile': "No s'han pogut desar els canvis del perfil",
@@ -104,6 +107,7 @@ export const ca: Record<MessageKey, string> = {
   'login.toRegister': "Registra't",
   'login.forgot': 'Has oblidat la contrasenya?',
   'login.or': 'o',
+  'login.keycloak': 'Entra amb Keycloak',
 
   'forgot.title': 'Recupera la contrasenya',
   'forgot.intro': "Escriu el teu correu electrònic i t'enviarem un enllaç per triar una contrasenya nova.",

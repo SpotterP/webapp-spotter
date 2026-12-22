@@ -3,9 +3,16 @@ import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import {
+  finishKeycloakLogin,
+  isKeycloakCallback,
+  KeycloakError,
+  startKeycloakLogin,
+} from '../auth/keycloak';
 import { clearLoginNotice, readLoginNotice } from '../auth/loginNotice';
 import { AuthShell } from '../components/AuthShell';
 import { GoogleSection } from '../components/GoogleSection';
+import { KeycloakSection } from '../components/KeycloakSection';
 import { useI18n } from '../i18n';
 
 interface LocationState {
@@ -14,10 +21,12 @@ interface LocationState {
 }
 
 export function LoginPage() {
-  const { login, googleLogin } = useAuth();
+  const { login, googleLogin, keycloakLogin } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
-  const state = (useLocation().state ?? {}) as LocationState;
+  const location = useLocation();
+  const state = (location.state ?? {}) as LocationState;
+  const [callback] = useState(() => (isKeycloakCallback(location.search) ? location.search : null));
 
   // Aviso pendiente (por ejemplo, tras cambiar la contraseña). Se lee al abrir y se borra enseguida:
   // se enseña solo una vez, y no vuelve si se recarga la página
@@ -29,7 +38,43 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(callback !== null);
+
+  // Marta vuelve de Keycloak: se limpia la dirección y se abre la sesión de Spotter
+  useEffect(() => {
+    if (!callback) return;
+    let active = true;
+    navigate('/login', { replace: true });
+    finishKeycloakLogin(callback)
+      .then(async ({ accessToken, from }) => {
+        // StrictMode monta, desmonta y vuelve a montar: solo la segunda pide la sesión
+        if (!active) return;
+        await keycloakLogin(accessToken);
+        // Al abrirse la sesión esta pantalla ya se habrá cerrado: se navega igualmente
+        navigate(from && from !== '/login' ? from : '/inicio', { replace: true });
+      })
+      .catch((e: unknown) => {
+        if (!active) return;
+        setError(keycloakMessage(e));
+        setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callback]);
+
+  function keycloakMessage(e: unknown) {
+    if (e instanceof ApiError) return e.message;
+    if (e instanceof KeycloakError && e.reason === 'cancelled') return t('errors.keycloakCancelled');
+    if (e instanceof KeycloakError && e.reason === 'insecure') return t('errors.keycloakInsecure');
+    return t('errors.keycloak');
+  }
+
+  function onKeycloak() {
+    setError(null);
+    startKeycloakLogin(state.from).catch((e: unknown) => setError(keycloakMessage(e)));
+  }
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,6 +152,7 @@ export function LoginPage() {
         </button>
       </form>
       <GoogleSection onCredential={onGoogle} onLoadError={() => setError(t('errors.googleScript'))} />
+      <KeycloakSection disabled={busy} onStart={onKeycloak} />
       <p className="auth__alt body-sm muted">
         <Link to="/olvide-contrasena">{t('login.forgot')}</Link>
       </p>
