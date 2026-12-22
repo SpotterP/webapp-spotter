@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+// Los recorridos de Marta por la web
+
+const API = 'http://localhost:1338';
+// Distintos cada vez, para que no choquen con los de otra ejecución
+const EMAIL = `marta${Date.now()}@example.com`;
+const EXERCISE = `Sentadilla ${Date.now()}`;
+const PASSWORD = 'seminari7-test';
+
+async function login(page: Page, password: string) {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(EMAIL);
+  await page.getByLabel('Contraseña').fill(password);
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+}
+
+// Antes de los tests: Marta tiene una cuenta y un entrenamiento guardado
+test.beforeAll(async ({ request }) => {
+  await request.post(`${API}/auth/register`, {
+    data: { name: 'Marta', email: EMAIL, password: PASSWORD },
+  });
+  const loginResponse = await request.post(`${API}/auth/login`, {
+    data: { email: EMAIL, password: PASSWORD },
+  });
+  const { token } = await loginResponse.json();
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const exerciseResponse = await request.post(`${API}/users/me/exercises`, {
+    headers,
+    data: { name: EXERCISE, category: 'LEGS' },
+  });
+  const { exercise } = await exerciseResponse.json();
+
+  const sessionResponse = await request.post(`${API}/users/me/sessions`, {
+    headers,
+    data: {
+      startedAt: '2026-11-17T18:00:00.000Z',
+      finishedAt: '2026-11-17T19:00:00.000Z',
+      exercises: [{ exercise: exercise._id, sets: [{ reps: 10, weight: 60 }] }],
+    },
+  });
+  expect(sessionResponse.status()).toBe(201);
+});
+
+test('Marta entra y ve su inicio', async ({ page }) => {
+  await login(page, PASSWORD);
+
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+});
+
+test('con la contraseña equivocada ve un error', async ({ page }) => {
+  await login(page, 'no-es-esta');
+
+  await expect(page.getByRole('alert')).toHaveText('Email o contraseña incorrectos');
+  await expect(page).toHaveURL('/login');
+});
+
+test('Marta encuentra su entrenamiento', async ({ page }) => {
+  await login(page, PASSWORD);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+
+  await page.goto('/perfil/entrenos');
+  await page.getByRole('link', { name: 'Entrenamiento libre' }).click();
+
+  await expect(page.getByRole('table', { name: EXERCISE })).toContainText('60 kg');
+});
+
+test('sin iniciar sesión no se ve el progreso', async ({ page }) => {
+  await page.goto('/progreso');
+
+  await expect(page).toHaveURL('/login');
+});
