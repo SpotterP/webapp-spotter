@@ -9,7 +9,7 @@ Ejercicio: implementar tests end-to-end y tests de contrato, e integrar su ejecu
 
 ## Qué he implementado
 
-- **Tests end-to-end con Playwright** (`e2e/`): abren la web en un navegador y usan el backend real. Prueban entrar, la contraseña incorrecta, ver un entrenamiento y el acceso sin sesión. Se ejecutan con `npm run test:e2e`.
+- **Tests end-to-end con Playwright** (`e2e/`): abren la web en un navegador y usan el backend real. Prueban el registro, entrar, la contraseña incorrecta, crear una rutina, ver un entrenamiento y el acceso sin sesión. Se ejecutan con `npm run test:e2e`.
 - **CI/CD**: un job nuevo descarga el backend y ejecuta estos tests. Si falla, la imagen de Docker no se publica.
 
 Los tests de contrato están en el [backend](https://github.com/SpotterP/backend-spotter/tree/minim2_moha).

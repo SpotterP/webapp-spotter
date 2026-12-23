@@ -9,9 +9,9 @@ const EMAIL = `marta${Date.now()}@example.com`;
 const EXERCISE = `Sentadilla ${Date.now()}`;
 const PASSWORD = 'seminari7-test';
 
-async function login(page: Page, password: string) {
+async function login(page: Page, password: string, email = EMAIL) {
   await page.goto('/login');
-  await page.getByLabel('Email').fill(EMAIL);
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Contraseña').fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
@@ -65,6 +65,34 @@ test('Marta encuentra su entrenamiento', async ({ page }) => {
   await page.getByRole('link', { name: 'Entrenamiento libre' }).click();
 
   await expect(page.getByRole('table', { name: EXERCISE })).toContainText('60 kg');
+});
+
+test('Marta se registra y entra', async ({ page }) => {
+  const email = `nueva${Date.now()}@example.com`;
+
+  await page.goto('/registro');
+  await page.getByLabel('Nombre').fill('Marta');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repite la contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page).toHaveURL('/login');
+
+  await login(page, PASSWORD, email);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+});
+
+test('Marta crea una rutina y la ve en su lista', async ({ page }) => {
+  await login(page, PASSWORD);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+
+  await page.goto('/plan');
+  await page.getByLabel('Nueva rutina').fill('Pierna');
+  await page.getByRole('button', { name: 'Crear rutina' }).click();
+  await expect(page).toHaveURL(/\/rutinas\/.+/);
+
+  await page.goto('/plan');
+  await expect(page.getByRole('link', { name: 'Editar Pierna' })).toBeVisible();
 });
 
 test('sin iniciar sesión no se ve el progreso', async ({ page }) => {
