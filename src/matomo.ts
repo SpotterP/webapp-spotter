@@ -20,9 +20,13 @@ export function initMatomo() {
   document.head.appendChild(script);
 }
 
+// Última pantalla avisada, para no contarla dos veces (en desarrollo React repite los efectos)
+let lastPath = '';
+
 // La web es una SPA: hay que avisar a Matomo cada vez que cambia la pantalla.
 export function trackPageView(path: string) {
-  if (!window._paq) return;
+  if (!window._paq || path === lastPath) return;
+  lastPath = path;
   window._paq.push(['setCustomUrl', window.location.origin + path]);
   window._paq.push(['setDocumentTitle', document.title]);
   window._paq.push(['trackPageView']);
