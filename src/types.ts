@@ -1,5 +1,16 @@
 export type UserRole = 'ADMIN' | 'USER';
 
+// Estado de la conexión con Strava (GET y POST /users/me/strava). Nunca trae tokens.
+// Conectada: athleteId y athleteName. Desconectada: clientId para pedir la autorización.
+export interface StravaStatus {
+  connected: boolean;
+  configured: boolean;
+  clientId?: string;
+  authorizeUrl?: string;
+  athleteId?: string;
+  athleteName?: string;
+}
+
 export interface User {
   _id: string;
   name: string;
