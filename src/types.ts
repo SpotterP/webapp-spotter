@@ -229,11 +229,15 @@ export interface WorkoutTemplate {
 export const MEAL_TIMES = ['desayuno', 'comida', 'cena', 'snack'] as const;
 export type MealTime = (typeof MEAL_TIMES)[number];
 
-/** Un alimento del catálogo (GET /foods), con sus calorías por cada 100 g. */
+/** Un alimento del catálogo (GET /foods), con sus calorías y sus macros por cada 100 g. */
 export interface Food {
   _id: string;
   name: string;
   caloriesPer100g: number;
+  /** Gramos de proteína, hidratos y grasa por cada 100 g. Faltan en el catálogo antiguo (solo calorías). */
+  proteinPer100g?: number;
+  carbsPer100g?: number;
+  fatPer100g?: number;
 }
 
 /** Una comida que el usuario ha apuntado (POST y GET /users/me/meals). */
@@ -246,6 +250,10 @@ export interface Meal {
   date: string;
   /** Calorías ya calculadas por la API. */
   calories: number;
+  /** Gramos de proteína, hidratos y grasa ya calculados. Faltan en las comidas apuntadas antes de que existieran. */
+  protein?: number;
+  carbs?: number;
+  fat?: number;
   /** Franja del día. Las comidas apuntadas antes de que existieran las franjas pueden no traerla: cuentan como snack. */
   mealTime?: MealTime;
   source?: string;
@@ -348,11 +356,15 @@ export interface MuscleComparison {
   muscles: MuscleVolume[];
 }
 
-/** Las comidas de un día con el total de calorías. */
+/** Las comidas de un día con sus totales. */
 export interface DayMeals {
   date: string;
   meals: Meal[];
   totalCalories: number;
+  /** Totales del día. Pueden faltar si la API es anterior a los macros: entonces se suman las comidas. */
+  totalProtein?: number;
+  totalCarbs?: number;
+  totalFat?: number;
 }
 
 // Un grupo muscular trabajado en un periodo (GET /users/me/progress/muscles): sus series, su volumen
