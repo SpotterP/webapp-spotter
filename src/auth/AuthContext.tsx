@@ -10,7 +10,7 @@ interface AuthValue {
   // true mientras se recupera la sesión con la cookie al abrir o recargar la web
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  googleLogin: (idToken: string) => Promise<void>;
+  keycloakLogin: (accessToken: string) => Promise<void>;
   logout: () => Promise<void>;
   // Cambia el usuario guardado en la sesión (por ejemplo, tras editar el perfil)
   updateUser: (user: User) => void;
@@ -43,8 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession({ token, user });
   }, []);
 
-  const googleLogin = useCallback(async (idToken: string) => {
-    const { token, user } = await api.googleLogin({ idToken });
+  const keycloakLogin = useCallback(async (accessToken: string) => {
+    const { token, user } = await api.keycloakLogin({ accessToken });
     saveSession({ token, user });
   }, []);
 
@@ -78,12 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       loading,
       login,
-      googleLogin,
+      keycloakLogin,
       logout,
       updateUser,
       forgetSession,
     }),
-    [session, loading, login, googleLogin, logout, updateUser, forgetSession],
+    [session, loading, login, keycloakLogin, logout, updateUser, forgetSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

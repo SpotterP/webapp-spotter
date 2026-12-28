@@ -47,6 +47,17 @@ Para compilar la versión de producción:
 npm run build
 ```
 
+## Entrar con Keycloak
+
+El login enseña "Entrar con Keycloak" si hay `VITE_KEYCLOAK_URL` (en local, `http://localhost:8080`). También se pueden cambiar `VITE_KEYCLOAK_REALM` (`spotter`) y `VITE_KEYCLOAK_CLIENT_ID` (`spotter-app`). Ninguna es un secreto.
+
+1. Levanta el Keycloak y la API de `backend-spotter` (ver "Entrar con Keycloak" en su README), con `KEYCLOAK_URL=http://localhost:8080` en la API.
+2. En el `.env` de la web: `VITE_KEYCLOAK_URL=http://localhost:8080`, y `npm run dev`.
+3. Usa Google, GitHub o un usuario de prueba del realm (`marta@example.com`).
+
+- Flujo Authorization Code + PKCE: Keycloak vuelve a `/login`, que tiene que estar en los `redirectUris` del cliente (en otro servidor, añadirlo).
+- "Cerrar sesión" cierra la de Spotter, no la de Keycloak: el siguiente "Entrar con Keycloak" puede entrar sin pedir la contraseña.
+
 ## Linter y hook de Git
 
 El linter es [Oxlint](https://oxc.rs/docs/guide/usage/linter) (el mismo que el backend), con sus reglas en `.oxlintrc.json`:
