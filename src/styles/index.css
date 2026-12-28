@@ -1159,16 +1159,13 @@ a {
   list-style: none;
 }
 
-/* Entrar con Google */
-.google-section {
+/* Entrar con Keycloak */
+.keycloak-section {
   margin-top: var(--space-4);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-}
-.google-section__or {
-  margin: 0;
 }
 
 /* Comidas: cada alimento y cada comida es una fila ancha, con el nombre a la izquierda y lo demás a la derecha */

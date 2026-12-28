@@ -2,16 +2,13 @@ import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
-import { useAuth } from '../auth/AuthContext';
 import { AuthShell } from '../components/AuthShell';
-import { GoogleSection } from '../components/GoogleSection';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
 import { useI18n } from '../i18n';
 import { validateRegisterForm } from './registerValidation';
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { googleLogin } = useAuth();
   const { t } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,19 +46,6 @@ export function RegisterPage() {
       ) {
         setPasswordError(message);
       }
-      setBusy(false);
-    }
-  }
-
-  // Con Google no hace falta registrarse aparte: si no tiene cuenta, la API se la crea y entra
-  async function onGoogle(idToken: string) {
-    setError(null);
-    setBusy(true);
-    try {
-      await googleLogin(idToken);
-      navigate('/inicio', { replace: true });
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('errors.google'));
       setBusy(false);
     }
   }
@@ -150,7 +134,6 @@ export function RegisterPage() {
           {busy ? t('register.busy') : t('register.submit')}
         </button>
       </form>
-      <GoogleSection onCredential={onGoogle} onLoadError={() => setError(t('errors.googleScript'))} />
       <p className="auth__alt body-sm muted">
         {t('register.haveAccount')} <Link to="/login">{t('register.toLogin')}</Link>
       </p>
