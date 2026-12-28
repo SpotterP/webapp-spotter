@@ -282,6 +282,7 @@ export const en: Record<MessageKey, string> = {
   'friendWorkouts.noExercises': 'This routine has no exercises.',
   'friendWorkouts.loadError': 'Could not load the routines. Try again.',
   'friendWorkouts.copyError': 'Could not copy the routine. Try again.',
+  'friendWorkouts.copyGone': 'That routine is no longer available.',
   'settings.title': 'Settings',
   'settings.language': 'Language',
   'settings.languageHelp': 'The language of the site. It is saved in this browser.',

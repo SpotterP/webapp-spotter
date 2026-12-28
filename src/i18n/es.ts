@@ -281,6 +281,7 @@ export const es = {
   'friendWorkouts.noExercises': 'Esta rutina no tiene ejercicios.',
   'friendWorkouts.loadError': 'No se han podido cargar las rutinas. Inténtalo de nuevo.',
   'friendWorkouts.copyError': 'No se ha podido copiar la rutina. Inténtalo de nuevo.',
+  'friendWorkouts.copyGone': 'Esa rutina ya no está disponible.',
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
   'settings.languageHelp': 'El idioma de la web. Se guarda en este navegador.',

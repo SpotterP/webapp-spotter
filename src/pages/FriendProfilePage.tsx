@@ -3,9 +3,23 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
 import type { Friend, FriendSession, Workout } from '../types';
-import { formatSetsReps, hasSupersetPartner } from './friendWorkouts';
+import { formatSetsReps, hasSupersetPartner, workoutsFailureMessage } from './friendWorkouts';
 import { mergeSessions, WORKOUTS_PER_PAGE } from './myWorkouts';
 import './FriendProfilePage.css';
+
+// El mensaje de un fallo con las rutinas de una amiga, ya en el idioma activo. Al cargarlas nunca
+// es el del servidor: un 404 ahí no dice que ya no seáis amigas (puede ser una web desplegada antes
+// que el backend con esa ruta)
+const workoutsFailure = (
+  failure: 'load' | 'copy',
+  error: unknown,
+  t: ReturnType<typeof useI18n>['t'],
+): string =>
+  workoutsFailureMessage(failure, error, {
+    loadError: t('friendWorkouts.loadError'),
+    copyGone: t('friendWorkouts.copyGone'),
+    copyError: t('friendWorkouts.copyError'),
+  });
 
 // El perfil de una amiga: sus entrenamientos, el más reciente primero. Solo se mira, no se cambia nada
 export function FriendProfilePage() {
@@ -69,9 +83,9 @@ export function FriendProfilePage() {
       })
       .catch((e) => {
         if (cancelled) return;
-        // 404/400: ya no son amigas (o el id no vale), igual que en los entrenamientos
-        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) setGone(true);
-        else setWorkoutsError(e instanceof ApiError ? e.message : t('friendWorkouts.loadError'));
+        // Un fallo con sus rutinas se queda en su sección, con reintento: NO tumba el perfil que sí
+        // carga, porque un 404 aquí puede ser una web desplegada antes que el backend con esa ruta
+        setWorkoutsError(workoutsFailure('load', e, t));
       });
     return () => {
       cancelled = true;
@@ -88,7 +102,9 @@ export function FriendProfilePage() {
       const { workout: copy } = await api.copyFriendWorkout(friendId, workout._id);
       setCopiedName(copy.name);
     } catch (e) {
-      setCopyError(e instanceof ApiError ? e.message : t('friendWorkouts.copyError'));
+      // Un 404 es que esa rutina ya no está (o ya no sois amigas): se dice claro, no "not found".
+      // En el finally el botón vuelve a quedar activo
+      setCopyError(workoutsFailure('copy', e, t));
     } finally {
       setCopyingId(null);
     }

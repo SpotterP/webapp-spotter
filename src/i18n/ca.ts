@@ -282,6 +282,7 @@ export const ca: Record<MessageKey, string> = {
   'friendWorkouts.noExercises': 'Aquesta rutina no té exercicis.',
   'friendWorkouts.loadError': "No s'han pogut carregar les rutines. Torna-ho a provar.",
   'friendWorkouts.copyError': "No s'ha pogut copiar la rutina. Torna-ho a provar.",
+  'friendWorkouts.copyGone': 'Aquesta rutina ja no està disponible.',
   'settings.title': 'Configuració',
   'settings.language': 'Idioma',
   'settings.languageHelp': "L'idioma de la web. Es desa en aquest navegador.",
