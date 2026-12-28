@@ -353,6 +353,18 @@ export const api = {
     ),
   friendPhotoImage: (friendId: string, sessionId: string, photoId: string) =>
     request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  // Las rutinas de una amiga con sus ejercicios, series y repeticiones. 404 si ya no son amigas
+  friendWorkouts: (friendId: string) =>
+    request<{ friend: FriendRef; workouts: Workout[] }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts`,
+    ),
+  // Copia la rutina de una amiga a mis rutinas: la copia es mía y sin días; si ya tenía una con ese
+  // nombre el servidor la llama "Pierna (2)". 404 si no son amigas o la rutina no es suya
+  copyFriendWorkout: (friendId: string, workoutId: string) =>
+    request<{ workout: Workout }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts/${encodeURIComponent(workoutId)}/copy`,
+      { method: 'POST' },
+    ),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
