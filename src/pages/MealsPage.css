@@ -283,6 +283,57 @@
   height: 18px;
 }
 
+/* Proteína, hidratos y grasas del día, junto al resumen de calorías: una fila por macro con sus
+   gramos y una barra que llena su parte de los gramos del día. */
+.meals__macros {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.macro {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) minmax(56px, auto) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.macro__label {
+  color: var(--ink-muted);
+}
+
+.macro__grams {
+  font-variant-numeric: tabular-nums;
+}
+
+.macro__bar {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.macro__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--motion);
+}
+
+/* Tres tonos del amarillo de Spotter: se distinguen entre sí y del fondo */
+.macro--protein .macro__fill {
+  background: var(--spot);
+}
+
+.macro--carbs .macro__fill {
+  background: var(--figure-level-3);
+}
+
+.macro--fat .macro__fill {
+  background: var(--figure-level-2);
+}
+
 @media (max-width: 600px) {
   .meal-audio__item-controls {
     flex-direction: column;
