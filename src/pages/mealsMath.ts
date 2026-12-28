@@ -62,9 +62,10 @@ export function macroShare(value: number, totals: MacroTotals): number {
   return all > 0 ? Math.round((value / all) * 100) : 0;
 }
 
-/** Los gramos con una décima como mucho y coma decimal, como se escriben en el producto: 46,5. */
-export function formatGrams(value: number): string {
-  return Number.isInteger(value) ? String(value) : String(round1(value)).replace('.', ',');
+/** Los gramos con una décima como mucho y el separador decimal del idioma activo (coma en es y ca,
+ * punto en inglés): «46,5» / «46.5». Sin separador de miles, para no cambiar lo que ya se veía. */
+export function formatGrams(value: number, locale: string): string {
+  return round1(value).toLocaleString(locale, { maximumFractionDigits: 1, useGrouping: false });
 }
 
 /** Una franja del día con sus comidas y lo que suman. */

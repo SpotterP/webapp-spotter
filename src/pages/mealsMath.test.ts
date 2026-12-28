@@ -110,10 +110,21 @@ describe('macroShare', () => {
 });
 
 describe('formatGrams', () => {
-  it('enseña los gramos enteros tal cual y una décima con coma', () => {
-    expect(formatGrams(0)).toBe('0');
-    expect(formatGrams(150)).toBe('150');
-    expect(formatGrams(46.5)).toBe('46,5');
-    expect(formatGrams(5.44)).toBe('5,4');
+  it('enseña los gramos enteros tal cual y una décima como mucho', () => {
+    expect(formatGrams(0, 'es-ES')).toBe('0');
+    expect(formatGrams(150, 'en-GB')).toBe('150');
+    expect(formatGrams(5.44, 'es-ES')).toBe('5,4');
+    expect(formatGrams(46.95, 'es-ES')).toBe('47');
+  });
+
+  it('usa el separador decimal del idioma activo: coma en es y ca, punto en inglés', () => {
+    expect(formatGrams(46.5, 'es-ES')).toBe('46,5');
+    expect(formatGrams(46.5, 'ca-ES')).toBe('46,5');
+    expect(formatGrams(46.5, 'en-GB')).toBe('46.5');
+  });
+
+  it('no mete separador de miles, que cambiaría lo que ya se veía', () => {
+    expect(formatGrams(1500, 'es-ES')).toBe('1500');
+    expect(formatGrams(5000, 'en-GB')).toBe('5000');
   });
 });

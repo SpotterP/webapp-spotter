@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
-import { useI18n } from '../i18n';
+import { LANGUAGES, useI18n } from '../i18n';
 import type { MessageKey } from '../i18n';
 import { MEAL_TIMES } from '../types';
 import type { DayMeals, Food, Meal, MealEstimateAudio, MealEstimatePhoto, MealTime } from '../types';
@@ -35,7 +35,7 @@ function CameraIcon() {
 
 // Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
 export function MealsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [date, setDate] = useState(todayLocal);
   const [day, setDay] = useState<DayMeals | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -173,18 +173,23 @@ export function MealsPage() {
   const status = goalStatus(current?.totalCalories ?? 0, goal ?? 0);
   // Los macros del día y lo que llena cada barra (su parte de los gramos del día)
   const macros = dayMacros(current ?? { meals: [] });
+  // El idioma activo, para los números de la página: es y ca con coma decimal, inglés con punto
+  const locale = LANGUAGES[lang].locale;
   const macroRows: Array<{ key: keyof MacroTotals; label: MessageKey }> = [
     { key: 'protein', label: 'meals.protein' },
     { key: 'carbs', label: 'meals.carbs' },
     { key: 'fat', label: 'meals.fat' },
   ];
 
+  /** Los gramos de un macro con su unidad y el separador decimal del idioma: «46,5 g» / «46.5 g». */
+  const macroGrams = (value: number) => t('meals.gramsShort', { n: formatGrams(value, locale) });
+
   /** Los macros de una comida, solo los que trae: las comidas antiguas no muestran valores inventados. */
   const mealMacrosText = (meal: Meal) => {
     const parts: string[] = [];
-    if (typeof meal.protein === 'number') parts.push(`${t('meals.protein')} ${formatGrams(meal.protein)}`);
-    if (typeof meal.carbs === 'number') parts.push(`${t('meals.carbs')} ${formatGrams(meal.carbs)}`);
-    if (typeof meal.fat === 'number') parts.push(`${t('meals.fat')} ${formatGrams(meal.fat)}`);
+    if (typeof meal.protein === 'number') parts.push(`${t('meals.protein')} ${macroGrams(meal.protein)}`);
+    if (typeof meal.carbs === 'number') parts.push(`${t('meals.carbs')} ${macroGrams(meal.carbs)}`);
+    if (typeof meal.fat === 'number') parts.push(`${t('meals.fat')} ${macroGrams(meal.fat)}`);
 
     return parts.length > 0 ? parts.join(' · ') : null;
   };
@@ -877,7 +882,7 @@ export function MealsPage() {
           {macroRows.map(({ key, label }) => (
             <div key={key} className={`macro macro--${key}`}>
               <span className="macro__label">{t(label)}</span>
-              <span className="macro__grams">{t('meals.gramsShort', { n: formatGrams(macros[key]) })}</span>
+              <span className="macro__grams">{macroGrams(macros[key])}</span>
               <span className="macro__bar" aria-hidden="true">
                 <span className="macro__fill" style={{ width: `${macroShare(macros[key], macros)}%` }} />
               </span>
