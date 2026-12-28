@@ -1,0 +1,41 @@
+/* Las rutinas de una amiga: se ven con sus ejercicios (solo lectura) y se pueden copiar a las propias */
+.friend-workouts {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-bottom: var(--space-6);
+}
+.friend-workouts h2 {
+  margin: 0;
+}
+.friend-workouts__list {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.friend-workouts .notice,
+.friend-workouts__list {
+  width: 100%;
+}
+.friend-workout {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.friend-workout h3 {
+  margin: 0;
+}
+.friend-workout__exercises {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

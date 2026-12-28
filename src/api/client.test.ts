@@ -233,3 +233,34 @@ describe('conexión con Strava (/users/me/strava)', () => {
     expect(call(0).init.method).toBe('DELETE');
   });
 });
+
+describe('rutinas de una amiga', () => {
+  it('friendWorkouts pide las rutinas de la amiga con la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { friend: { _id: 'f1', name: 'Marta' }, workouts: [] }));
+
+    const { workouts } = await api.friendWorkouts('f1');
+
+    expect(workouts).toEqual([]);
+    expect(call(0).path).toBe('/users/me/friends/f1/workouts');
+    expect(new Headers(call(0).init.headers).get('Authorization')).toBe(`Bearer ${session.token}`);
+  });
+
+  it('copyFriendWorkout manda POST a la copia y devuelve la rutina nueva', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(201, { workout: { _id: 'w2', name: 'Pierna (2)', exercises: [] } }));
+
+    const { workout } = await api.copyFriendWorkout('f1', 'w1');
+
+    expect(workout.name).toBe('Pierna (2)');
+    expect(call(0).path).toBe('/users/me/friends/f1/workouts/w1/copy');
+    expect(call(0).init.method).toBe('POST');
+  });
+
+  it('un 404 de la copia (no son amigas o la rutina no es suya) se propaga como ApiError', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(404, { message: 'not found' }));
+
+    await expect(api.copyFriendWorkout('f1', 'w1')).rejects.toMatchObject({ status: 404 });
+  });
+});
