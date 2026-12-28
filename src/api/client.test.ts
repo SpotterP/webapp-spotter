@@ -188,3 +188,48 @@ describe('entrenamiento compartido (público)', () => {
     expect(loadSession()).toEqual(session);
   });
 });
+
+describe('conexión con Strava (/users/me/strava)', () => {
+  it('consulta el estado con GET y con el token de la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: false, configured: true, clientId: '123456' }));
+
+    const status = await api.stravaStatus();
+
+    expect(status).toEqual({ connected: false, configured: true, clientId: '123456' });
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBeUndefined();
+    expect(new Headers(call(0).init.headers).get('Authorization')).toBe('Bearer viejo');
+  });
+
+  it('manda solo el code a POST y devuelve el atleta conectado', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: true, athleteId: '2659941', athleteName: 'Marta Robles' }));
+
+    const result = await api.stravaConnect('9f8e7d6c');
+
+    expect(result.athleteName).toBe('Marta Robles');
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ code: '9f8e7d6c' });
+  });
+
+  it('un code que Strava rechaza da ApiError 422 y no toca la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(422, { message: 'Strava ha rechazado el código' }));
+
+    await expect(api.stravaConnect('malo')).rejects.toMatchObject({ status: 422 });
+    expect(loadSession()).toEqual(session);
+  });
+
+  it('desconectar hace DELETE y devuelve connected false', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: false }));
+
+    const result = await api.stravaDisconnect();
+
+    expect(result.connected).toBe(false);
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBe('DELETE');
+  });
+});

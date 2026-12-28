@@ -9,6 +9,7 @@ import { EditProfileForm } from '../components/EditProfileForm';
 import { ExportDataForm } from '../components/ExportDataForm';
 import { ImportDataForm } from '../components/ImportDataForm';
 import { RecentWorkouts } from '../components/RecentWorkouts';
+import { StravaCard } from '../components/StravaCard';
 import { WeeklyBarsCard } from '../components/WeeklyBarsCard';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
@@ -121,6 +122,7 @@ export function ProfilePage() {
       )}
       {user && <ExportDataForm />}
       {user && <ImportDataForm />}
+      {user && <StravaCard />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
       {user && <DeleteAccountForm onDeleted={onAccountDeleted} />}
     </>
