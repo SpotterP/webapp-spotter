@@ -32,7 +32,7 @@ function memoryStorage(): Storage {
 const REDIRECT = 'https://spotter.test/perfil';
 
 describe('URL de autorización de Strava', () => {
-  it('manda client_id, vuelta a Perfil, response_type=code, scope activity:write y el state guardado', () => {
+  it('manda client_id, vuelta a Perfil, response_type=code, permisos de subir y leer actividades y el state guardado', () => {
     const storage = memoryStorage();
 
     const url = new URL(prepareStravaConnect('123456', REDIRECT, storage));
@@ -41,7 +41,7 @@ describe('URL de autorización de Strava', () => {
     expect(url.searchParams.get('client_id')).toBe('123456');
     expect(url.searchParams.get('redirect_uri')).toBe(REDIRECT);
     expect(url.searchParams.get('response_type')).toBe('code');
-    expect(url.searchParams.get('scope')).toBe('activity:write');
+    expect(url.searchParams.get('scope')).toBe('activity:write,activity:read');
     expect(url.searchParams.get('state')).toBe(storage.getItem(STRAVA_STATE_KEY));
   });
 
@@ -118,6 +118,20 @@ describe('vuelta de Strava a Perfil', () => {
 
     expect(readStravaCallback('?state=abc&error=access_denied', storage)).toEqual({ kind: 'cancelled' });
     expect(storage.getItem(STRAVA_STATE_KEY)).toBeNull();
+  });
+
+  it('sin el permiso para subir actividades: lo dice y deja reintentar', () => {
+    const storage = memoryStorage();
+    storage.setItem(STRAVA_STATE_KEY, 'abc');
+
+    const callback = readStravaCallback('?state=abc&code=9f8e7d6c&scope=read,activity:read', storage);
+
+    expect(callback).toEqual({ kind: 'missingScope' });
+    expect(applyStravaCallback({ status: 'disconnected', clientId: '123456', notice: 'none' }, callback)).toEqual({
+      status: 'connectError',
+      clientId: '123456',
+      missingScope: true,
+    });
   });
 
   it('otro error de Strava: falla', () => {

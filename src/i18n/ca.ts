@@ -155,6 +155,7 @@ export const ca: Record<MessageKey, string> = {
   'profile.strava.unavailable': 'La connexió amb Strava no està disponible en aquest moment.',
   'profile.strava.cancelled': 'Has cancel·lat el permís a Strava. Pots tornar-ho a provar quan vulguis.',
   'profile.strava.connectFailed': "No s'ha pogut connectar amb Strava. Torna-ho a provar.",
+  'profile.strava.missingScope': "Per connectar, deixa marcat a Strava el permís per pujar activitats.",
   'profile.strava.loadFailed': "No s'ha pogut carregar l'estat de Strava.",
   'profile.strava.retry': 'Torna-ho a provar',
   'profile.strava.disconnect': 'Desconnecta',

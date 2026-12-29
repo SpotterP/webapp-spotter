@@ -154,6 +154,7 @@ export const es = {
   'profile.strava.unavailable': 'La conexión con Strava no está disponible en este momento.',
   'profile.strava.cancelled': 'Has cancelado el permiso en Strava. Puedes volver a intentarlo cuando quieras.',
   'profile.strava.connectFailed': 'No se ha podido conectar con Strava. Inténtalo de nuevo.',
+  'profile.strava.missingScope': 'Para conectar, deja marcado en Strava el permiso para subir actividades.',
   'profile.strava.loadFailed': 'No se ha podido cargar el estado de Strava.',
   'profile.strava.retry': 'Reintentar',
   'profile.strava.disconnect': 'Desconectar',

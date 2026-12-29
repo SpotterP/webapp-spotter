@@ -148,7 +148,7 @@ export function StravaCard() {
       {view.status === 'connectError' && (
         <>
           <p className="notice notice--error" role="alert">
-            {t('profile.strava.connectFailed')}
+            {t(view.missingScope ? 'profile.strava.missingScope' : 'profile.strava.connectFailed')}
           </p>
           <button type="button" className="button button--secondary" onClick={() => void retry()}>
             {t('profile.strava.retry')}
