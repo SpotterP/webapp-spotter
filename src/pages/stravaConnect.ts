@@ -8,7 +8,9 @@ import type { StravaStatus } from '../types';
 export const STRAVA_AUTHORIZE_URL = 'https://www.strava.com/oauth/authorize';
 // Clave de sessionStorage con el state de CSRF que se manda a Strava y se comprueba al volver
 export const STRAVA_STATE_KEY = 'spotter.strava.state';
-const STRAVA_SCOPE = 'activity:write';
+// Crear actividades y leerlas: con la lectura, la API comprueba si un envío ya llegó antes de repetirlo
+const WRITE_SCOPE = 'activity:write';
+const STRAVA_SCOPE = `${WRITE_SCOPE},activity:read`;
 
 // Lo que se ve en la tarjeta de Strava de Perfil
 export type StravaView =
@@ -22,13 +24,15 @@ export type StravaView =
   | { status: 'connecting'; clientId: string | null }
   | { status: 'connected'; athleteName?: string; disconnectFailed?: boolean }
   // Falló la conexión: el reintento vuelve a pedir la autorización (con clientId) o recarga el estado
-  | { status: 'connectError'; clientId: string | null };
+  // missingScope: se ha desmarcado en Strava el permiso para subir actividades
+  | { status: 'connectError'; clientId: string | null; missingScope?: boolean };
 
 // Lo que trae la vuelta de Strava a Perfil
 export type StravaCallback =
   | { kind: 'none' }
   | { kind: 'cancelled' }
   | { kind: 'failed' }
+  | { kind: 'missingScope' }
   | { kind: 'connect'; code: string };
 
 type ConnectedView = Extract<StravaView, { status: 'connected' }>;
@@ -80,6 +84,10 @@ export function readStravaCallback(search: string, storage: Storage): StravaCall
   // Sin el state guardado o distinto, la vuelta no es de una conexión nuestra
   if (!saved || params.get('state') !== saved) return { kind: 'failed' };
 
+  // En la pantalla de Strava se pueden desmarcar permisos. La vuelta dice cuáles se han dado
+  const scope = params.get('scope');
+  if (scope && !scope.split(/[ ,]+/).includes(WRITE_SCOPE)) return { kind: 'missingScope' };
+
   const code = params.get('code')?.trim();
   if (!code) return { kind: 'failed' };
   return { kind: 'connect', code };
@@ -109,6 +117,8 @@ export function applyStravaCallback(view: StravaView, callback: StravaCallback):
       return view.status === 'disconnected' ? { ...view, notice: 'cancelled' } : view;
     case 'failed':
       return connectErrorView(clientIdOf(view));
+    case 'missingScope':
+      return { ...connectErrorView(clientIdOf(view)), missingScope: true };
     case 'connect':
       return { status: 'connecting', clientId: clientIdOf(view) };
   }
@@ -118,7 +128,7 @@ export function connectedView(result: { athleteName?: string }): StravaView {
   return { status: 'connected', athleteName: result.athleteName };
 }
 
-export function connectErrorView(clientId: string | null): StravaView {
+export function connectErrorView(clientId: string | null): Extract<StravaView, { status: 'connectError' }> {
   return { status: 'connectError', clientId };
 }
 
