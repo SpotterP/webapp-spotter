@@ -42,7 +42,7 @@ export function connectGroupChat(onMessage: (message: GroupMessage) => void): ()
 
   socket.on('group:message', onMessage);
 
-  // si no se puede conectar el chat sigue funcionando al enviar (se recargan los mensajes)
+  // si no se puede conectar, el chat sigue funcionando con la respuesta del POST al enviar
   socket.on('connect_error', () => {});
 
   return () => {

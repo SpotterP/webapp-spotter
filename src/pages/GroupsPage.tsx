@@ -15,7 +15,6 @@ export function GroupsPage() {
   const [date, setDate] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Mis rutinas, para elegir la del grupo (opcional)
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [workoutId, setWorkoutId] = useState('');
 
@@ -53,7 +52,7 @@ export function GroupsPage() {
     if (!name.trim()) return;
     setBusy(true);
     try {
-      // la fecha es opcional, si no se pone nose envia
+      // la fecha es opcional: si no se pone, no se envia
       await api.createGroup(
         name.trim(),
         date ? new Date(date).toISOString() : undefined,
@@ -114,7 +113,6 @@ export function GroupsPage() {
             onChange={(e) => setDate(e.target.value)}
           />
         </div>
-        {/* Si no tiene rutinas no hace falta el desplegable */}
         {workouts.length > 0 && (
           <div className="field">
             <label htmlFor="group-workout">{t('groups.workout')}</label>

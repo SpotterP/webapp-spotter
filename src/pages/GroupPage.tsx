@@ -63,7 +63,8 @@ export function GroupPage() {
     void loadStats();
   }, [loadStats]);
 
-  // chat en tiempo real: cuando llega un mensaje de este grupo se añade alfinal (si no estaba ya)
+  // chat en tiempo real. El mensaje que envio yo llega dos veces (respuesta del POST y socket),
+  // por eso solo se añade al final si su _id no estaba ya
   useEffect(() => {
     return connectGroupChat((message) => {
       if (message.group !== groupId) return;
@@ -72,7 +73,6 @@ export function GroupPage() {
   }, [groupId]);
 
   const isOwner = group !== null && user !== null && group.owner._id === user._id;
-
 
   async function onInvite(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,8 +85,10 @@ export function GroupPage() {
       await loadGroup();
     } catch (e) {
       // Los errores que conocemos se traducen; el resto se enseña tal cual llega de la API
-      if (e instanceof ApiError && e.status === 404) setInviteError(t('friends.notFound', { username: clean }));
-      else if (e instanceof ApiError && e.status === 409) setInviteError(t('groups.alreadyInvited'));
+      if (e instanceof ApiError && e.status === 404)
+        setInviteError(t('friends.notFound', { username: clean }));
+      else if (e instanceof ApiError && e.status === 409)
+        setInviteError(t('groups.alreadyInvited'));
       else if (e instanceof ApiError && e.status === 422) setInviteError(t('groups.inviteSelf'));
       else setInviteError(e instanceof ApiError ? e.message : t('groups.errorInvite'));
     }
@@ -98,12 +100,13 @@ export function GroupPage() {
     try {
       const result = await api.sendGroupMessage(groupId, text.trim());
       setText('');
-      setMessages((old) => (old.some((m) => m._id === result.message._id) ? old : [...old, result.message]));
+      setMessages((old) =>
+        old.some((m) => m._id === result.message._id) ? old : [...old, result.message],
+      );
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('groups.errorSend'));
     }
   }
-
 
   async function onRemove(memberId: string) {
     try {
@@ -143,17 +146,20 @@ export function GroupPage() {
           <h1 className="display-lg">{group.name}</h1>
           <p className="muted">
             {t('groups.by', { name: group.owner.name })}
-            {group.date && ` · ${new Date(group.date).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`}
+            {group.date &&
+              ` · ${new Date(group.date).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`}
           </p>
 
-          {/* La rutina que hace el grupo (si el propietario eligio una) */}
           {group.workout && (
             <section className="card">
-              <h2 className="display-sm">{t('groups.workoutTitle', { name: group.workout.name })}</h2>
+              <h2 className="display-sm">
+                {t('groups.workoutTitle', { name: group.workout.name })}
+              </h2>
               <ul>
                 {group.workout.exercises.map((item, index) => (
                   <li key={index}>
-                    {item.exercise ? item.exercise.name : t('edit.missingName')} · {item.sets} × {item.reps}
+                    {item.exercise ? item.exercise.name : t('edit.missingName')} · {item.sets} ×{' '}
+                    {item.reps}
                   </li>
                 ))}
               </ul>
@@ -169,7 +175,11 @@ export function GroupPage() {
                   {member.username && <span className="muted"> @{member.username}</span>}
                 </span>
                 {isOwner && member._id !== group.owner._id && (
-                  <button type="button" className="button button--secondary button--small" onClick={() => void onRemove(member._id)}>
+                  <button
+                    type="button"
+                    className="button button--secondary button--small"
+                    onClick={() => void onRemove(member._id)}
+                  >
                     {t('common.remove')}
                   </button>
                 )}
@@ -212,14 +222,15 @@ export function GroupPage() {
           )}
 
           <h2 className="display-sm section-title">{t('groups.chat')}</h2>
-          {/* TODO: bajar el scroll del chat automatico cuando llega un mensaje nuevo */}
           <div className="card group-chat">
             {messages.length === 0 && <p className="muted">{t('groups.noMessages')}</p>}
             <ul className="group-chat__list">
               {messages.map((message) => (
                 <li key={message._id}>
                   <strong>{message.author.name}</strong>{' '}
-                  <span className="muted body-sm">{new Date(message.createdAt).toLocaleTimeString([], { timeStyle: 'short' })}</span>
+                  <span className="muted body-sm">
+                    {new Date(message.createdAt).toLocaleTimeString([], { timeStyle: 'short' })}
+                  </span>
                   <p>{message.text}</p>
                 </li>
               ))}
@@ -268,9 +279,14 @@ export function GroupPage() {
                     <span className="compare__name">{t(`category.${muscle.category}`)}</span>
                     <div className="compare__line">
                       <div className="compare__track">
-                        <div className="compare__bar compare__bar--me" style={{ width: `${barPercent(muscle.volume, maxMuscle)}%` }} />
+                        <div
+                          className="compare__bar compare__bar--me"
+                          style={{ width: `${barPercent(muscle.volume, maxMuscle)}%` }}
+                        />
                       </div>
-                      <span className="body-sm">{t('compare.kg', { n: Math.round(muscle.volume) })}</span>
+                      <span className="body-sm">
+                        {t('compare.kg', { n: Math.round(muscle.volume) })}
+                      </span>
                     </div>
                   </li>
                 ))}
@@ -283,9 +299,14 @@ export function GroupPage() {
                     <span className="compare__name">{member.name}</span>
                     <div className="compare__line">
                       <div className="compare__track">
-                        <div className="compare__bar compare__bar--friend" style={{ width: `${barPercent(member.volume, maxMember)}%` }} />
+                        <div
+                          className="compare__bar compare__bar--friend"
+                          style={{ width: `${barPercent(member.volume, maxMember)}%` }}
+                        />
                       </div>
-                      <span className="body-sm">{t('compare.kg', { n: Math.round(member.volume) })}</span>
+                      <span className="body-sm">
+                        {t('compare.kg', { n: Math.round(member.volume) })}
+                      </span>
                     </div>
                   </li>
                 ))}
@@ -296,7 +317,11 @@ export function GroupPage() {
 
           {isOwner && (
             <p>
-              <button type="button" className="button button--secondary" onClick={() => setConfirmDelete(true)}>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setConfirmDelete(true)}
+              >
                 {t('groups.delete')}
               </button>
             </p>
