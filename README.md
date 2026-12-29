@@ -23,7 +23,7 @@ La URL de la API se compila dentro del bundle (`VITE_API_URL` es un build-arg de
 | Rama | Imagen | URL de la API (variable de Actions) |
 |---|---|---|
 | `dev` | `ghcr.io/spotterp/webapp-spotter:dev` | `VITE_API_URL_DEV` |
-| `main` | `ghcr.io/spotterp/webapp-spotter:latest` | `VITE_API_URL_LATEST` |
+| `main` | `ghcr.io/spotterp/webapp-spotter:latest` | `VITE_API_URL` |
 
 Las dos se crean en GitHub, en Settings > Secrets and variables > Actions > Variables (no como secrets: terminan en el JS público). Si falta la de la rama, el build falla con un aviso. Para probar en local con Docker:
 
@@ -50,6 +50,8 @@ npm run build
 ## Entrar con Keycloak
 
 El login enseña "Entrar con Keycloak" si hay `VITE_KEYCLOAK_URL` (en local, `http://localhost:8080`). También se pueden cambiar `VITE_KEYCLOAK_REALM` (`spotter`) y `VITE_KEYCLOAK_CLIENT_ID` (`spotter-app`). Ninguna es un secreto.
+
+En las imágenes que publica el CI, la dirección sale de las variables del repo `VITE_KEYCLOAK_URL` (`main`) y `VITE_KEYCLOAK_URL_DEV` (`dev`); el realm y el cliente, de `VITE_KEYCLOAK_REALM` y `VITE_KEYCLOAK_CLIENT_ID`, iguales para las dos. Van en Settings → Secrets and variables → Actions → Variables. Tiene que ser la misma dirección que `KEYCLOAK_URL` de la API, y `https://<web>/login` tiene que estar en los `redirectUris` del cliente de Keycloak.
 
 1. Levanta el Keycloak y la API de `backend-spotter` (ver "Entrar con Keycloak" en su README), con `KEYCLOAK_URL=http://localhost:8080` en la API.
 2. En el `.env` de la web: `VITE_KEYCLOAK_URL=http://localhost:8080`, y `npm run dev`.
