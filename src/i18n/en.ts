@@ -155,6 +155,7 @@ export const en: Record<MessageKey, string> = {
   'profile.strava.unavailable': 'The Strava connection is not available right now.',
   'profile.strava.cancelled': 'You cancelled the permission in Strava. You can try again whenever you like.',
   'profile.strava.connectFailed': 'Could not connect to Strava. Please try again.',
+  'profile.strava.missingScope': 'To connect, keep the permission to upload activities ticked in Strava.',
   'profile.strava.loadFailed': 'Could not load the Strava status.',
   'profile.strava.retry': 'Try again',
   'profile.strava.disconnect': 'Disconnect',
