@@ -14,13 +14,13 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0e0e0c;
-  --surface: #191917;
-  --surface-raised: #252522;
-  --border: #33332f;
-  --border-strong: #7b7b72;
-  --ink: #f5f3ea;
-  --ink-muted: #a9a79c;
+  --bg: #0a0a0c;
+  --surface: #15161a;
+  --surface-raised: #1f2026;
+  --border: #2a2c31;
+  --border-strong: #7a808a;
+  --ink: #f2f4f6;
+  --ink-muted: #9aa0a8;
   --spot: #ffd012;
   --spot-pressed: #e6b800;
   --on-spot: #12110d;
@@ -33,10 +33,10 @@
 
   /* Figura del cuerpo (los mismos colores que la app: app-spotter/lib/theme/app_colors.dart).
      Sin entrenar, gris; entrenado, 4 tonos del amarillo de Spotter, del más suave al más fuerte */
-  --figure-body: #3a3a35;
-  --figure-skin: #2c2c28;
-  --figure-silhouette: #0b0b0a;
-  --figure-edge: #4a4a44;
+  --figure-body: #22242a;
+  --figure-skin: #1a1c21;
+  --figure-silhouette: #0e0e12;
+  --figure-edge: #3a3e45;
   --figure-level-1: #5c4c09;
   --figure-level-2: #9b7c06;
   --figure-level-3: #dcb00c;
@@ -70,13 +70,13 @@
 /* Tema claro */
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f6f6f6;
-  --surface-raised: #ececec;
-  --border: #dcdcdc;
-  --border-strong: #767676;
-  --ink: #12110d;
-  --ink-muted: #5a584e;
+  --bg: #eff1f4;
+  --surface: #ffffff;
+  --surface-raised: #f2f4f7;
+  --border: #e4e8ed;
+  --border-strong: #6f7885;
+  --ink: #12151a;
+  --ink-muted: #5f6875;
   --spot-text: #725500;
   --spot-tint: #fff3b5;
   --success: #006b58;
