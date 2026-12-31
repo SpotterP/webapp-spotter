@@ -305,3 +305,61 @@ describe('mascotas (/pets y /users/me/pet)', () => {
     expect(JSON.parse(call(0).init.body as string)).toEqual({ species: 'panda' });
   });
 });
+
+describe('música y Spotify (/users/me/music)', () => {
+  it('consulta el estado de música con GET /users/me/music', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { music: null }));
+
+    const result = await api.musicStatus();
+
+    expect(result).toEqual({ music: null });
+    expect(call(0).path).toBe('/users/me/music');
+  });
+
+  it('envía code y redirectUri a POST /users/me/music/spotify', async () => {
+    saveSession(session);
+    const connected = { provider: 'spotify', accountName: 'Marta', playlist: null };
+    fetchMock.mockResolvedValueOnce(json(200, { music: connected }));
+
+    const { music } = await api.connectSpotify('abc123', 'https://app.spotter.test/perfil');
+
+    expect(music).toEqual(connected);
+    expect(call(0).path).toBe('/users/me/music/spotify');
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({
+      code: 'abc123',
+      redirectUri: 'https://app.spotter.test/perfil',
+    });
+  });
+
+  it('un código rechazado (422) lanza ApiError sin borrar la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(422, { message: 'Código inválido' }));
+
+    await expect(api.connectSpotify('malo', 'https://app.spotter.test/perfil')).rejects.toMatchObject({ status: 422 });
+    expect(loadSession()).toEqual(session);
+  });
+
+  it('lista playlists, elige una y desconecta', async () => {
+    saveSession(session);
+    const chosen = { provider: 'spotify', accountName: 'Marta', playlist: { id: 'pl1', name: 'Fuerza' } };
+    fetchMock
+      .mockResolvedValueOnce(json(200, { playlists: [{ id: 'pl1', name: 'Fuerza', tracks: 24 }] }))
+      .mockResolvedValueOnce(json(200, { music: chosen }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const { playlists } = await api.musicPlaylists();
+    const { music } = await api.selectMusicPlaylist('pl1');
+    await api.disconnectMusic();
+
+    expect(playlists).toEqual([{ id: 'pl1', name: 'Fuerza', tracks: 24 }]);
+    expect(music.playlist).toEqual({ id: 'pl1', name: 'Fuerza' });
+    expect(call(0).path).toBe('/users/me/music/playlists');
+    expect(call(1).path).toBe('/users/me/music/playlist');
+    expect(call(1).init.method).toBe('PUT');
+    expect(JSON.parse(call(1).init.body as string)).toEqual({ playlistId: 'pl1' });
+    expect(call(2).path).toBe('/users/me/music');
+    expect(call(2).init.method).toBe('DELETE');
+  });
+});

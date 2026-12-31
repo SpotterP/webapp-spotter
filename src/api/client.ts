@@ -45,6 +45,8 @@ import type {
   ReadinessSignal,
   ReadinessSignalInput,
   PetSpecies,
+  MusicConnection,
+  MusicPlaylist,
 } from '../types';
 
 export class ApiError extends Error {
@@ -468,4 +470,18 @@ export const api = {
     request<{ readiness: Readiness }>(`/users/me/readiness/today${date ? `?date=${encodeURIComponent(date)}` : ''}`),
   saveReadinessSignals: (input: ReadinessSignalInput) =>
     request<{ signal: ReadinessSignal }>('/users/me/readiness/signals', { method: 'POST', body: JSON.stringify(input) }),
+  // Cuenta de música (Spotify) del usuario: los tokens se quedan en el servidor
+  musicStatus: () => request<{ music: MusicConnection | null }>('/users/me/music'),
+  connectSpotify: (code: string, redirectUri: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/spotify', {
+      method: 'POST',
+      body: JSON.stringify({ code, redirectUri }),
+    }),
+  musicPlaylists: () => request<{ playlists: MusicPlaylist[] }>('/users/me/music/playlists'),
+  selectMusicPlaylist: (playlistId: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/playlist', {
+      method: 'PUT',
+      body: JSON.stringify({ playlistId }),
+    }),
+  disconnectMusic: () => request<null>('/users/me/music', { method: 'DELETE' }),
 };

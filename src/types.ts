@@ -550,3 +550,17 @@ export interface PetSpecies {
   name: string;
   style: PetStyle;
 }
+
+/** Una playlist de Spotify del usuario (GET /users/me/music/playlists). */
+export interface MusicPlaylist {
+  id: string;
+  name: string;
+  tracks: number;
+}
+
+/** Estado público de la cuenta de música conectada (GET /users/me/music). Nunca trae tokens. */
+export interface MusicConnection {
+  provider: string;
+  accountName: string;
+  playlist: { id: string; name: string } | null;
+}

@@ -8,6 +8,7 @@ import { DeleteAccountForm } from '../components/DeleteAccountForm';
 import { EditProfileForm } from '../components/EditProfileForm';
 import { ExportDataForm } from '../components/ExportDataForm';
 import { ImportDataForm } from '../components/ImportDataForm';
+import { MusicCard } from '../components/MusicCard';
 import { PetPickerCard } from '../components/PetPickerCard';
 import { RecentWorkouts } from '../components/RecentWorkouts';
 import { SupplementsCard } from '../components/SupplementsCard';
@@ -123,6 +124,7 @@ export function ProfilePage() {
       )}
       {user && <SupplementsCard />}
       {user && <PetPickerCard />}
+      {user && <MusicCard />}
       {user && <ExportDataForm />}
       {user && <ImportDataForm />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
