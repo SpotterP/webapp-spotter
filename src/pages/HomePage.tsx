@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { BodyMuscles } from '../components/BodyMuscles';
 import { BODY_MUSCLES } from '../components/bodyFigure';
 import { RecentWorkouts } from '../components/RecentWorkouts';
+import { ReadinessCard } from '../components/ReadinessCard';
 import { StreakPet } from '../components/StreakPet';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ProgressSummary, Workout } from '../types';
@@ -247,6 +248,7 @@ export function HomePage() {
               )}
             </section>
           )}
+          <ReadinessCard />
         </aside>
       </div>
     </div>

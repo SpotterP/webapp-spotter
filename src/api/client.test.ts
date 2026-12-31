@@ -112,6 +112,30 @@ describe('restoreSession', () => {
   });
 });
 
+describe('readiness', () => {
+  it('consulta readiness de una fecha concreta', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { readiness: { date: '2026-12-31', enoughData: false } }));
+
+    await api.readinessToday('2026-12-31');
+
+    expect(call(0).path).toBe('/users/me/readiness/today');
+    expect(new URL(fetchMock.mock.calls[0][0] as string).search).toBe('?date=2026-12-31');
+    expect(call(0).init.method).toBeUndefined();
+  });
+
+  it('guarda señales manuales', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(201, { signal: { _id: 's1', date: '2026-12-31', mood: 5, source: 'MANUAL' } }));
+
+    await api.saveReadinessSignals({ sleepHours: 8, mood: 5, source: 'MANUAL', date: '2026-12-31' });
+
+    expect(call(0).path).toBe('/users/me/readiness/signals');
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ sleepHours: 8, mood: 5, source: 'MANUAL', date: '2026-12-31' });
+  });
+});
+
 describe('supplements', () => {
   const supplement = { _id: 's1', name: 'Creatina' };
 
