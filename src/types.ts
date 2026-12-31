@@ -477,3 +477,19 @@ export interface GroupWorkout {
   name: string;
   exercises: { exercise: { _id: string; name: string } | null; sets: number; reps: number }[];
 }
+
+/** Un suplemento guardado en el perfil. */
+export interface Supplement {
+  _id: string;
+  name: string;
+  dose?: string;
+  reminderTime?: string;
+  notes?: string;
+}
+
+export interface SupplementInput {
+  name: string;
+  dose?: string;
+  reminderTime?: string;
+  notes?: string;
+}

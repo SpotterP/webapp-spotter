@@ -9,6 +9,7 @@ import { EditProfileForm } from '../components/EditProfileForm';
 import { ExportDataForm } from '../components/ExportDataForm';
 import { ImportDataForm } from '../components/ImportDataForm';
 import { RecentWorkouts } from '../components/RecentWorkouts';
+import { SupplementsCard } from '../components/SupplementsCard';
 import { WeeklyBarsCard } from '../components/WeeklyBarsCard';
 import { useI18n } from '../i18n';
 import type { User } from '../types';
@@ -119,6 +120,7 @@ export function ProfilePage() {
           }}
         />
       )}
+      {user && <SupplementsCard />}
       {user && <ExportDataForm />}
       {user && <ImportDataForm />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}

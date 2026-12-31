@@ -112,6 +112,39 @@ describe('restoreSession', () => {
   });
 });
 
+describe('supplements', () => {
+  const supplement = { _id: 's1', name: 'Creatina' };
+
+  beforeEach(() => saveSession(session));
+
+  it('lista los suplementos', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { supplements: [supplement] }));
+    await expect(api.mySupplements()).resolves.toEqual({ supplements: [supplement] });
+    expect(call(0).path).toBe('/users/me/supplements');
+  });
+
+  it('crea un suplemento', async () => {
+    fetchMock.mockResolvedValueOnce(json(201, { supplement }));
+    await api.createSupplement({ name: 'Creatina' });
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(String(call(0).init.body))).toEqual({ name: 'Creatina' });
+  });
+
+  it('actualiza el suplemento con el objeto completo', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { supplement }));
+    await api.updateSupplement('s/1', { name: 'Creatina', reminderTime: '08:30' });
+    expect(call(0).path).toBe('/users/me/supplements/s%2F1');
+    expect(call(0).init.method).toBe('PUT');
+    expect(JSON.parse(String(call(0).init.body))).toEqual({ name: 'Creatina', reminderTime: '08:30' });
+  });
+
+  it('borra el suplemento', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await expect(api.deleteSupplement('s1')).resolves.toBeNull();
+    expect(call(0).init.method).toBe('DELETE');
+  });
+});
+
 describe('estimateMealPhoto', () => {
   const estimate = {
     description: 'arroz con pollo',
