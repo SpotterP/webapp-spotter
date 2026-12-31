@@ -17,6 +17,7 @@ import { sharedPageUrl } from './sharedLink';
 import { initialShared, shareActions, sharedAfter } from './shareState';
 import { sessionGroups } from './sessionMuscles';
 import { previousSession, recordCount, sessionVolume, sortedSoreness } from './sessionStats';
+import { formatTrackTime, orderedSessionTracks } from './sessionTracks';
 
 // Lo que se ve en el detalle: un grupo, y el músculo pulsado si se llegó desde la figura
 interface Selection {
@@ -146,6 +147,7 @@ export function SessionDetailPage() {
   const volume = sessionVolume(session);
   const records = recordCount(session);
   const soreness = sortedSoreness(session);
+  const tracks = orderedSessionTracks(session.tracks);
   // La diferencia con la última vez. Un entrenamiento libre no se compara
   const difference = previousVolume === null ? null : volume - previousVolume;
   const selectedGroup = selection ? groups.find((group) => group.category === selection.category) : undefined;
@@ -247,6 +249,29 @@ export function SessionDetailPage() {
                 <strong>{t(`category.${item.category}`)}</strong> {t('session.sorenessLevel', { n: item.level })}
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Las canciones que sonaron durante el entrenamiento, solo si hay */}
+      {tracks.length > 0 && (
+        <section className="card" aria-labelledby="session-tracks">
+          <h2 id="session-tracks" className="display-sm">
+            {t('session.tracks')}
+          </h2>
+          <ul className="measures__history">
+            {tracks.map((track, index) => {
+              const playedAt = formatTrackTime(track.playedAt, LANGUAGES[lang].locale);
+              return (
+                <li key={`${track.playedAt}-${index}`}>
+                  <span>
+                    <strong>{track.title}</strong>
+                    <span className="muted"> · {track.artist}</span>
+                  </span>
+                  {playedAt && <span className="muted">{playedAt}</span>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
