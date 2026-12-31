@@ -101,6 +101,26 @@ Usa Socket.IO (`socket.io-client`, en `src/api/realtime.ts`) con la misma URL qu
 - Cuando el backend emite `session:created`, la pantalla vuelve a pedir el resumen y la lista.
 - Si no se puede conectar (servidor caído o token que no vale), la pantalla sigue funcionando y no sale ningún error.
 
+## Tests end-to-end (Minim 2)
+
+```bash
+npm run test:e2e
+```
+
+Playwright abre la web en Chromium (puerto 5174) y la usa como Marta contra el backend de verdad: `e2e/backend.js`
+levanta `backend-spotter` en el 1338 con un MongoDB en memoria que se borra al terminar. Los recorridos son el
+registro, entrar, la contraseña incorrecta, crear una rutina, ver un entrenamiento y el acceso sin sesión.
+
+Hace falta el backend al lado (`../backend-spotter`, o `BACKEND_DIR` con su ruta) con sus dependencias instaladas, y el
+navegador:
+
+```bash
+npx playwright install chromium
+```
+
+El CI los ejecuta en su propio job (`End-to-end tests`), y la imagen de Docker no se publica si fallan. El trabajo
+del Minim 2 está contado en [IA_LOG.md](IA_LOG.md).
+
 ## Qué queda fuera de la demo
 
 Esta demo web cubre el flujo de autenticación, renovación de token por refresh, navegación protegida, listado y edición de rutinas, calendario de la semana (añadir, quitar y mover rutinas de día), perfil y progreso con avisos en tiempo real. El seguimiento de entrenamientos activos y el registro de series quedan en la app móvil.
