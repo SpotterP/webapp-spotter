@@ -12,6 +12,7 @@ import { SessionPhotos } from '../components/SessionPhotos';
 import { LANGUAGES, useI18n } from '../i18n';
 import type { ExerciseCategory, TrainingSession } from '../types';
 import { ratingStars } from './sessionFeel';
+import { cleanSessionLocation } from './sessionLocation';
 import { sharedPageUrl } from './sharedLink';
 import { initialShared, shareActions, sharedAfter } from './shareState';
 import { sessionGroups } from './sessionMuscles';
@@ -141,6 +142,7 @@ export function SessionDetailPage() {
   if (!session) return <p className="muted">{t('common.loading')}</p>;
 
   const minutes = Math.max(0, Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000));
+  const place = cleanSessionLocation(session.location);
   const volume = sessionVolume(session);
   const records = recordCount(session);
   const soreness = sortedSoreness(session);
@@ -159,6 +161,7 @@ export function SessionDetailPage() {
         <p className="muted">
           {formatDateTime(session.startedAt)} · {t('session.duration', { n: minutes })}
         </p>
+        {place && <p className="body-sm muted">{t('session.location', { place })}</p>}
         <p className="body-sm">
           <strong>{t('session.total', { n: number.format(volume) })}</strong>
         </p>

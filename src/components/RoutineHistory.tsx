@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { LANGUAGES, useI18n } from '../i18n';
+import { cleanSessionLocation } from '../pages/sessionLocation';
 import type { TrainingSession } from '../types';
 
 interface RoutineHistoryProps {
@@ -51,24 +52,30 @@ export function RoutineHistory({ workoutId }: RoutineHistoryProps) {
 
       {sessions && sessions.length > 0 && (
         <ol className="history__list">
-          {sessions.map((session) => (
-            <li key={session._id} className="history__item">
-              <h3 className="history__date">{day(session.startedAt)}</h3>
-              <ul className="history__exercises">
-                {session.exercises.map((item, index) => (
-                  <li key={item.exercise?._id ?? `missing-${index}`}>
-                    <span className="history__name">
-                      {item.exercise ? exerciseName(item.exercise) : t('edit.missingName')}
-                    </span>
-                    {/* Cada serie como "10 × 80 kg" */}
-                    <span className="muted">
-                      {item.sets.map((set) => `${set.reps} × ${set.weight} kg`).join(' · ')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {sessions.map((session) => {
+            const place = cleanSessionLocation(session.location);
+            return (
+              <li key={session._id} className="history__item">
+                <h3 className="history__date">
+                  {day(session.startedAt)}
+                  {place ? ` · ${place}` : ''}
+                </h3>
+                <ul className="history__exercises">
+                  {session.exercises.map((item, index) => (
+                    <li key={item.exercise?._id ?? `missing-${index}`}>
+                      <span className="history__name">
+                        {item.exercise ? exerciseName(item.exercise) : t('edit.missingName')}
+                      </span>
+                      {/* Cada serie como "10 × 80 kg" */}
+                      <span className="muted">
+                        {item.sets.map((set) => `${set.reps} × ${set.weight} kg`).join(' · ')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>

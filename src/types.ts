@@ -162,6 +162,8 @@ export interface TrainingSession {
   /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
   note?: string;
   rating?: number;
+  /** Lugar donde se entrenó (opcional, por ejemplo "Parque de calistenia"). No existe en los entrenamientos antiguos. */
+  location?: string;
   /** Los grupos que dolían al terminar. Solo salen los que tienen molestia; en los entrenamientos antiguos no existe. */
   soreness?: SessionSoreness[];
   /** Las fotos del entrenamiento. En los antiguos puede no venir. */
