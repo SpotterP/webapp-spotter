@@ -5,6 +5,7 @@ import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
   BodyWeight,
+  HeartRate,
   PhotoVisibility,
   ProgressPhoto,
   SessionPhoto,
@@ -296,6 +297,11 @@ export const api = {
   addBodyWeight: (input: { weightKg: number; date: string }) =>
     request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
   deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
+  // Las pulsaciones: la lista va de la más reciente a la más vieja
+  myHeartRates: () => request<{ heartRates: HeartRate[] }>('/users/me/heart-rate'),
+  addHeartRate: (input: { bpm: number; date: string }) =>
+    request<{ heartRate: HeartRate }>('/users/me/heart-rate', { method: 'POST', body: JSON.stringify(input) }),
+  deleteHeartRate: (id: string) => request<void>(`/users/me/heart-rate/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado

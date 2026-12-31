@@ -363,3 +363,46 @@ describe('música y Spotify (/users/me/music)', () => {
     expect(call(2).init.method).toBe('DELETE');
   });
 });
+
+describe('pulsaciones', () => {
+  const heartRate = { _id: 'h1', bpm: 68, date: '2026-12-31' };
+
+  it('lista las mediciones', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { heartRates: [heartRate] }));
+
+    const { heartRates } = await api.myHeartRates();
+
+    expect(heartRates).toEqual([heartRate]);
+    expect(call(0).path).toBe('/users/me/heart-rate');
+  });
+
+  it('añade una medición con bpm y fecha', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(201, { heartRate }));
+
+    const result = await api.addHeartRate({ bpm: 68, date: '2026-12-31' });
+
+    expect(result.heartRate).toEqual(heartRate);
+    expect(call(0).path).toBe('/users/me/heart-rate');
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ bpm: 68, date: '2026-12-31' });
+  });
+
+  it('borra una medición', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await api.deleteHeartRate('h1');
+
+    expect(call(0).path).toBe('/users/me/heart-rate/h1');
+    expect(call(0).init.method).toBe('DELETE');
+  });
+
+  it('un valor rechazado (422) lanza ApiError', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(422, { message: 'bpm inválido' }));
+
+    await expect(api.addHeartRate({ bpm: 300, date: '2026-12-31' })).rejects.toMatchObject({ status: 422 });
+  });
+});
