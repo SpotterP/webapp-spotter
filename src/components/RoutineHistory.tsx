@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { LANGUAGES, useI18n } from '../i18n';
+import { formatMachineHeight } from '../pages/machineHeight';
 import { cleanSessionLocation } from '../pages/sessionLocation';
 import type { TrainingSession } from '../types';
 
@@ -61,17 +62,21 @@ export function RoutineHistory({ workoutId }: RoutineHistoryProps) {
                   {place ? ` · ${place}` : ''}
                 </h3>
                 <ul className="history__exercises">
-                  {session.exercises.map((item, index) => (
-                    <li key={item.exercise?._id ?? `missing-${index}`}>
-                      <span className="history__name">
-                        {item.exercise ? exerciseName(item.exercise) : t('edit.missingName')}
-                      </span>
-                      {/* Cada serie como "10 × 80 kg" */}
-                      <span className="muted">
-                        {item.sets.map((set) => `${set.reps} × ${set.weight} kg`).join(' · ')}
-                      </span>
-                    </li>
-                  ))}
+                  {session.exercises.map((item, index) => {
+                    const machineHeight = formatMachineHeight(item.height, locale);
+                    return (
+                      <li key={item.exercise?._id ?? `missing-${index}`}>
+                        <span className="history__name">
+                          {item.exercise ? exerciseName(item.exercise) : t('edit.missingName')}
+                        </span>
+                        {/* Cada serie como "10 × 80 kg" y, si tiene, la altura de la máquina */}
+                        <span className="muted">
+                          {item.sets.map((set) => `${set.reps} × ${set.weight} kg`).join(' · ')}
+                          {machineHeight ? ` · ${t('session.machineHeight', { n: machineHeight })}` : ''}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </li>
             );

@@ -131,6 +131,8 @@ export interface SessionExercise {
   sets: SessionSet[];
   /** Número de la superserie en la que se hizo, si la hizo. */
   supersetGroup?: number;
+  /** Altura a la que se dejó la máquina (número de 0 a 500, opcional). En entrenamientos antiguos no existe. */
+  height?: number;
   /** Calorías aproximadas de este ejercicio. Es null si el usuario no ha puesto su peso. */
   caloriesBurned?: number | null;
 }

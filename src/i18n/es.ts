@@ -553,6 +553,7 @@ export const es = {
   'session.share.stopError': 'No se ha podido dejar de compartir',
   'session.duration': '{n} min',
   'session.location': 'Lugar: {place}',
+  'session.machineHeight': 'Altura de máquina: {n}',
   'session.rating': 'Valoración: {n} de 5',
   'session.note': 'Nota',
   'session.exercises': 'Ejercicios',
