@@ -569,6 +569,7 @@ export const es = {
   'session.share.stopped': 'Has dejado de compartir este entrenamiento. El enlace ya no funciona',
   'session.share.stopError': 'No se ha podido dejar de compartir',
   'session.duration': '{n} min',
+  'session.location': 'Lugar: {place}',
   'session.rating': 'Valoración: {n} de 5',
   'session.note': 'Nota',
   'session.exercises': 'Ejercicios',

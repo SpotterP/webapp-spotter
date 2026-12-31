@@ -570,6 +570,7 @@ export const en: Record<MessageKey, string> = {
   'session.share.stopped': 'You stopped sharing this workout. The link no longer works',
   'session.share.stopError': "Couldn't stop sharing",
   'session.duration': '{n} min',
+  'session.location': 'Location: {place}',
   'session.rating': 'Rating: {n} out of 5',
   'session.note': 'Note',
   'session.exercises': 'Exercises',
