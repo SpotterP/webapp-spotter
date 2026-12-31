@@ -276,3 +276,32 @@ describe('rutinas de una amiga', () => {
     await expect(api.copyFriendWorkout('f1', 'w1')).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('mascotas (/pets y /users/me/pet)', () => {
+  it('pide el catálogo de mascotas y la mascota actual con el token de la sesión', async () => {
+    saveSession(session);
+    fetchMock
+      .mockResolvedValueOnce(json(200, { pets: [{ id: 'dragon', name: 'Dragón', style: 'masculino' }] }))
+      .mockResolvedValueOnce(json(200, { pet: null }));
+
+    const { pets } = await api.pets();
+    const { pet } = await api.myPet();
+
+    expect(pets).toEqual([{ id: 'dragon', name: 'Dragón', style: 'masculino' }]);
+    expect(pet).toBeNull();
+    expect(call(0).path).toBe('/pets');
+    expect(call(1).path).toBe('/users/me/pet');
+  });
+
+  it('elige una mascota con PUT /users/me/pet', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { pet: { id: 'panda', name: 'Panda', style: 'mono' } }));
+
+    const { pet } = await api.chooseMyPet('panda');
+
+    expect(pet).toEqual({ id: 'panda', name: 'Panda', style: 'mono' });
+    expect(call(0).path).toBe('/users/me/pet');
+    expect(call(0).init.method).toBe('PUT');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ species: 'panda' });
+  });
+});
