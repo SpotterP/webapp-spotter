@@ -18,6 +18,10 @@ import type {
   FriendRef,
   FriendSession,
   FriendsData,
+  Group,
+  GroupMessage,
+  GroupsData,
+  GroupStats,
   LoginResponse,
   Meal,
   MealEstimate,
@@ -34,6 +38,7 @@ import type {
   TrainingSession,
   User,
   Workout,
+  StravaStatus,
   WorkoutTemplate,
 } from '../types';
 
@@ -192,9 +197,9 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
-  // Entrar con Google: se envía el ID token que da Google y devuelve la misma sesión que login
-  googleLogin: (input: { idToken: string }) =>
-    publicRequest<LoginResponse>('/auth/google', input),
+  // Entrar con Keycloak: se envía el access token que da Keycloak y devuelve la misma sesión que login
+  keycloakLogin: (input: { accessToken: string }) =>
+    publicRequest<LoginResponse>('/auth/keycloak', input),
   // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
   forgotPassword: (input: { email: string }) =>
     publicRequest<null>('/auth/forgot-password', input),
@@ -352,8 +357,48 @@ export const api = {
     ),
   friendPhotoImage: (friendId: string, sessionId: string, photoId: string) =>
     request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  // Las rutinas de una amiga con sus ejercicios, series y repeticiones. 404 si ya no son amigas
+  friendWorkouts: (friendId: string) =>
+    request<{ friend: FriendRef; workouts: Workout[] }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts`,
+    ),
+  // Copia la rutina de una amiga a mis rutinas: la copia es mía y sin días; si ya tenía una con ese
+  // nombre el servidor la llama "Pierna (2)". 404 si no son amigas o la rutina no es suya
+  copyFriendWorkout: (friendId: string, workoutId: string) =>
+    request<{ workout: Workout }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts/${encodeURIComponent(workoutId)}/copy`,
+      { method: 'POST' },
+    ),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
+
+  // Entrenamientos en grupo
+  myGroups: () => request<GroupsData>('/users/me/groups'),
+
+  createGroup: (name: string, date?: string, workout?: string) =>
+    request<{ group: Group }>('/users/me/groups', { method: 'POST', body: JSON.stringify({ name, date, workout }) }),
+
+  group: (groupId: string) => request<{ group: Group }>(`/users/me/groups/${groupId}`),
+
+  deleteGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}`, { method: 'DELETE' }),
+
+  inviteToGroup: (groupId: string, username: string) =>
+    request<unknown>(`/users/me/groups/${groupId}/invitations`, { method: 'POST', body: JSON.stringify({ username }) }),
+
+  acceptGroup: (groupId: string) => request<unknown>(`/users/me/groups/${groupId}/accept`, { method: 'POST' }),
+
+  rejectGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}/invitations`, { method: 'DELETE' }),
+
+  removeGroupMember: (groupId: string, memberId: string) =>
+    request<void>(`/users/me/groups/${groupId}/members/${memberId}`, { method: 'DELETE' }),
+
+  groupMessages: (groupId: string) => request<{ messages: GroupMessage[] }>(`/users/me/groups/${groupId}/messages`),
+
+  sendGroupMessage: (groupId: string, text: string) =>
+    request<{ message: GroupMessage }>(`/users/me/groups/${groupId}/messages`, { method: 'POST', body: JSON.stringify({ text }) }),
+
+  groupStats: (groupId: string, days: number) =>
+    request<{ stats: GroupStats }>(`/users/me/groups/${groupId}/stats?days=${days}`),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
   mySession: (id: string) =>
     request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
@@ -401,4 +446,9 @@ export const api = {
     return request<{ exercises: Exercise[]; pagination: PageInfo }>(`/exercises${qs ? `?${qs}` : ''}`);
   },
   deleteMyWorkout: (id: string) => request<null>(`/users/me/workouts/${id}`, { method: 'DELETE' }),
+  // Conexión con Strava de mi cuenta. El code es el de la vuelta de Strava; los tokens nunca llegan a la web
+  stravaStatus: () => request<StravaStatus>('/users/me/strava'),
+  stravaConnect: (code: string) =>
+    request<StravaStatus>('/users/me/strava', { method: 'POST', body: JSON.stringify({ code }) }),
+  stravaDisconnect: () => request<StravaStatus>('/users/me/strava', { method: 'DELETE' }),
 };

@@ -143,44 +143,78 @@
   margin-inline: auto;
 }
 
-/* En pantallas estrechas, el menú pasa a la parte de arriba y los enlaces van en fila */
+/* En pantallas estrechas el menú pasa a una píldora flotante con iconos,
+   y el cambio de tema se queda al lado como botón redondo */
 @media (max-width: 900px) {
   .shell {
     flex-direction: column;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .sidebar {
-    position: static;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: var(--space-2);
-    width: 100%;
+    gap: 0;
+    width: auto;
     height: auto;
-    padding: var(--space-4);
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
 
-  .sidebar__logo {
-    padding: 4px 0;
+  .sidebar__logo,
+  .sidebar__card,
+  .sidebar__spacer,
+  .sidebar__bottom .sidebar__link {
+    display: none;
   }
 
   .sidebar__nav {
     flex: 1;
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
   }
 
-  .sidebar__spacer {
+  .sidebar__link {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    height: 46px;
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+
+  .sidebar__link span {
     display: none;
   }
 
-  .sidebar__bottom {
-    flex: 1;
+  .sidebar__link.active {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--ink);
   }
 
-  .sidebar__card {
-    flex-basis: 100%;
+  .sidebar__bottom {
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .theme-toggle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
   }
 }

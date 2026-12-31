@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SyntheticEvent } from 'react';
 import { api, ApiError } from '../api/client';
-import { useI18n } from '../i18n';
+import { LANGUAGES, useI18n } from '../i18n';
+import type { MessageKey } from '../i18n';
 import { MEAL_TIMES } from '../types';
-import type { DayMeals, Food, MealEstimateAudio, MealEstimatePhoto, MealTime } from '../types';
-import { goalStatus, groupByMealTime, mealCalories, parseGrams, todayLocal } from './mealsMath';
+import type { DayMeals, Food, Meal, MealEstimateAudio, MealEstimatePhoto, MealTime } from '../types';
+import { goalStatus, dayMacros, formatGrams, groupByMealTime, macroShare, mealCalories, parseGrams, todayLocal } from './mealsMath';
+import type { MacroTotals } from './mealsMath';
 import { MAX_BATCH_ITEMS, chunkIntoBatches, groupAudioByMealTime, pickAudioMime } from './mealsAudio';
 import './MealsPage.css';
 
@@ -33,7 +35,7 @@ function CameraIcon() {
 
 // Comidas: Marta busca un alimento, pone los gramos y ve las calorías; lo apunta en su día y ve el total.
 export function MealsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [date, setDate] = useState(todayLocal);
   const [day, setDay] = useState<DayMeals | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -169,6 +171,28 @@ export function MealsPage() {
   const grams = parseGrams(gramsText);
   // Lo que queda (o lo que se pasa) del objetivo con lo comido ese día
   const status = goalStatus(current?.totalCalories ?? 0, goal ?? 0);
+  // Los macros del día y lo que llena cada barra (su parte de los gramos del día)
+  const macros = dayMacros(current ?? { meals: [] });
+  // El idioma activo, para los números de la página: es y ca con coma decimal, inglés con punto
+  const locale = LANGUAGES[lang].locale;
+  const macroRows: Array<{ key: keyof MacroTotals; label: MessageKey }> = [
+    { key: 'protein', label: 'meals.protein' },
+    { key: 'carbs', label: 'meals.carbs' },
+    { key: 'fat', label: 'meals.fat' },
+  ];
+
+  /** Los gramos de un macro con su unidad y el separador decimal del idioma: «46,5 g» / «46.5 g». */
+  const macroGrams = (value: number) => t('meals.gramsShort', { n: formatGrams(value, locale) });
+
+  /** Los macros de una comida, solo los que trae: las comidas antiguas no muestran valores inventados. */
+  const mealMacrosText = (meal: Meal) => {
+    const parts: string[] = [];
+    if (typeof meal.protein === 'number') parts.push(`${t('meals.protein')} ${macroGrams(meal.protein)}`);
+    if (typeof meal.carbs === 'number') parts.push(`${t('meals.carbs')} ${macroGrams(meal.carbs)}`);
+    if (typeof meal.fat === 'number') parts.push(`${t('meals.fat')} ${macroGrams(meal.fat)}`);
+
+    return parts.length > 0 ? parts.join(' · ') : null;
+  };
 
   async function onAdd(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -832,6 +856,7 @@ export function MealsPage() {
                   <li key={meal._id} className="card card--row">
                     <span>
                       {meal.food?.name ?? meal.foodName ?? ''} <span className="muted body-sm">· {t('meals.gramsShort', { n: meal.grams })}{meal.source ? ` · ${meal.source}` : ''}</span>
+                      {mealMacrosText(meal) && <span className="muted body-sm"> · {mealMacrosText(meal)}</span>}
                     </span>
                     <span className="status">{t('meals.kcal', { n: meal.calories })}</span>
                     <button type="button" className="button button--secondary button--small" onClick={() => void onDelete(meal._id)}>
@@ -846,6 +871,24 @@ export function MealsPage() {
             {t('meals.total')}: {t('meals.kcal', { n: current.totalCalories })}
           </p>
         </>
+      )}
+      {/* Proteína, hidratos y grasas del día: los gramos y una barra con su parte del total.
+         Un día sin comidas sale a 0 g, y las comidas sin macros no inventan valores. */}
+      {current && (
+        <section className="meals__macros" aria-labelledby="meals-macros">
+          <h3 id="meals-macros" className="display-sm section-title">
+            {t('meals.macros')}
+          </h3>
+          {macroRows.map(({ key, label }) => (
+            <div key={key} className={`macro macro--${key}`}>
+              <span className="macro__label">{t(label)}</span>
+              <span className="macro__grams">{macroGrams(macros[key])}</span>
+              <span className="macro__bar" aria-hidden="true">
+                <span className="macro__fill" style={{ width: `${macroShare(macros[key], macros)}%` }} />
+              </span>
+            </div>
+          ))}
+        </section>
       )}
       {/* Cuánto falta para el objetivo, o cuánto se ha pasado. Sin objetivo, un aviso con enlace al perfil */}
       {current && goal !== null && (

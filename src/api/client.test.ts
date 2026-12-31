@@ -188,3 +188,79 @@ describe('entrenamiento compartido (público)', () => {
     expect(loadSession()).toEqual(session);
   });
 });
+
+describe('conexión con Strava (/users/me/strava)', () => {
+  it('consulta el estado con GET y con el token de la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: false, configured: true, clientId: '123456' }));
+
+    const status = await api.stravaStatus();
+
+    expect(status).toEqual({ connected: false, configured: true, clientId: '123456' });
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBeUndefined();
+    expect(new Headers(call(0).init.headers).get('Authorization')).toBe('Bearer viejo');
+  });
+
+  it('manda solo el code a POST y devuelve el atleta conectado', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: true, athleteId: '2659941', athleteName: 'Marta Robles' }));
+
+    const result = await api.stravaConnect('9f8e7d6c');
+
+    expect(result.athleteName).toBe('Marta Robles');
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBe('POST');
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ code: '9f8e7d6c' });
+  });
+
+  it('un code que Strava rechaza da ApiError 422 y no toca la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(422, { message: 'Strava ha rechazado el código' }));
+
+    await expect(api.stravaConnect('malo')).rejects.toMatchObject({ status: 422 });
+    expect(loadSession()).toEqual(session);
+  });
+
+  it('desconectar hace DELETE y devuelve connected false', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { connected: false }));
+
+    const result = await api.stravaDisconnect();
+
+    expect(result.connected).toBe(false);
+    expect(call(0).path).toBe('/users/me/strava');
+    expect(call(0).init.method).toBe('DELETE');
+  });
+});
+
+describe('rutinas de una amiga', () => {
+  it('friendWorkouts pide las rutinas de la amiga con la sesión', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(200, { friend: { _id: 'f1', name: 'Marta' }, workouts: [] }));
+
+    const { workouts } = await api.friendWorkouts('f1');
+
+    expect(workouts).toEqual([]);
+    expect(call(0).path).toBe('/users/me/friends/f1/workouts');
+    expect(new Headers(call(0).init.headers).get('Authorization')).toBe(`Bearer ${session.token}`);
+  });
+
+  it('copyFriendWorkout manda POST a la copia y devuelve la rutina nueva', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(201, { workout: { _id: 'w2', name: 'Pierna (2)', exercises: [] } }));
+
+    const { workout } = await api.copyFriendWorkout('f1', 'w1');
+
+    expect(workout.name).toBe('Pierna (2)');
+    expect(call(0).path).toBe('/users/me/friends/f1/workouts/w1/copy');
+    expect(call(0).init.method).toBe('POST');
+  });
+
+  it('un 404 de la copia (no son amigas o la rutina no es suya) se propaga como ApiError', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValueOnce(json(404, { message: 'not found' }));
+
+    await expect(api.copyFriendWorkout('f1', 'w1')).rejects.toMatchObject({ status: 404 });
+  });
+});

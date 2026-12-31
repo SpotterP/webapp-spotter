@@ -5,9 +5,9 @@ name: CI
 # Al publicar una nueva :dev o :latest, GHCR mueve esa etiqueta a la versión nueva y la anterior conserva su :sha-<corto>.
 on:
   push:
-    branches: [dev, main, minim2_moha]
+    branches: [dev, main]
   pull_request:
-    branches: [dev, main, minim2_moha]
+    branches: [dev, main]
 
 # En pull requests se cancelan runs viejos del mismo ref; en pushes a dev/main se encolan
 # para no cortar publicaciones y asegurar que :dev / :latest queden en el último commit.
@@ -86,15 +86,20 @@ jobs:
         env:
           API_URL_LATEST: ${{ vars.VITE_API_URL }}
           API_URL_DEV: ${{ vars.VITE_API_URL_DEV }}
+          # Opcionales: sin ellas, el botón "Entrar con Keycloak" no se ve en esa imagen
+          KEYCLOAK_URL_LATEST: ${{ vars.VITE_KEYCLOAK_URL }}
+          KEYCLOAK_URL_DEV: ${{ vars.VITE_KEYCLOAK_URL_DEV }}
         run: |
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "sha_short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             echo "tag=latest" >> "$GITHUB_OUTPUT"
             echo "api_url=$API_URL_LATEST" >> "$GITHUB_OUTPUT"
+            echo "keycloak_url=$KEYCLOAK_URL_LATEST" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "api_url=$API_URL_DEV" >> "$GITHUB_OUTPUT"
+            echo "keycloak_url=$KEYCLOAK_URL_DEV" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: docker/setup-buildx-action@v3
@@ -118,6 +123,8 @@ jobs:
             ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.sha_short }}
           build-args: |
             VITE_API_URL=${{ steps.image.outputs.api_url }}
-            VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}
+            VITE_KEYCLOAK_URL=${{ steps.image.outputs.keycloak_url }}
+            VITE_KEYCLOAK_REALM=${{ vars.VITE_KEYCLOAK_REALM }}
+            VITE_KEYCLOAK_CLIENT_ID=${{ vars.VITE_KEYCLOAK_CLIENT_ID }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
