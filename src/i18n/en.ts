@@ -554,6 +554,7 @@ export const en: Record<MessageKey, string> = {
   'session.share.stopError': "Couldn't stop sharing",
   'session.duration': '{n} min',
   'session.location': 'Location: {place}',
+  'session.machineHeight': 'Machine height: {n}',
   'session.rating': 'Rating: {n} out of 5',
   'session.note': 'Note',
   'session.exercises': 'Exercises',

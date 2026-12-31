@@ -554,6 +554,7 @@ export const ca: Record<MessageKey, string> = {
   'session.share.stopError': "No s'ha pogut deixar de compartir",
   'session.duration': '{n} min',
   'session.location': 'Lloc: {place}',
+  'session.machineHeight': 'Alçada de màquina: {n}',
   'session.rating': 'Valoració: {n} de 5',
   'session.note': 'Nota',
   'session.exercises': 'Exercicis',
