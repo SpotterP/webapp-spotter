@@ -41,6 +41,9 @@ import type {
   WorkoutTemplate,
   Supplement,
   SupplementInput,
+  Readiness,
+  ReadinessSignal,
+  ReadinessSignalInput,
 } from '../types';
 
 export class ApiError extends Error {
@@ -456,4 +459,8 @@ export const api = {
     }),
   deleteSupplement: (id: string) =>
     request<null>(`/users/me/supplements/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  readinessToday: (date?: string) =>
+    request<{ readiness: Readiness }>(`/users/me/readiness/today${date ? `?date=${encodeURIComponent(date)}` : ''}`),
+  saveReadinessSignals: (input: ReadinessSignalInput) =>
+    request<{ signal: ReadinessSignal }>('/users/me/readiness/signals', { method: 'POST', body: JSON.stringify(input) }),
 };

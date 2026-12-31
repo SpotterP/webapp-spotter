@@ -292,6 +292,22 @@
   line-height: 1;
 }
 
+.readiness__level {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.readiness__level--GREEN { background: #dff3e5; color: #176b36; }
+.readiness__level--YELLOW { background: #fff1c2; color: #765400; }
+.readiness__level--RED { background: #f9dede; color: #8b2525; }
+.readiness__reasons { margin: 0; padding-left: 20px; }
+.readiness__mood { min-width: 0; margin: 12px 0; padding: 0; border: 0; }
+.readiness__mood legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.readiness__mood-options { display: flex; gap: 6px; }
+.readiness__mood-options .is-selected { border-color: var(--spot-text); background: var(--spot-tint); }
+
 /* En el móvil las cajas de los días se aprietan para que quepan siete */
 @media (max-width: 640px) {
   .home-week__days {

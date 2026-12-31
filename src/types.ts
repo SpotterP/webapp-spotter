@@ -502,3 +502,43 @@ export interface SupplementInput {
   reminderTime?: string;
   notes?: string;
 }
+
+export type ReadinessLevel = 'GREEN' | 'YELLOW' | 'RED';
+export type ReadinessRecommendation = 'INCREASE_MODERATE' | 'MAINTAIN' | 'REDUCE';
+export type ReadinessEffect = 'FAVOR' | 'CONTRA' | 'NEUTRAL';
+
+export interface ReadinessSignalUsed {
+  key: 'sleep' | 'hrv' | 'mood' | 'load' | 'meals' | 'weight';
+  value: number;
+  unit: string;
+  effect: ReadinessEffect;
+  reason: string;
+}
+
+export interface Readiness {
+  date: string;
+  level: ReadinessLevel | null;
+  enoughData: boolean;
+  recommendation: ReadinessRecommendation | null;
+  summary: string;
+  signals: ReadinessSignalUsed[];
+  missing: string[];
+  note: string;
+}
+
+export interface ReadinessSignalInput {
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source?: 'MANUAL';
+  date?: string;
+}
+
+export interface ReadinessSignal {
+  _id: string;
+  date: string;
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source: 'MANUAL' | string;
+}
