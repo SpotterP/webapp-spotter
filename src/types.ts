@@ -542,3 +542,11 @@ export interface ReadinessSignal {
   mood?: number;
   source: 'MANUAL' | string;
 }
+
+export type PetStyle = 'masculino' | 'mono';
+
+export interface PetSpecies {
+  id: string;
+  name: string;
+  style: PetStyle;
+}

@@ -44,6 +44,7 @@ import type {
   Readiness,
   ReadinessSignal,
   ReadinessSignalInput,
+  PetSpecies,
 } from '../types';
 
 export class ApiError extends Error {
@@ -417,6 +418,10 @@ export const api = {
   copyWorkoutTemplate: (id: string) =>
     request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  pets: () => request<{ pets: PetSpecies[] }>('/pets'),
+  myPet: () => request<{ pet: PetSpecies | null }>('/users/me/pet'),
+  chooseMyPet: (species: string) =>
+    request<{ pet: PetSpecies }>('/users/me/pet', { method: 'PUT', body: JSON.stringify({ species }) }),
   // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
   workoutHistory: (id: string) =>
     request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),

@@ -772,6 +772,16 @@ export const es = {
   'readiness.NEUTRAL': 'Sin efecto claro',
   'errors.readinessLoad': 'No se ha podido cargar la recuperación.',
   'errors.readinessSave': 'No se han podido guardar las señales.',
+  'petPicker.title': 'Mi mascota',
+  'petPicker.current': 'Tu mascota actual es {name}.',
+  'petPicker.none': 'Todavía no has elegido mascota. Elige la que quieras que te acompañe.',
+  'petPicker.filterLabel': 'Filtrar mascotas por estilo',
+  'petPicker.filter.all': 'Todas',
+  'petPicker.filter.masculino': 'Estilo fuerte',
+  'petPicker.filter.mono': 'Estilo mono',
+  'petPicker.saved': 'Has elegido a {name} como tu mascota.',
+  'errors.petLoad': 'No se ha podido cargar el catálogo de mascotas.',
+  'errors.petSave': 'No se ha podido guardar tu mascota.',
 } as const;
 
 export type MessageKey = keyof typeof es;
