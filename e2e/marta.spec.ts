@@ -100,3 +100,30 @@ test('sin iniciar sesión no se ve el progreso', async ({ page }) => {
 
   await expect(page).toHaveURL('/login');
 });
+
+test('Marta apunta, edita y borra un suplemento desde su perfil', async ({ page }) => {
+  await login(page, PASSWORD);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+
+  await page.goto('/perfil');
+  const section = page.getByRole('region', { name: 'Mis suplementos' });
+  await expect(section.getByText('Todavía no tienes suplementos.')).toBeVisible();
+
+  await section.getByLabel('Nombre').fill('Creatina');
+  await section.getByLabel('Dosis (opcional)').fill('5 g');
+  await section.getByLabel('Hora del recordatorio (opcional)').fill('08:30');
+  await section.getByLabel('Nota (opcional)').fill('Con agua');
+  await section.getByRole('button', { name: 'Añadir suplemento' }).click();
+
+  await expect(section.getByText('Creatina')).toBeVisible();
+  await expect(section.getByText('08:30')).toBeVisible();
+
+  await section.getByRole('button', { name: 'Editar' }).click();
+  await section.getByLabel('Hora del recordatorio (opcional)').fill('09:00');
+  await section.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(section.getByText('09:00')).toBeVisible();
+
+  await section.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click();
+  await expect(section.getByText('Todavía no tienes suplementos.')).toBeVisible();
+});

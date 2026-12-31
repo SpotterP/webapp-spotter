@@ -39,6 +39,8 @@ import type {
   User,
   Workout,
   WorkoutTemplate,
+  Supplement,
+  SupplementInput,
 } from '../types';
 
 export class ApiError extends Error {
@@ -445,4 +447,13 @@ export const api = {
     return request<{ exercises: Exercise[]; pagination: PageInfo }>(`/exercises${qs ? `?${qs}` : ''}`);
   },
   deleteMyWorkout: (id: string) => request<null>(`/users/me/workouts/${id}`, { method: 'DELETE' }),
+  mySupplements: () => request<{ supplements: Supplement[] }>('/users/me/supplements'),
+  createSupplement: (input: SupplementInput) =>
+    request<{ supplement: Supplement }>('/users/me/supplements', { method: 'POST', body: JSON.stringify(input) }),
+  updateSupplement: (id: string, input: SupplementInput) =>
+    request<{ supplement: Supplement }>(`/users/me/supplements/${encodeURIComponent(id)}`, {
+      method: 'PUT', body: JSON.stringify(input),
+    }),
+  deleteSupplement: (id: string) =>
+    request<null>(`/users/me/supplements/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
