@@ -127,3 +127,18 @@ test('Marta apunta, edita y borra un suplemento desde su perfil', async ({ page 
   await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click();
   await expect(section.getByText('Todavía no tienes suplementos.')).toBeVisible();
 });
+
+test('en el móvil el menú no tapa la pantalla y Marta llega a Ajustes', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await login(page, PASSWORD);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+
+  // El menú es una barra pequeña pegada abajo
+  const menu = await page.locator('.sidebar').boundingBox();
+  expect(menu!.height).toBeLessThan(80);
+  expect(menu!.y).toBeGreaterThan(600);
+
+  await page.goto('/perfil');
+  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+});

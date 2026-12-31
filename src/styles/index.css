@@ -571,6 +571,15 @@ a {
   max-width: 480px;
   gap: var(--space-6);
 }
+.profile__settings {
+  justify-self: start;
+  text-decoration: none;
+}
+@media (min-width: 901px) {
+  .profile__settings {
+    display: none;
+  }
+}
 .profile + .profile {
   margin-top: var(--space-6);
 }
