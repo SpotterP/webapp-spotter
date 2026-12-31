@@ -38,7 +38,6 @@ import type {
   TrainingSession,
   User,
   Workout,
-  StravaStatus,
   WorkoutTemplate,
 } from '../types';
 
@@ -446,9 +445,4 @@ export const api = {
     return request<{ exercises: Exercise[]; pagination: PageInfo }>(`/exercises${qs ? `?${qs}` : ''}`);
   },
   deleteMyWorkout: (id: string) => request<null>(`/users/me/workouts/${id}`, { method: 'DELETE' }),
-  // Conexión con Strava de mi cuenta. El code es el de la vuelta de Strava; los tokens nunca llegan a la web
-  stravaStatus: () => request<StravaStatus>('/users/me/strava'),
-  stravaConnect: (code: string) =>
-    request<StravaStatus>('/users/me/strava', { method: 'POST', body: JSON.stringify({ code }) }),
-  stravaDisconnect: () => request<StravaStatus>('/users/me/strava', { method: 'DELETE' }),
 };
