@@ -564,3 +564,11 @@ export interface MusicConnection {
   accountName: string;
   playlist: { id: string; name: string } | null;
 }
+
+/** Una medición de pulsaciones: los latidos por minuto y el día (AAAA-MM-DD). */
+export interface HeartRate {
+  _id: string;
+  bpm: number;
+  date: string;
+  createdAt?: string;
+}

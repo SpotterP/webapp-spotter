@@ -808,4 +808,12 @@ export const en: Record<MessageKey, string> = {
   'errors.musicPlaylists': 'Could not load your Spotify playlists.',
   'errors.musicPlaylistSave': 'Could not save the selected playlist.',
   'errors.musicDisconnect': 'Could not disconnect Spotify.',
+  'heartRate.title': 'Heart rate',
+  'heartRate.label': 'Your heart rate (bpm)',
+  'heartRate.save': 'Save heart rate',
+  'heartRate.invalid': 'Type a heart rate between {min} and {max} bpm, as a whole number.',
+  'heartRate.none': "You haven't logged your heart rate yet. Log the first one and you'll see how it changes here.",
+  'heartRate.chart': 'Chart of your heart rate over time',
+  'heartRate.delete': 'Delete',
+  'errors.heartRate': "Your heart rate couldn't be loaded or saved. Please try again.",
 };

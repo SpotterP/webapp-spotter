@@ -808,4 +808,12 @@ export const ca: Record<MessageKey, string> = {
   'errors.musicPlaylists': "No s'han pogut carregar les teves playlists de Spotify.",
   'errors.musicPlaylistSave': "No s'ha pogut desar la playlist triada.",
   'errors.musicDisconnect': "No s'ha pogut desconnectar Spotify.",
+  'heartRate.title': 'Pulsacions',
+  'heartRate.label': 'Les teves pulsacions (ppm)',
+  'heartRate.save': 'Desa les pulsacions',
+  'heartRate.invalid': 'Escriu unes pulsacions entre {min} i {max} ppm, en nombres enters.',
+  'heartRate.none': 'Encara no has apuntat les teves pulsacions. Apunta la primera i aquí veuràs com canvien.',
+  'heartRate.chart': 'Gràfica de les teves pulsacions en el temps',
+  'heartRate.delete': 'Esborra',
+  'errors.heartRate': "No s'han pogut carregar o desar les teves pulsacions. Torna-ho a provar.",
 };

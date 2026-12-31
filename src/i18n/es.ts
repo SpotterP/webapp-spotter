@@ -807,6 +807,14 @@ export const es = {
   'errors.musicPlaylists': 'No se han podido cargar tus playlists de Spotify.',
   'errors.musicPlaylistSave': 'No se ha podido guardar la playlist elegida.',
   'errors.musicDisconnect': 'No se ha podido desconectar Spotify.',
+  'heartRate.title': 'Pulsaciones',
+  'heartRate.label': 'Tus pulsaciones (lpm)',
+  'heartRate.save': 'Guardar pulsaciones',
+  'heartRate.invalid': 'Escribe unas pulsaciones entre {min} y {max} lpm, en números enteros.',
+  'heartRate.none': 'Todavía no has apuntado tus pulsaciones. Apunta la primera y aquí verás cómo cambian.',
+  'heartRate.chart': 'Gráfica de tus pulsaciones en el tiempo',
+  'heartRate.delete': 'Borrar',
+  'errors.heartRate': 'No se han podido cargar o guardar tus pulsaciones. Inténtalo de nuevo.',
 } as const;
 
 export type MessageKey = keyof typeof es;
