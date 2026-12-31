@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import type { MessageKey } from '../i18n';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
+import { UsageQuestion } from './UsageQuestion';
 import './AppLayout.css';
 
 type IconName = 'dumbbell' | 'calendar' | 'chart' | 'meals' | 'friends' | 'profile' | 'sliders';
@@ -131,6 +132,7 @@ export function AppLayout() {
           </Suspense>
         </div>
       </main>
+      <UsageQuestion />
     </div>
   );
 }

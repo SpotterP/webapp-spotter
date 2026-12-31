@@ -273,6 +273,15 @@ export const es = {
   'settings.themeHelp': 'Elige cómo quieres ver la web.',
   'settings.themeDark': 'Oscuro',
   'settings.themeLight': 'Claro',
+  'settings.usage': 'Compartir datos de uso',
+  'settings.usageHelp': 'Nos ayuda a mejorar la web. No incluye tu nombre ni tus datos de salud.',
+  'usage.title': '¿Nos ayudas a mejorar Spotter?',
+  'usage.what':
+    'Si quieres, puedes compartir cómo usas la web: qué pantallas abres, si terminas los entrenamientos y qué ejercicios buscas y no encuentras. Así sabemos qué mejorar.',
+  'usage.notShared':
+    'No se comparten tu nombre, tu correo, tu peso, tus comidas ni tus datos de salud. Puedes cambiarlo cuando quieras en Ajustes.',
+  'usage.accept': 'Sí, compartir',
+  'usage.reject': 'No, gracias',
 
   'routines.title': 'Mis rutinas',
   'routines.new': 'Nueva rutina',

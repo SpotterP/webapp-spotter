@@ -3,10 +3,12 @@ import { LanguageSelect } from '../components/LanguageSelect';
 import { useI18n } from '../i18n';
 import { getTheme, setTheme, subscribeTheme } from '../theme';
 import type { Theme } from '../theme';
+import { canShareUsage, setShareUsage, subscribeUsage } from '../usageConsent';
 
 export function SettingsPage() {
   const { t } = useI18n();
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  const shareUsage = useSyncExternalStore(subscribeUsage, canShareUsage);
 
   const themes: Array<{ value: Theme; label: string }> = [
     { value: 'dark', label: t('settings.themeDark') },
@@ -41,6 +43,22 @@ export function SettingsPage() {
           </div>
           <small className="caption muted">{t('settings.themeHelp')}</small>
         </fieldset>
+
+        <div className="settings__usage">
+          <label htmlFor="settings-usage">{t('settings.usage')}</label>
+          <input
+            id="settings-usage"
+            type="checkbox"
+            role="switch"
+            className="switch"
+            checked={shareUsage}
+            aria-describedby="settings-usage-help"
+            onChange={(event) => setShareUsage(event.target.checked)}
+          />
+          <small id="settings-usage-help" className="caption muted">
+            {t('settings.usageHelp')}
+          </small>
+        </div>
       </div>
     </>
   );

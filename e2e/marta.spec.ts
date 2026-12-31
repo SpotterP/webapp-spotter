@@ -9,6 +9,16 @@ const EMAIL = `marta${Date.now()}@example.com`;
 const EXERCISE = `Sentadilla ${Date.now()}`;
 const PASSWORD = 'seminari7-test';
 
+// Ya ha contestado a la pregunta de los datos de uso, para que no tape la pantalla (se prueba en usage.spec.ts)
+test.use({
+  storageState: {
+    cookies: [],
+    origins: [
+      { origin: 'http://localhost:5174', localStorage: [{ name: 'spotter.shareUsage', value: 'no' }] },
+    ],
+  },
+});
+
 async function login(page: Page, password: string, email = EMAIL) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
