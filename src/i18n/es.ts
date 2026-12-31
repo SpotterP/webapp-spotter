@@ -565,6 +565,7 @@ export const es = {
   'session.notTrained': 'No trabajaste este grupo en este entrenamiento.',
   'session.soreness': 'Molestias',
   'session.sorenessLevel': '{n} de 5',
+  'session.tracks': 'Canciones del entrenamiento',
   'session.total': 'Total levantado: {n} kg',
   'session.more': '{n} kg más que la última vez',
   'session.less': '{n} kg menos que la última vez',

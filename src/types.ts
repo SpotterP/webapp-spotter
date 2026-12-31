@@ -143,6 +143,13 @@ export interface SessionSoreness {
   level: number;
 }
 
+/** Una canción escuchada durante el entrenamiento. */
+export interface SessionTrack {
+  title: string;
+  artist: string;
+  playedAt: string;
+}
+
 /** Un entrenamiento compartido con un enlace (GET /shared/sessions/:token): solo el nombre de quien lo hizo, sin email. */
 export interface SharedSession {
   startedAt: string;
@@ -170,6 +177,8 @@ export interface TrainingSession {
   soreness?: SessionSoreness[];
   /** Las fotos del entrenamiento. En los antiguos puede no venir. */
   photos?: SessionPhoto[];
+  /** Las canciones que sonaron durante el entrenamiento. En los antiguos puede no venir. */
+  tracks?: SessionTrack[];
   /** Si tiene un enlace público activo. La API nunca da el código; en respuestas antiguas no viene (= no compartido). */
   shared?: boolean;
 }

@@ -566,6 +566,7 @@ export const en: Record<MessageKey, string> = {
   'session.notTrained': "You didn't work this group in this workout.",
   'session.soreness': 'Soreness',
   'session.sorenessLevel': '{n} out of 5',
+  'session.tracks': 'Workout tracks',
   'session.total': 'Total lifted: {n} kg',
   'session.more': '{n} kg more than last time',
   'session.less': '{n} kg less than last time',
