@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { useI18n } from '../i18n';
+import { trackExerciseNotFound } from '../matomo';
 import { ExerciseMedia } from './ExerciseMedia';
 import { EXERCISE_CATEGORIES } from '../types';
 import type { Exercise, ExerciseCategory, PageInfo } from '../types';
 
 const PAGE_SIZE = 8;
+// Lo que se espera sin escribir antes de apuntar una búsqueda sin resultados
+const NOT_FOUND_DELAY = 2000;
 
 export function ExercisePicker({
   open,
@@ -27,6 +30,9 @@ export function ExercisePicker({
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
   const [pagination, setPagination] = useState<PageInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // La última búsqueda que no ha encontrado nada, y la última que se ha apuntado en Matomo
+  const [notFound, setNotFound] = useState('');
+  const lastTracked = useRef('');
   // Ejercicio resaltado (foco o ratón) cuya ficha se enseña; por defecto el primero de la lista
   const [previewId, setPreviewId] = useState<string | null>(null);
   const previewed =
@@ -57,6 +63,8 @@ export function ExercisePicker({
         setExercises(result.exercises);
         setPagination(result.pagination);
         setError(null);
+        // Con una categoría elegida no cuenta: el ejercicio puede estar en otra
+        setNotFound(result.exercises.length === 0 && !category ? search : '');
       })
       .catch((e) => {
         if (!cancelled) {
@@ -67,6 +75,16 @@ export function ExercisePicker({
       cancelled = true;
     };
   }, [open, page, search, category, t]);
+
+  // Espera un poco sin que se escriba nada más, para apuntar "hip thrust" y no "hip"
+  useEffect(() => {
+    if (!notFound || notFound !== text.trim() || notFound === lastTracked.current) return;
+    const timer = setTimeout(() => {
+      lastTracked.current = notFound;
+      trackExerciseNotFound(notFound);
+    }, NOT_FOUND_DELAY);
+    return () => clearTimeout(timer);
+  }, [notFound, text]);
 
   return (
     <dialog

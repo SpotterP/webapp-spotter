@@ -60,6 +60,12 @@ En las imágenes que publica el CI, la dirección sale de las variables del repo
 - Flujo Authorization Code + PKCE: Keycloak vuelve a `/login`, que tiene que estar en los `redirectUris` del cliente (en otro servidor, añadirlo).
 - "Cerrar sesión" cierra la de Spotter, no la de Keycloak: el siguiente "Entrar con Keycloak" puede entrar sin pedir la contraseña.
 
+## Estadísticas de uso (Matomo)
+
+Si el usuario acepta compartir sus datos de uso, la web apunta en [Matomo](https://matomo.org) los ejercicios que se buscan al editar una rutina y no están en el catálogo. No manda nada más: ni las pantallas, ni la dirección de la página, ni quién es el usuario. Se ven en Comportamiento → Búsqueda interna.
+
+Para activarlo, en el `.env.local` de la web: `VITE_MATOMO_URL` (por ejemplo, `http://localhost:8080`) y `VITE_MATOMO_SITE_ID` (`1`). Sin la URL, no se carga Matomo.
+
 ## Linter y hook de Git
 
 El linter es [Oxlint](https://oxc.rs/docs/guide/usage/linter) (el mismo que el backend), con sus reglas en `.oxlintrc.json`:
