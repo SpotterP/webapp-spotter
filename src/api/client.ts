@@ -227,8 +227,8 @@ export const api = {
     request<void>('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
   // Descarga todos los datos del usuario: JSON con todo o CSV con los entrenamientos
   exportData: (format: 'json' | 'csv') => request<Blob>(`/users/me/export?format=${format}`, {}, true),
-  // Edita el nombre, el email, el peso (kg) y/o el objetivo de calorías al día del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
-  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
+  // Edita el nombre, el email, el peso (kg), el objetivo de peso (kg) y/o los objetivos de calorías al día y de entrenos del usuario. El rol no se puede cambiar. 409 si el email ya lo usa otra persona.
+  updateMe: (input: { name?: string; email?: string; username?: string; weightKg?: number; weightGoalKg?: number; calorieGoal?: number; weeklyGoal?: number }) =>
     request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(input) }),
   // Cambia la contraseña. Si la actual no es correcta responde 400 (no 401: un 401 cerraría la sesión).
   // Si va bien, el servidor cierra todas las sesiones, también esta.
