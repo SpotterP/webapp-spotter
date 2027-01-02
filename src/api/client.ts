@@ -5,6 +5,7 @@ import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
   BodyWeight,
+  HeartRate,
   PhotoVisibility,
   ProgressPhoto,
   SessionPhoto,
@@ -18,6 +19,10 @@ import type {
   FriendRef,
   FriendSession,
   FriendsData,
+  Group,
+  GroupMessage,
+  GroupsData,
+  GroupStats,
   LoginResponse,
   Meal,
   MealEstimate,
@@ -35,6 +40,14 @@ import type {
   User,
   Workout,
   WorkoutTemplate,
+  Supplement,
+  SupplementInput,
+  Readiness,
+  ReadinessSignal,
+  ReadinessSignalInput,
+  PetSpecies,
+  MusicConnection,
+  MusicPlaylist,
 } from '../types';
 
 export class ApiError extends Error {
@@ -192,9 +205,9 @@ export const api = {
     publicRequest<{ user: User }>('/auth/register', input),
   login: (input: { email: string; password: string }) =>
     publicRequest<LoginResponse>('/auth/login', input),
-  // Entrar con Google: se envía el ID token que da Google y devuelve la misma sesión que login
-  googleLogin: (input: { idToken: string }) =>
-    publicRequest<LoginResponse>('/auth/google', input),
+  // Entrar con Keycloak: se envía el access token que da Keycloak y devuelve la misma sesión que login
+  keycloakLogin: (input: { accessToken: string }) =>
+    publicRequest<LoginResponse>('/auth/keycloak', input),
   // Pide el correo para recuperar la contraseña. Responde 204 exista el email o no
   forgotPassword: (input: { email: string }) =>
     publicRequest<null>('/auth/forgot-password', input),
@@ -284,6 +297,11 @@ export const api = {
   addBodyWeight: (input: { weightKg: number; date: string }) =>
     request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
   deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
+  // Las pulsaciones: la lista va de la más reciente a la más vieja
+  myHeartRates: () => request<{ heartRates: HeartRate[] }>('/users/me/heart-rate'),
+  addHeartRate: (input: { bpm: number; date: string }) =>
+    request<{ heartRate: HeartRate }>('/users/me/heart-rate', { method: 'POST', body: JSON.stringify(input) }),
+  deleteHeartRate: (id: string) => request<void>(`/users/me/heart-rate/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
@@ -352,8 +370,48 @@ export const api = {
     ),
   friendPhotoImage: (friendId: string, sessionId: string, photoId: string) =>
     request<Blob>(`/users/me/friends/${friendId}/sessions/${sessionId}/photos/${photoId}`, {}, true),
+  // Las rutinas de una amiga con sus ejercicios, series y repeticiones. 404 si ya no son amigas
+  friendWorkouts: (friendId: string) =>
+    request<{ friend: FriendRef; workouts: Workout[] }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts`,
+    ),
+  // Copia la rutina de una amiga a mis rutinas: la copia es mía y sin días; si ya tenía una con ese
+  // nombre el servidor la llama "Pierna (2)". 404 si no son amigas o la rutina no es suya
+  copyFriendWorkout: (friendId: string, workoutId: string) =>
+    request<{ workout: Workout }>(
+      `/users/me/friends/${encodeURIComponent(friendId)}/workouts/${encodeURIComponent(workoutId)}/copy`,
+      { method: 'POST' },
+    ),
   // Quita a una amiga (el id es el del usuario amigo)
   removeFriend: (friendId: string) => request<void>(`/users/me/friends/${friendId}`, { method: 'DELETE' }),
+
+  // Entrenamientos en grupo
+  myGroups: () => request<GroupsData>('/users/me/groups'),
+
+  createGroup: (name: string, date?: string, workout?: string) =>
+    request<{ group: Group }>('/users/me/groups', { method: 'POST', body: JSON.stringify({ name, date, workout }) }),
+
+  group: (groupId: string) => request<{ group: Group }>(`/users/me/groups/${groupId}`),
+
+  deleteGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}`, { method: 'DELETE' }),
+
+  inviteToGroup: (groupId: string, username: string) =>
+    request<unknown>(`/users/me/groups/${groupId}/invitations`, { method: 'POST', body: JSON.stringify({ username }) }),
+
+  acceptGroup: (groupId: string) => request<unknown>(`/users/me/groups/${groupId}/accept`, { method: 'POST' }),
+
+  rejectGroup: (groupId: string) => request<void>(`/users/me/groups/${groupId}/invitations`, { method: 'DELETE' }),
+
+  removeGroupMember: (groupId: string, memberId: string) =>
+    request<void>(`/users/me/groups/${groupId}/members/${memberId}`, { method: 'DELETE' }),
+
+  groupMessages: (groupId: string) => request<{ messages: GroupMessage[] }>(`/users/me/groups/${groupId}/messages`),
+
+  sendGroupMessage: (groupId: string, text: string) =>
+    request<{ message: GroupMessage }>(`/users/me/groups/${groupId}/messages`, { method: 'POST', body: JSON.stringify({ text }) }),
+
+  groupStats: (groupId: string, days: number) =>
+    request<{ stats: GroupStats }>(`/users/me/groups/${groupId}/stats?days=${days}`),
   // Un entrenamiento hecho, con sus ejercicios (y la categoría de cada uno). 404 si no existe o es de otro usuario
   mySession: (id: string) =>
     request<{ session: TrainingSession }>(`/users/me/sessions/${encodeURIComponent(id)}`),
@@ -368,6 +426,10 @@ export const api = {
   copyWorkoutTemplate: (id: string) =>
     request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  pets: () => request<{ pets: PetSpecies[] }>('/pets'),
+  myPet: () => request<{ pet: PetSpecies | null }>('/users/me/pet'),
+  chooseMyPet: (species: string) =>
+    request<{ pet: PetSpecies }>('/users/me/pet', { method: 'PUT', body: JSON.stringify({ species }) }),
   // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
   workoutHistory: (id: string) =>
     request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),
@@ -401,4 +463,31 @@ export const api = {
     return request<{ exercises: Exercise[]; pagination: PageInfo }>(`/exercises${qs ? `?${qs}` : ''}`);
   },
   deleteMyWorkout: (id: string) => request<null>(`/users/me/workouts/${id}`, { method: 'DELETE' }),
+  mySupplements: () => request<{ supplements: Supplement[] }>('/users/me/supplements'),
+  createSupplement: (input: SupplementInput) =>
+    request<{ supplement: Supplement }>('/users/me/supplements', { method: 'POST', body: JSON.stringify(input) }),
+  updateSupplement: (id: string, input: SupplementInput) =>
+    request<{ supplement: Supplement }>(`/users/me/supplements/${encodeURIComponent(id)}`, {
+      method: 'PUT', body: JSON.stringify(input),
+    }),
+  deleteSupplement: (id: string) =>
+    request<null>(`/users/me/supplements/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  readinessToday: (date?: string) =>
+    request<{ readiness: Readiness }>(`/users/me/readiness/today${date ? `?date=${encodeURIComponent(date)}` : ''}`),
+  saveReadinessSignals: (input: ReadinessSignalInput) =>
+    request<{ signal: ReadinessSignal }>('/users/me/readiness/signals', { method: 'POST', body: JSON.stringify(input) }),
+  // Cuenta de música (Spotify) del usuario: los tokens se quedan en el servidor
+  musicStatus: () => request<{ music: MusicConnection | null }>('/users/me/music'),
+  connectSpotify: (code: string, redirectUri: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/spotify', {
+      method: 'POST',
+      body: JSON.stringify({ code, redirectUri }),
+    }),
+  musicPlaylists: () => request<{ playlists: MusicPlaylist[] }>('/users/me/music/playlists'),
+  selectMusicPlaylist: (playlistId: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/playlist', {
+      method: 'PUT',
+      body: JSON.stringify({ playlistId }),
+    }),
+  disconnectMusic: () => request<null>('/users/me/music', { method: 'DELETE' }),
 };

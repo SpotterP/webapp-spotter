@@ -1,0 +1,123 @@
+/* Rediseño Cromo: tarjetas con bisel, botones metálicos, jerarquía tipográfica y menú "Tinte".
+   Va después de index.css y solo sobrescribe el aspecto (no la estructura). */
+
+:root {
+  --edge: #3c3f46;
+  --chrome-card: linear-gradient(168deg, #2b2e34, #141519 58%, #1d1f24);
+  --chrome-bevel:
+    inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.6), 0 14px 30px -18px #000;
+  --chrome-btn: linear-gradient(180deg, #ffe96b, #f3c400 55%, #ffd012);
+  --chrome-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 22px -12px rgb(255 208 18 / 0.5);
+  --chrome-ghost: linear-gradient(180deg, #2e3138, #1a1c21);
+}
+
+[data-theme='light'] {
+  --edge: #dde3ea;
+  --chrome-card: linear-gradient(168deg, #ffffff, #f2f5f8);
+  --chrome-bevel: inset 0 1px 0 #fff, 0 12px 26px -20px rgb(30 40 60 / 0.45);
+  --chrome-ghost: linear-gradient(180deg, #ffffff, #eef1f5);
+}
+
+body {
+  background-image: radial-gradient(120% 50% at 20% 0%, rgb(255 255 255 / 0.07), transparent 58%);
+  background-attachment: fixed;
+}
+[data-theme='light'] body {
+  background-image: linear-gradient(170deg, #f7f9fb, #e6eaef);
+}
+
+/* Tarjetas y bloques */
+.card,
+.stat,
+.day__item,
+.day__move,
+.exercise-row,
+.friend-workout,
+.history__item,
+.template,
+.dialog,
+.auth__card {
+  border-color: var(--edge);
+  border-radius: 20px;
+  background: var(--chrome-card);
+  box-shadow: var(--chrome-bevel);
+}
+
+/* Cifra grande en la fuente de marca, etiqueta pequeña en mayúsculas */
+.stat__value {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.stat__label,
+.field label {
+  color: var(--ink-muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Botones */
+.button--primary {
+  border-color: transparent;
+  background: var(--chrome-btn);
+  color: #17140a;
+  box-shadow: var(--chrome-btn-shadow);
+}
+.button--primary:hover:not(:disabled) {
+  background: var(--chrome-btn);
+  filter: brightness(0.94);
+}
+.button--secondary {
+  border-color: var(--edge);
+  background: var(--chrome-ghost);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.button--secondary:hover {
+  border-color: var(--border-strong);
+  background: var(--chrome-ghost);
+}
+
+/* Campos */
+.field input,
+.field select {
+  border-color: var(--edge);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+/* Menú lateral (escritorio): mismo cromo; activo en amarillo */
+.sidebar {
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  border-right-color: var(--edge);
+}
+.sidebar__card {
+  border: 1px solid var(--edge);
+  background: var(--chrome-card);
+  box-shadow: var(--chrome-bevel);
+}
+
+/* Menú móvil "Tinte": fondo del tono del tema, activo en pastilla amarilla */
+@media (max-width: 900px) {
+  .shell .sidebar,
+  .shell .theme-toggle {
+    border: 1px solid var(--edge);
+    background: var(--surface-raised);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 16px 34px -20px rgb(0 0 0 / 0.8);
+  }
+  .shell .sidebar {
+    background: var(--surface-raised);
+  }
+  .shell .sidebar__link.active {
+    background: var(--spot);
+    color: #111;
+  }
+  [data-theme='light'] .shell .sidebar,
+  [data-theme='light'] .shell .theme-toggle {
+    background: #fff;
+    box-shadow: 0 14px 30px -18px rgb(30 40 60 / 0.35);
+  }
+}

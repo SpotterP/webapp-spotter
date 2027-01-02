@@ -23,7 +23,7 @@ La URL de la API se compila dentro del bundle (`VITE_API_URL` es un build-arg de
 | Rama | Imagen | URL de la API (variable de Actions) |
 |---|---|---|
 | `dev` | `ghcr.io/spotterp/webapp-spotter:dev` | `VITE_API_URL_DEV` |
-| `main` | `ghcr.io/spotterp/webapp-spotter:latest` | `VITE_API_URL_LATEST` |
+| `main` | `ghcr.io/spotterp/webapp-spotter:latest` | `VITE_API_URL` |
 
 Las dos se crean en GitHub, en Settings > Secrets and variables > Actions > Variables (no como secrets: terminan en el JS público). Si falta la de la rama, el build falla con un aviso. Para probar en local con Docker:
 
@@ -46,6 +46,19 @@ Para compilar la versión de producción:
 ```bash
 npm run build
 ```
+
+## Entrar con Keycloak
+
+El login enseña "Entrar con Keycloak" si hay `VITE_KEYCLOAK_URL` (en local, `http://localhost:8080`). También se pueden cambiar `VITE_KEYCLOAK_REALM` (`spotter`) y `VITE_KEYCLOAK_CLIENT_ID` (`spotter-app`). Ninguna es un secreto.
+
+En las imágenes que publica el CI, la dirección sale de las variables del repo `VITE_KEYCLOAK_URL` (`main`) y `VITE_KEYCLOAK_URL_DEV` (`dev`); el realm y el cliente, de `VITE_KEYCLOAK_REALM` y `VITE_KEYCLOAK_CLIENT_ID`, iguales para las dos. Van en Settings → Secrets and variables → Actions → Variables. Tiene que ser la misma dirección que `KEYCLOAK_URL` de la API, y `https://<web>/login` tiene que estar en los `redirectUris` del cliente de Keycloak.
+
+1. Levanta el Keycloak y la API de `backend-spotter` (ver "Entrar con Keycloak" en su README), con `KEYCLOAK_URL=http://localhost:8080` en la API.
+2. En el `.env` de la web: `VITE_KEYCLOAK_URL=http://localhost:8080`, y `npm run dev`.
+3. Usa Google, GitHub o un usuario de prueba del realm (`marta@example.com`).
+
+- Flujo Authorization Code + PKCE: Keycloak vuelve a `/login`, que tiene que estar en los `redirectUris` del cliente (en otro servidor, añadirlo).
+- "Cerrar sesión" cierra la de Spotter, no la de Keycloak: el siguiente "Entrar con Keycloak" puede entrar sin pedir la contraseña.
 
 ## Linter y hook de Git
 
@@ -87,6 +100,26 @@ Usa Socket.IO (`socket.io-client`, en `src/api/realtime.ts`) con la misma URL qu
 - Al abrir la pantalla carga los datos y después abre la conexión con el token de la sesión. Al salir de la pantalla o cerrar sesión, la cierra.
 - Cuando el backend emite `session:created`, la pantalla vuelve a pedir el resumen y la lista.
 - Si no se puede conectar (servidor caído o token que no vale), la pantalla sigue funcionando y no sale ningún error.
+
+## Tests end-to-end (Minim 2)
+
+```bash
+npm run test:e2e
+```
+
+Playwright abre la web en Chromium (puerto 5174) y la usa como Marta contra el backend de verdad: `e2e/backend.js`
+levanta `backend-spotter` en el 1338 con un MongoDB en memoria que se borra al terminar. Los recorridos son el
+registro, entrar, la contraseña incorrecta, crear una rutina, ver un entrenamiento y el acceso sin sesión.
+
+Hace falta el backend al lado (`../backend-spotter`, o `BACKEND_DIR` con su ruta) con sus dependencias instaladas, y el
+navegador:
+
+```bash
+npx playwright install chromium
+```
+
+El CI los ejecuta en su propio job (`End-to-end tests`), y la imagen de Docker no se publica si fallan. El trabajo
+del Minim 2 está contado en [IA_LOG.md](IA_LOG.md).
 
 ## Qué queda fuera de la demo
 

@@ -131,6 +131,8 @@ export interface SessionExercise {
   sets: SessionSet[];
   /** Número de la superserie en la que se hizo, si la hizo. */
   supersetGroup?: number;
+  /** Altura a la que se dejó la máquina (número de 0 a 500, opcional). En entrenamientos antiguos no existe. */
+  height?: number;
   /** Calorías aproximadas de este ejercicio. Es null si el usuario no ha puesto su peso. */
   caloriesBurned?: number | null;
 }
@@ -139,6 +141,13 @@ export interface SessionExercise {
 export interface SessionSoreness {
   category: ExerciseCategory;
   level: number;
+}
+
+/** Una canción escuchada durante el entrenamiento. */
+export interface SessionTrack {
+  title: string;
+  artist: string;
+  playedAt: string;
 }
 
 /** Un entrenamiento compartido con un enlace (GET /shared/sessions/:token): solo el nombre de quien lo hizo, sin email. */
@@ -162,10 +171,14 @@ export interface TrainingSession {
   /** Cómo se sintió el usuario: una nota y una valoración de 1 a 5. No existen en los entrenamientos que no las tienen. */
   note?: string;
   rating?: number;
+  /** Lugar donde se entrenó (opcional, por ejemplo "Parque de calistenia"). No existe en los entrenamientos antiguos. */
+  location?: string;
   /** Los grupos que dolían al terminar. Solo salen los que tienen molestia; en los entrenamientos antiguos no existe. */
   soreness?: SessionSoreness[];
   /** Las fotos del entrenamiento. En los antiguos puede no venir. */
   photos?: SessionPhoto[];
+  /** Las canciones que sonaron durante el entrenamiento. En los antiguos puede no venir. */
+  tracks?: SessionTrack[];
   /** Si tiene un enlace público activo. La API nunca da el código; en respuestas antiguas no viene (= no compartido). */
   shared?: boolean;
 }
@@ -229,11 +242,15 @@ export interface WorkoutTemplate {
 export const MEAL_TIMES = ['desayuno', 'comida', 'cena', 'snack'] as const;
 export type MealTime = (typeof MEAL_TIMES)[number];
 
-/** Un alimento del catálogo (GET /foods), con sus calorías por cada 100 g. */
+/** Un alimento del catálogo (GET /foods), con sus calorías y sus macros por cada 100 g. */
 export interface Food {
   _id: string;
   name: string;
   caloriesPer100g: number;
+  /** Gramos de proteína, hidratos y grasa por cada 100 g. Faltan en el catálogo antiguo (solo calorías). */
+  proteinPer100g?: number;
+  carbsPer100g?: number;
+  fatPer100g?: number;
 }
 
 /** Una comida que el usuario ha apuntado (POST y GET /users/me/meals). */
@@ -246,6 +263,10 @@ export interface Meal {
   date: string;
   /** Calorías ya calculadas por la API. */
   calories: number;
+  /** Gramos de proteína, hidratos y grasa ya calculados. Faltan en las comidas apuntadas antes de que existieran. */
+  protein?: number;
+  carbs?: number;
+  fat?: number;
   /** Franja del día. Las comidas apuntadas antes de que existieran las franjas pueden no traerla: cuentan como snack. */
   mealTime?: MealTime;
   source?: string;
@@ -348,11 +369,15 @@ export interface MuscleComparison {
   muscles: MuscleVolume[];
 }
 
-/** Las comidas de un día con el total de calorías. */
+/** Las comidas de un día con sus totales. */
 export interface DayMeals {
   date: string;
   meals: Meal[];
   totalCalories: number;
+  /** Totales del día. Pueden faltar si la API es anterior a los macros: entonces se suman las comidas. */
+  totalProtein?: number;
+  totalCarbs?: number;
+  totalFat?: number;
 }
 
 // Un grupo muscular trabajado en un periodo (GET /users/me/progress/muscles): sus series, su volumen
@@ -419,4 +444,131 @@ export interface MuscleRank {
 export interface MuscleRanks {
   bodyWeightKg: number | null;
   muscles: MuscleRank[];
+}
+
+/** Un entrenamiento en grupo. En la lista el propietario viene con su nombre; en el detalle también los miembros e invitados. */
+export interface Group {
+  _id: string;
+  name: string;
+  date?: string;
+  /** La rutina del grupo (opcional). En el detalle viene con el nombre de cada ejercicio. */
+  workout?: GroupWorkout | null;
+  owner: Friend;
+  members: Friend[];
+  invited: Friend[];
+}
+
+/** respuesta de GET /users/me/groups (grupos e invitaciones) */
+export interface GroupsData {
+  groups: Group[];
+  invitations: Group[];
+}
+
+/** mensaje del chat del grupo */
+export interface GroupMessage {
+  _id: string;
+  group: string;
+  author: Friend;
+  text: string;
+  createdAt: string;
+}
+
+/** Las gráficas del grupo: el volumen de cada músculo sumando a todos y el total de cada miembro. */
+export interface GroupStats {
+  days: number;
+  muscles: { category: ExerciseCategory; volume: number }[];
+  members: { _id: string; name: string; volume: number }[];
+}
+
+/** La rutina que hace el grupo: su nombre y sus ejercicios con las series y repeticiones. */
+export interface GroupWorkout {
+  _id: string;
+  name: string;
+  exercises: { exercise: { _id: string; name: string } | null; sets: number; reps: number }[];
+}
+
+/** Un suplemento guardado en el perfil. */
+export interface Supplement {
+  _id: string;
+  name: string;
+  dose?: string;
+  reminderTime?: string;
+  notes?: string;
+}
+
+export interface SupplementInput {
+  name: string;
+  dose?: string;
+  reminderTime?: string;
+  notes?: string;
+}
+
+export type ReadinessLevel = 'GREEN' | 'YELLOW' | 'RED';
+export type ReadinessRecommendation = 'INCREASE_MODERATE' | 'MAINTAIN' | 'REDUCE';
+export type ReadinessEffect = 'FAVOR' | 'CONTRA' | 'NEUTRAL';
+
+export interface ReadinessSignalUsed {
+  key: 'sleep' | 'hrv' | 'mood' | 'load' | 'meals' | 'weight';
+  value: number;
+  unit: string;
+  effect: ReadinessEffect;
+  reason: string;
+}
+
+export interface Readiness {
+  date: string;
+  level: ReadinessLevel | null;
+  enoughData: boolean;
+  recommendation: ReadinessRecommendation | null;
+  summary: string;
+  signals: ReadinessSignalUsed[];
+  missing: string[];
+  note: string;
+}
+
+export interface ReadinessSignalInput {
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source?: 'MANUAL';
+  date?: string;
+}
+
+export interface ReadinessSignal {
+  _id: string;
+  date: string;
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source: 'MANUAL' | string;
+}
+
+export type PetStyle = 'masculino' | 'mono';
+
+export interface PetSpecies {
+  id: string;
+  name: string;
+  style: PetStyle;
+}
+
+/** Una playlist de Spotify del usuario (GET /users/me/music/playlists). */
+export interface MusicPlaylist {
+  id: string;
+  name: string;
+  tracks: number;
+}
+
+/** Estado público de la cuenta de música conectada (GET /users/me/music). Nunca trae tokens. */
+export interface MusicConnection {
+  provider: string;
+  accountName: string;
+  playlist: { id: string; name: string } | null;
+}
+
+/** Una medición de pulsaciones: los latidos por minuto y el día (AAAA-MM-DD). */
+export interface HeartRate {
+  _id: string;
+  bpm: number;
+  date: string;
+  createdAt?: string;
 }

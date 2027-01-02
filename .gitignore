@@ -4,6 +4,10 @@ dist
 *.local
 *.tsbuildinfo
 
+# Resultados de Playwright
+test-results
+playwright-report
+
 # Logs
 logs
 *.log
@@ -18,6 +22,7 @@ npm-debug.log*
 # Documentación: solo los .md del seminario
 *.md
 !README.md
+!IA_LOG.md
 !GUIA.md
 !EJERCICIO.md
 !CAMBIOS_MIGRACION.md

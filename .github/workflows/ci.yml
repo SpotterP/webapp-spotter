@@ -36,11 +36,40 @@ jobs:
       - run: npm run test
       - run: npm run build
 
+  # Abre la web en un navegador y la prueba con el backend de verdad
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # El backend, en la carpeta backend
+      - uses: actions/checkout@v4
+        with:
+          repository: SpotterP/backend-spotter
+          ref: dev
+          path: backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          BACKEND_DIR: backend
+
   image:
     name: Build and push image
     # La imagen solo se publica en push a main (:latest) o dev (:dev), nunca en pull requests.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    needs: verify
+    # Si falla verify o e2e, la imagen no se publica
+    needs: [verify, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -57,15 +86,20 @@ jobs:
         env:
           API_URL_LATEST: ${{ vars.VITE_API_URL }}
           API_URL_DEV: ${{ vars.VITE_API_URL_DEV }}
+          # Opcionales: sin ellas, el botón "Entrar con Keycloak" no se ve en esa imagen
+          KEYCLOAK_URL_LATEST: ${{ vars.VITE_KEYCLOAK_URL }}
+          KEYCLOAK_URL_DEV: ${{ vars.VITE_KEYCLOAK_URL_DEV }}
         run: |
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "sha_short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             echo "tag=latest" >> "$GITHUB_OUTPUT"
             echo "api_url=$API_URL_LATEST" >> "$GITHUB_OUTPUT"
+            echo "keycloak_url=$KEYCLOAK_URL_LATEST" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "api_url=$API_URL_DEV" >> "$GITHUB_OUTPUT"
+            echo "keycloak_url=$KEYCLOAK_URL_DEV" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: docker/setup-buildx-action@v3
@@ -89,6 +123,8 @@ jobs:
             ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.sha_short }}
           build-args: |
             VITE_API_URL=${{ steps.image.outputs.api_url }}
-            VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}
+            VITE_KEYCLOAK_URL=${{ steps.image.outputs.keycloak_url }}
+            VITE_KEYCLOAK_REALM=${{ vars.VITE_KEYCLOAK_REALM }}
+            VITE_KEYCLOAK_CLIENT_ID=${{ vars.VITE_KEYCLOAK_CLIENT_ID }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

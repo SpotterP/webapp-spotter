@@ -6,6 +6,7 @@ import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { I18nProvider } from './i18n';
 import './styles/index.css';
+import './styles/chrome.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
