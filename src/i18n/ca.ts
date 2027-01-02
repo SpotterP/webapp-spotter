@@ -284,6 +284,16 @@ export const ca: Record<MessageKey, string> = {
   'settings.visualTheme.pastelDesc': 'Rosa, lila i crema amb contrast suau.',
   'settings.visualTheme.oceano': 'Oceà',
   'settings.visualTheme.oceanoDesc': 'Blau verdós i turquesa, fresc de dia i blau profund de nit.',
+  'settings.usage': "Compartir dades d'ús",
+  'settings.usageHelp':
+    'Ens ajuda a millorar la web. No inclou el teu nom ni les teves dades de salut.',
+  'usage.title': 'Ens ajudes a millorar Spotter?',
+  'usage.what':
+    'Si vols, pots compartir com fas servir la web: quines pantalles obres, si acabes els entrenaments i quins exercicis busques i no trobes. Així sabem què cal millorar.',
+  'usage.notShared':
+    'No es comparteixen el teu nom, el teu correu, el teu pes, els teus àpats ni les teves dades de salut. Ho pots canviar quan vulguis a Configuració.',
+  'usage.accept': 'Sí, compartir',
+  'usage.reject': 'No, gràcies',
 
   'routines.title': 'Les meves rutines',
   'routines.new': 'Nova rutina',

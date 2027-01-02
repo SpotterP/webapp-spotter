@@ -284,6 +284,16 @@ export const en: Record<MessageKey, string> = {
   'settings.visualTheme.pastelDesc': 'Rose, lilac and cream with soft contrast.',
   'settings.visualTheme.oceano': 'Ocean',
   'settings.visualTheme.oceanoDesc': 'Teal and sea blue, fresh by day and deep blue at night.',
+  'settings.usage': 'Share usage data',
+  'settings.usageHelp':
+    'It helps us improve the site. It does not include your name or your health data.',
+  'usage.title': 'Will you help us improve Spotter?',
+  'usage.what':
+    "If you want, you can share how you use the site: which screens you open, whether you finish your workouts and which exercises you search for and don't find. That way we know what to improve.",
+  'usage.notShared':
+    'Your name, email, weight, meals and health data are not shared. You can change this whenever you want in Settings.',
+  'usage.accept': 'Yes, share',
+  'usage.reject': 'No, thanks',
 
   'routines.title': 'My routines',
   'routines.new': 'New routine',
