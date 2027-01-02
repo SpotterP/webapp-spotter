@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { setLoginNotice } from '../auth/loginNotice';
@@ -63,6 +63,11 @@ export function ProfilePage() {
   return (
     <>
       <h1 className="display-lg">{t('profile.title')}</h1>
+
+      {/* Solo en el móvil: ahí el menú no tiene sitio para Ajustes */}
+      <Link to="/ajustes" className="button button--secondary profile__settings">
+        {t('nav.settings')}
+      </Link>
 
       {error && (
         <p className="notice notice--error" role="alert">

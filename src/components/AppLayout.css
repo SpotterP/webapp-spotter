@@ -153,6 +153,8 @@
 
   .sidebar {
     position: fixed;
+    /* Sin esto se queda el top: 0 de escritorio y el menú se estira hasta arriba */
+    top: auto;
     left: 12px;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom));
