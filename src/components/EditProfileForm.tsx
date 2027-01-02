@@ -20,6 +20,7 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   const [email, setEmail] = useState(user.email);
   const [username, setUsername] = useState(user.username ?? '');
   const [weight, setWeight] = useState(user.weightKg === undefined ? '' : String(user.weightKg));
+  const [weightGoal, setWeightGoal] = useState(user.weightGoalKg === undefined ? '' : String(user.weightGoalKg));
   const [goal, setGoal] = useState(user.calorieGoal === undefined ? '' : String(user.calorieGoal));
   const [weekly, setWeekly] = useState(user.weeklyGoal === undefined ? '' : String(user.weeklyGoal));
   const [error, setError] = useState<string | null>(null);
@@ -32,19 +33,22 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
   // El peso vacío no se envía (la API no deja quitarlo), así que cuenta como sin cambios
   const newWeight = parseWeight(weight);
   const weightChanged = newWeight !== null && newWeight !== user.weightKg;
+  // Y con el objetivo de peso: vacío no se envía
+  const newWeightGoal = parseWeight(weightGoal);
+  const weightGoalChanged = newWeightGoal !== null && newWeightGoal !== user.weightGoalKg;
   // Con el objetivo pasa igual: vacío no se envía
   const newGoal = parseCalorieGoal(goal);
   const goalChanged = newGoal !== null && newGoal !== user.calorieGoal;
   const newWeekly = parseWeeklyGoal(weekly);
   const weeklyChanged = newWeekly !== null && newWeekly !== user.weeklyGoal;
-  const unchanged = name.trim() === user.name && email.trim() === user.email && !usernameChanged && !weightChanged && !goalChanged && !weeklyChanged;
+  const unchanged = name.trim() === user.name && email.trim() === user.email && !usernameChanged && !weightChanged && !weightGoalChanged && !goalChanged && !weeklyChanged;
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSaved(false);
 
-    const validation = validateProfileForm({ name, email, username: newUsername, weight, calorieGoal: goal, weeklyGoal: weekly });
+    const validation = validateProfileForm({ name, email, username: newUsername, weight, weightGoal, calorieGoal: goal, weeklyGoal: weekly });
     if (!validation.valid) {
       setError(t(validation.errorKey ?? 'errors.generic'));
       return;
@@ -57,6 +61,7 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
         email: email.trim(),
         ...(usernameChanged ? { username: newUsername } : {}),
         ...(weightChanged ? { weightKg: newWeight } : {}),
+        ...(weightGoalChanged ? { weightGoalKg: newWeightGoal } : {}),
         ...(goalChanged ? { calorieGoal: newGoal } : {}),
         ...(weeklyChanged ? { weeklyGoal: newWeekly } : {}),
       });
@@ -64,6 +69,7 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
       setEmail(updated.email);
       setUsername(updated.username ?? '');
       setWeight(updated.weightKg === undefined ? '' : String(updated.weightKg));
+      setWeightGoal(updated.weightGoalKg === undefined ? '' : String(updated.weightGoalKg));
       setGoal(updated.calorieGoal === undefined ? '' : String(updated.calorieGoal));
       setWeekly(updated.weeklyGoal === undefined ? '' : String(updated.weeklyGoal));
       onSaved(updated);
@@ -135,6 +141,21 @@ export function EditProfileForm({ user, onSaved }: EditProfileFormProps) {
           }}
         />
         <p className="body-sm muted">{t('profile.weightHint')}</p>
+      </div>
+      <div className="field">
+        <label htmlFor="profile-weight-goal">{t('profile.weightGoal')}</label>
+        <input
+          id="profile-weight-goal"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={weightGoal}
+          onChange={(e) => {
+            setWeightGoal(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className="body-sm muted">{t('profile.weightGoalHint')}</p>
       </div>
       <div className="field">
         <label htmlFor="profile-goal">{t('profile.calorieGoal')}</label>

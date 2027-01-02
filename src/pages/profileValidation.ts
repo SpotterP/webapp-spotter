@@ -9,6 +9,8 @@ export interface ProfileValidationInput {
   username?: string;
   /** El peso tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
   weight?: string;
+  /** El objetivo de peso tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
+  weightGoal?: string;
   /** El objetivo de calorías tal y como se ha escrito. Es opcional: vacío significa que no se toca. */
   calorieGoal?: string;
   /** Los entrenos por semana tal y como se han escrito. Es opcional: vacío significa que no se toca. */
@@ -38,11 +40,11 @@ export function parseWeeklyGoal(text: string): number | null {
 
 export interface ProfileValidationResult {
   valid: boolean;
-  field?: 'name' | 'email' | 'username' | 'weight' | 'calorieGoal' | 'weeklyGoal';
-  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.usernameInvalid' | 'profile.weightInvalid' | 'profile.calorieGoalInvalid' | 'profile.weeklyGoalInvalid';
+  field?: 'name' | 'email' | 'username' | 'weight' | 'weightGoal' | 'calorieGoal' | 'weeklyGoal';
+  errorKey?: 'profile.nameRequired' | 'profile.emailInvalid' | 'profile.usernameInvalid' | 'profile.weightInvalid' | 'profile.weightGoalInvalid' | 'profile.calorieGoalInvalid' | 'profile.weeklyGoalInvalid';
 }
 
-/** Valida el formulario de editar perfil antes de enviarlo: nombre no vacío, email con forma de email y, si hay peso, entre 20 y 400 kg y, si hay objetivo de calorías, un entero entre 500 y 10000 (lo que exige la API). */
+/** Valida el formulario de editar perfil antes de enviarlo: nombre no vacío, email con forma de email y, si hay peso, entre 20 y 400 kg, si hay objetivo de peso, entre 20 y 400 kg, y, si hay objetivo de calorías, un entero entre 500 y 10000 (lo que exige la API). */
 export function validateProfileForm(input: ProfileValidationInput): ProfileValidationResult {
   if (!input.name.trim()) {
     return { valid: false, field: 'name', errorKey: 'profile.nameRequired' };
@@ -59,6 +61,11 @@ export function validateProfileForm(input: ProfileValidationInput): ProfileValid
   const weight = parseWeight(input.weight ?? '');
   if (weight !== null && !(weight >= 20 && weight <= 400)) {
     return { valid: false, field: 'weight', errorKey: 'profile.weightInvalid' };
+  }
+
+  const weightGoal = parseWeight(input.weightGoal ?? '');
+  if (weightGoal !== null && !(weightGoal >= 20 && weightGoal <= 400)) {
+    return { valid: false, field: 'weightGoal', errorKey: 'profile.weightGoalInvalid' };
   }
 
   const calorieGoal = parseCalorieGoal(input.calorieGoal ?? '');

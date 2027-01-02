@@ -13,16 +13,19 @@ import { PetPickerCard } from '../components/PetPickerCard';
 import { RecentWorkouts } from '../components/RecentWorkouts';
 import { SupplementsCard } from '../components/SupplementsCard';
 import { WeeklyBarsCard } from '../components/WeeklyBarsCard';
-import { useI18n } from '../i18n';
+import { useI18n, LANGUAGES } from '../i18n';
 import type { User } from '../types';
+import { formatKg, weightGoalLeft } from './weightGoal';
 
 export function ProfilePage() {
   const { user: cachedUser, logout, updateUser, forgetSession } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(cachedUser);
   const [loading, setLoading] = useState(!cachedUser);
   const [error, setError] = useState<string | null>(null);
+  // Los kilos que le faltan para su objetivo de peso, si tiene uno y sabe cuánto pesa
+  const goalLeft = weightGoalLeft(user?.weightGoalKg, user?.weightKg);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +108,19 @@ export function ProfilePage() {
                 <dd>{t('meals.kcal', { n: user.calorieGoal })}</dd>
               </div>
             )}
+            {user.weightGoalKg !== undefined && (
+              <div>
+                <dt className="overline muted">{t('profile.weightGoal')}</dt>
+                <dd>{t('profile.weightGoalKg', { kg: formatKg(user.weightGoalKg, LANGUAGES[lang].locale) })}</dd>
+              </div>
+            )}
           </dl>
+          {/* Lo que le falta para su objetivo de peso, si tiene uno y sabe cuánto pesa (#201) */}
+          {goalLeft !== null && (
+            <p className="body-sm muted">
+              {goalLeft === 0 ? t('profile.weightGoalReached') : t('profile.weightGoalLeft', { n: formatKg(goalLeft, LANGUAGES[lang].locale) })}
+            </p>
+          )}
           <button type="button" className="button button--secondary" onClick={() => void logout()}>
             Cerrar sesión
           </button>

@@ -67,6 +67,26 @@ describe('peso en el perfil', () => {
   });
 });
 
+describe('objetivo de peso en el perfil', () => {
+  it('sin objetivo o vacío, el formulario vale', () => {
+    expect(validateProfileForm({ name: 'Marta', email: 'marta@example.com' }).valid).toBe(true);
+    expect(validateProfileForm({ name: 'Marta', email: 'marta@example.com', weightGoal: '  ' }).valid).toBe(true);
+  });
+
+  it('acepta un objetivo entre 20 y 400, con coma o punto', () => {
+    for (const weightGoal of ['64', '62,5', '62.5', '20', '400']) {
+      expect(validateProfileForm({ name: 'Marta', email: 'marta@example.com', weightGoal }).valid).toBe(true);
+    }
+  });
+
+  it('falla con un objetivo fuera de rango o que no es un número', () => {
+    for (const weightGoal of ['10', '0', '19,5', '401', 'mucho']) {
+      const res = validateProfileForm({ name: 'Marta', email: 'marta@example.com', weightGoal });
+      expect(res).toEqual({ valid: false, field: 'weightGoal', errorKey: 'profile.weightGoalInvalid' });
+    }
+  });
+});
+
 describe('objetivo de calorías', () => {
   const base = { name: 'Marta', email: 'marta@example.com' };
 
