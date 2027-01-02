@@ -23,7 +23,8 @@ export default defineConfig({
     {
       command: 'npx vite --port 5174 --strictPort',
       url: 'http://localhost:5174',
-      env: { VITE_API_URL: 'http://localhost:1338' },
+      // El Matomo es de mentira (ver matomo.spec.ts)
+      env: { VITE_API_URL: 'http://localhost:1338', VITE_MATOMO_URL: 'http://matomo.test' },
     },
   ],
 });
