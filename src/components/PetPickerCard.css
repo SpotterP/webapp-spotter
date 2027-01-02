@@ -31,6 +31,8 @@
 
 .pet-picker__item[aria-pressed='true'],
 .pet-picker__filters .button[aria-pressed='true'] {
-  border-color: var(--accent, currentColor);
-  font-weight: 600;
+  border-color: var(--spot-text);
+  background: var(--spot-tint);
+  color: var(--ink);
+  font-weight: 700;
 }

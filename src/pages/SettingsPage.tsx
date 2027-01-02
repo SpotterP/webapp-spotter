@@ -1,12 +1,21 @@
 import { useSyncExternalStore } from 'react';
 import { LanguageSelect } from '../components/LanguageSelect';
 import { useI18n } from '../i18n';
-import { getTheme, setTheme, subscribeTheme } from '../theme';
+import {
+  VISUAL_THEMES,
+  getTheme,
+  getVisualTheme,
+  setTheme,
+  setVisualTheme,
+  subscribeTheme,
+  subscribeVisualTheme,
+} from '../theme';
 import type { Theme } from '../theme';
 
 export function SettingsPage() {
   const { t } = useI18n();
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  const visualTheme = useSyncExternalStore(subscribeVisualTheme, getVisualTheme);
 
   const themes: Array<{ value: Theme; label: string }> = [
     { value: 'dark', label: t('settings.themeDark') },
@@ -40,6 +49,59 @@ export function SettingsPage() {
             ))}
           </div>
           <small className="caption muted">{t('settings.themeHelp')}</small>
+        </fieldset>
+
+        <fieldset className="field settings__theme">
+          <legend>{t('settings.visualTheme')}</legend>
+          <div className="visual-themes">
+            {VISUAL_THEMES.map((option) => {
+              const isSelected = visualTheme === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`visual-theme-option${isSelected ? ' is-active' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setVisualTheme(option.id)}
+                >
+                  <span className="visual-theme-option__swatch" aria-hidden="true">
+                    <span className="visual-theme-option__bands">
+                      {option.swatches.map((color, index) => (
+                        <span
+                          key={`${option.id}-${index}`}
+                          className="visual-theme-option__band"
+                          style={{ backgroundColor: color }}
+                        />
+                      ))}
+                    </span>
+                    {isSelected && (
+                      <span className="visual-theme-option__check">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </span>
+                    )}
+                  </span>
+                  <span className="visual-theme-option__body">
+                    <span className="visual-theme-option__name">
+                      {t(`settings.visualTheme.${option.id}`)}
+                    </span>
+                    <span className="visual-theme-option__desc">
+                      {t(`settings.visualTheme.${option.id}Desc`)}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <small className="caption muted">{t('settings.visualThemeHelp')}</small>
         </fieldset>
       </div>
     </>

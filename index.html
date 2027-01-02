@@ -3,13 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0e0e0c" />
+    <meta name="theme-color" content="#0a0a0c" />
     <link rel="icon" type="image/svg+xml" href="/logos/spotter-simbolo.svg" />
     <title>Spotter</title>
     <script>
       try {
         if (localStorage.getItem('theme') === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
+        }
+        var vt = localStorage.getItem('visualTheme');
+        if (vt === 'cromo' || vt === 'neon' || vt === 'pastel' || vt === 'oceano') {
+          document.documentElement.setAttribute('data-visual-theme', vt);
+        } else {
+          document.documentElement.setAttribute('data-visual-theme', 'cromo');
         }
       } catch (e) {}
     </script>
