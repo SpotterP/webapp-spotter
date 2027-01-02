@@ -8,3 +8,6 @@ export const API_URL: string = (import.meta.env.VITE_API_URL ?? 'http://localhos
 export const KEYCLOAK_URL: string = (import.meta.env.VITE_KEYCLOAK_URL ?? '').replace(/\/$/, '');
 export const KEYCLOAK_REALM: string = import.meta.env.VITE_KEYCLOAK_REALM || 'spotter';
 export const KEYCLOAK_CLIENT_ID: string = import.meta.env.VITE_KEYCLOAK_CLIENT_ID || 'spotter-app';
+
+// Cliente público de Spotify (no es un secreto). Si está vacío, la tarjeta avisa de que falta configurarlo.
+export const SPOTIFY_CLIENT_ID: string = (import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? '').trim();

@@ -5,6 +5,7 @@ import type { ImportResult } from '../pages/importData';
 import type {
   BodyMeasurement,
   BodyWeight,
+  HeartRate,
   PhotoVisibility,
   ProgressPhoto,
   SessionPhoto,
@@ -41,6 +42,12 @@ import type {
   WorkoutTemplate,
   Supplement,
   SupplementInput,
+  Readiness,
+  ReadinessSignal,
+  ReadinessSignalInput,
+  PetSpecies,
+  MusicConnection,
+  MusicPlaylist,
 } from '../types';
 
 export class ApiError extends Error {
@@ -290,6 +297,11 @@ export const api = {
   addBodyWeight: (input: { weightKg: number; date: string }) =>
     request<{ bodyWeight: BodyWeight }>('/users/me/body-weights', { method: 'POST', body: JSON.stringify(input) }),
   deleteBodyWeight: (id: string) => request<void>(`/users/me/body-weights/${id}`, { method: 'DELETE' }),
+  // Las pulsaciones: la lista va de la más reciente a la más vieja
+  myHeartRates: () => request<{ heartRates: HeartRate[] }>('/users/me/heart-rate'),
+  addHeartRate: (input: { bpm: number; date: string }) =>
+    request<{ heartRate: HeartRate }>('/users/me/heart-rate', { method: 'POST', body: JSON.stringify(input) }),
+  deleteHeartRate: (id: string) => request<void>(`/users/me/heart-rate/${id}`, { method: 'DELETE' }),
   // Los logros por pesos clave de cada ejercicio que el usuario ha hecho
   myAchievements: () => request<{ achievements: ExerciseAchievements[] }>('/users/me/achievements'),
   // Los días (AAAA-MM-DD) de un mes (AAAA-MM) en los que el usuario ha entrenado
@@ -414,6 +426,10 @@ export const api = {
   copyWorkoutTemplate: (id: string) =>
     request<{ workout: Workout }>(`/workout-templates/${id}/copy`, { method: 'POST' }),
   myWorkout: (id: string) => request<{ workout: Workout }>(`/users/me/workouts/${id}`),
+  pets: () => request<{ pets: PetSpecies[] }>('/pets'),
+  myPet: () => request<{ pet: PetSpecies | null }>('/users/me/pet'),
+  chooseMyPet: (species: string) =>
+    request<{ pet: PetSpecies }>('/users/me/pet', { method: 'PUT', body: JSON.stringify({ species }) }),
   // Las veces que el usuario ha hecho esa rutina, de la más nueva a la más antigua. Si nunca la ha hecho, la lista sale vacía
   workoutHistory: (id: string) =>
     request<{ sessions: TrainingSession[] }>(`/users/me/workouts/${id}/history`),
@@ -456,4 +472,22 @@ export const api = {
     }),
   deleteSupplement: (id: string) =>
     request<null>(`/users/me/supplements/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  readinessToday: (date?: string) =>
+    request<{ readiness: Readiness }>(`/users/me/readiness/today${date ? `?date=${encodeURIComponent(date)}` : ''}`),
+  saveReadinessSignals: (input: ReadinessSignalInput) =>
+    request<{ signal: ReadinessSignal }>('/users/me/readiness/signals', { method: 'POST', body: JSON.stringify(input) }),
+  // Cuenta de música (Spotify) del usuario: los tokens se quedan en el servidor
+  musicStatus: () => request<{ music: MusicConnection | null }>('/users/me/music'),
+  connectSpotify: (code: string, redirectUri: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/spotify', {
+      method: 'POST',
+      body: JSON.stringify({ code, redirectUri }),
+    }),
+  musicPlaylists: () => request<{ playlists: MusicPlaylist[] }>('/users/me/music/playlists'),
+  selectMusicPlaylist: (playlistId: string) =>
+    request<{ music: MusicConnection }>('/users/me/music/playlist', {
+      method: 'PUT',
+      body: JSON.stringify({ playlistId }),
+    }),
+  disconnectMusic: () => request<null>('/users/me/music', { method: 'DELETE' }),
 };

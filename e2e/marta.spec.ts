@@ -9,16 +9,6 @@ const EMAIL = `marta${Date.now()}@example.com`;
 const EXERCISE = `Sentadilla ${Date.now()}`;
 const PASSWORD = 'seminari7-test';
 
-// Ya ha contestado a la pregunta de los datos de uso, para que no tape la pantalla (se prueba en usage.spec.ts)
-test.use({
-  storageState: {
-    cookies: [],
-    origins: [
-      { origin: 'http://localhost:5174', localStorage: [{ name: 'spotter.shareUsage', value: 'no' }] },
-    ],
-  },
-});
-
 async function login(page: Page, password: string, email = EMAIL) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -136,4 +126,19 @@ test('Marta apunta, edita y borra un suplemento desde su perfil', async ({ page 
   await section.getByRole('button', { name: 'Borrar' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click();
   await expect(section.getByText('Todavía no tienes suplementos.')).toBeVisible();
+});
+
+test('en el móvil el menú no tapa la pantalla y Marta llega a Ajustes', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await login(page, PASSWORD);
+  await expect(page.getByRole('heading', { name: 'Hola, Marta' })).toBeVisible();
+
+  // El menú es una barra pequeña pegada abajo
+  const menu = await page.locator('.sidebar').boundingBox();
+  expect(menu!.height).toBeLessThan(80);
+  expect(menu!.y).toBeGreaterThan(600);
+
+  await page.goto('/perfil');
+  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
 });

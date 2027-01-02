@@ -18,7 +18,7 @@
   --surface: #15161a;
   --surface-raised: #1f2026;
   --border: #2a2c31;
-  --border-strong: #7a808a;
+  --border-strong: #6e7480;
   --ink: #f2f4f6;
   --ink-muted: #9aa0a8;
   --spot: #ffd012;
@@ -26,17 +26,18 @@
   --on-spot: #12110d;
   --spot-text: #ffd012;
   --spot-tint: #2b2607;
+  --accent-2: #ffd012;
   --success: #3ad6b4;
   --danger: #ff7366;
   --on-danger: #12110d;
-  --focus: #f5f3ea;
+  --focus: #f2f4f6;
 
   /* Figura del cuerpo (los mismos colores que la app: app-spotter/lib/theme/app_colors.dart).
      Sin entrenar, gris; entrenado, 4 tonos del amarillo de Spotter, del más suave al más fuerte */
-  --figure-body: #22242a;
-  --figure-skin: #1a1c21;
-  --figure-silhouette: #0e0e12;
-  --figure-edge: #3a3e45;
+  --figure-body: #3a3a35;
+  --figure-skin: #2c2c28;
+  --figure-silhouette: #0b0b0a;
+  --figure-edge: #4a4a44;
   --figure-level-1: #5c4c09;
   --figure-level-2: #9b7c06;
   --figure-level-3: #dcb00c;
@@ -44,9 +45,9 @@
   --figure-light: rgb(255 255 255 / 0.16);
   --figure-shade: rgb(0 0 0 / 0.45);
   /* Recuperación: rojo, naranja y verde que se distinguen entre sí y del gris */
-  --recovery-loaded: #ff5f52;
-  --recovery-almost: #ffa133;
-  --recovery-recovered: #3fcf8e;
+  --recovery-loaded: #ff5a4e;
+  --recovery-almost: #ffa23a;
+  --recovery-recovered: #34cb86;
 
   --font-display: 'Spotter Display', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-text: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -74,15 +75,16 @@
   --surface: #ffffff;
   --surface-raised: #f2f4f7;
   --border: #e4e8ed;
-  --border-strong: #6f7885;
+  --border-strong: #78808f;
   --ink: #12151a;
   --ink-muted: #5f6875;
   --spot-text: #725500;
   --spot-tint: #fff3b5;
+  --accent-2: #725500;
   --success: #006b58;
   --danger: #b92718;
   --on-danger: #ffffff;
-  --focus: #12110d;
+  --focus: #12151a;
 
   --figure-body: #dddcd6;
   --figure-skin: #cbcac3;
@@ -94,9 +96,9 @@
   --figure-level-4: #d98600;
   --figure-light: rgb(255 255 255 / 0.55);
   --figure-shade: rgb(0 0 0 / 0.16);
-  --recovery-loaded: #d7301f;
-  --recovery-almost: #ee8a00;
-  --recovery-recovered: #1e9e5e;
+  --recovery-loaded: #d7372b;
+  --recovery-almost: #f08a1c;
+  --recovery-recovered: #23a26b;
 }
 
 *,
@@ -382,7 +384,8 @@ a {
   text-transform: uppercase;
 }
 .field input,
-.field select {
+.field select,
+.field textarea {
   min-height: var(--space-12);
   padding: 0 var(--space-4);
   border: 1.5px solid var(--border);
@@ -392,12 +395,18 @@ a {
   font: inherit;
   transition: border-color var(--motion);
 }
+.field textarea {
+  min-height: 88px;
+  padding: var(--space-3) var(--space-4);
+}
 .field input:hover,
-.field select:hover {
+.field select:hover,
+.field textarea:hover {
   border-color: var(--border-strong);
 }
 .field input:focus-visible,
-.field select:focus-visible {
+.field select:focus-visible,
+.field textarea:focus-visible {
   border-color: var(--spot);
   outline-offset: 0;
 }
@@ -608,6 +617,15 @@ a {
 .profile {
   max-width: 480px;
   gap: var(--space-6);
+}
+.profile__settings {
+  justify-self: start;
+  text-decoration: none;
+}
+@media (min-width: 901px) {
+  .profile__settings {
+    display: none;
+  }
 }
 .profile + .profile {
   margin-top: var(--space-6);
@@ -1911,6 +1929,9 @@ a {
 }
 .compare__track {
   height: 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  overflow: hidden;
 }
 .compare__bar {
   height: 100%;
@@ -1940,7 +1961,7 @@ a {
   text-align: center;
 }
 .trained-month__weekday {
-  color: var(--text-muted, inherit);
+  color: var(--ink-muted);
   font-size: 0.8rem;
 }
 .trained-month__day {
@@ -1954,7 +1975,7 @@ a {
 }
 .trained-month__day.is-trained {
   background: var(--spot);
-  color: #000;
+  color: var(--on-spot);
   font-weight: 700;
 }
 

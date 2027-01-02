@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import { connectRealtime } from '../api/realtime';
 import { ExerciseStatsPanel } from '../components/ExerciseStatsPanel';
 import { BodyWeightCard } from '../components/BodyWeightCard';
+import { HeartRateCard } from '../components/HeartRateCard';
 import { MeasurementsCard } from '../components/MeasurementsCard';
 import { MuscleRanksCard } from '../components/MuscleRanksCard';
 import { MusclesCard } from '../components/MusclesCard';
@@ -144,6 +145,9 @@ export function ProgressPage() {
 
           {/* El peso corporal, con su gráfica */}
           <BodyWeightCard />
+
+          {/* Las pulsaciones, con su gráfica */}
+          <HeartRateCard />
 
           {progress.exercises.length > 0 && (
             <>

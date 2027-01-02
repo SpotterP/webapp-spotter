@@ -29,8 +29,9 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--spot);
-  color: var(--on-spot);
+  background: var(--chrome-btn, var(--spot));
+  color: var(--on-button, var(--on-spot));
+  box-shadow: var(--chrome-btn-shadow, none);
   cursor: pointer;
   transition:
     transform var(--motion),
@@ -58,7 +59,8 @@
 
 .meal-ai-mic.is-recording {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
+  box-shadow: none;
   animation: meal-audio-pulse 1.1s ease-in-out infinite;
 }
 
@@ -87,8 +89,9 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  background: var(--spot);
-  color: var(--on-spot);
+  background: var(--chrome-btn, var(--spot));
+  color: var(--on-button, var(--on-spot));
+  box-shadow: var(--chrome-btn-shadow, none);
   transition: background-color var(--motion);
 }
 
@@ -111,7 +114,8 @@
 
 .meal-audio.is-recording .meal-audio__icon {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
+  box-shadow: none;
 }
 
 .meal-audio__recording {
@@ -155,8 +159,9 @@
 .meal-audio__transcription {
   margin: 0;
   padding: var(--space-3);
+  border: 1px solid var(--edge, var(--border));
   border-left: 3px solid var(--spot);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--surface-raised);
   font-style: italic;
 }
@@ -197,8 +202,9 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--edge, var(--border));
+  border-radius: 16px;
+  background: var(--chrome-ghost, var(--surface));
 }
 
 .meal-audio__item-main {
@@ -309,8 +315,9 @@
 .macro__bar {
   display: block;
   height: 8px;
+  border: 1px solid var(--edge, var(--border));
   border-radius: var(--radius-full);
-  background: var(--surface-raised);
+  background: color-mix(in srgb, var(--surface-raised) 75%, var(--bg));
   overflow: hidden;
 }
 

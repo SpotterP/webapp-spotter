@@ -7,6 +7,13 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5174',
     locale: 'es-ES',
+    // La pregunta de los datos de uso ya está contestada, para que no tape la pantalla (se prueba en usage.spec.ts)
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: 'http://localhost:5174', localStorage: [{ name: 'spotter.shareUsage', value: 'no' }] },
+      ],
+    },
   },
   webServer: [
     {

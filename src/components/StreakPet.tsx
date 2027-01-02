@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n';
+import { petIcon } from '../pages/petCatalog';
 import { PET_ICONS, petGrew, petStage } from '../pages/streakPet';
-import type { ProgressSummary } from '../types';
+import type { PetSpecies, ProgressSummary } from '../types';
 
 interface StreakPetProps {
   summary: ProgressSummary;
@@ -17,6 +19,7 @@ export function StreakPet({ summary }: StreakPetProps) {
   const stage = petStage(summary.weeklyStreak);
   const stageName = t(`progress.pet.stage.${stage}`);
   const key = `spotter.petStage.${user?._id}`;
+  const [chosenPet, setChosenPet] = useState<PetSpecies | null>(null);
 
   // La última etapa que vio Marta se guarda en el navegador, una por usuario. Se lee al abrir la pantalla
   const [seen, setSeen] = useState(() => {
@@ -34,6 +37,20 @@ export function StreakPet({ summary }: StreakPetProps) {
   }
   const grew = petGrew(seen, stage);
 
+  // Carga en silencio la especie elegida por el usuario; si falla o no tiene, se usa el icono genérico
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .myPet()
+      .then(({ pet }) => {
+        if (!cancelled) setChosenPet(pet);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Y se guarda la de ahora, para que el aviso salga una sola vez
   useEffect(() => {
     try {
@@ -43,13 +60,16 @@ export function StreakPet({ summary }: StreakPetProps) {
     }
   }, [key, stage]);
 
+  const icon = chosenPet && stage !== 'egg' ? petIcon(chosenPet.id) : PET_ICONS[stage];
+  const title = chosenPet && stage !== 'egg' ? `${chosenPet.name} · ${stageName}` : stageName;
+
   return (
     <div className="pet">
-      <span className="pet__icon" role="img" aria-label={stageName}>
-        {PET_ICONS[stage]}
+      <span className="pet__icon" role="img" aria-label={title}>
+        {icon}
       </span>
       <div className="pet__text">
-        <p className="display-sm pet__stage">{stageName}</p>
+        <p className="display-sm pet__stage">{title}</p>
         <p className="body-sm">
           {t(summary.weeklyStreak === 1 ? 'progress.pet.streakOne' : 'progress.pet.streakMany', { n: summary.weeklyStreak })}
         </p>

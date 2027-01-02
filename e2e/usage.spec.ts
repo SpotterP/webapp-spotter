@@ -6,6 +6,9 @@ const API = 'http://localhost:1338';
 const EMAIL = `uso${Date.now()}@example.com`;
 const PASSWORD = 'seminari7-test';
 
+// Aquí la pregunta está sin contestar
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.beforeAll(async ({ request }) => {
   await request.post(`${API}/auth/register`, {
     data: { name: 'Marta', email: EMAIL, password: PASSWORD },

@@ -143,6 +143,13 @@ export interface SessionSoreness {
   level: number;
 }
 
+/** Una canción escuchada durante el entrenamiento. */
+export interface SessionTrack {
+  title: string;
+  artist: string;
+  playedAt: string;
+}
+
 /** Un entrenamiento compartido con un enlace (GET /shared/sessions/:token): solo el nombre de quien lo hizo, sin email. */
 export interface SharedSession {
   startedAt: string;
@@ -170,6 +177,8 @@ export interface TrainingSession {
   soreness?: SessionSoreness[];
   /** Las fotos del entrenamiento. En los antiguos puede no venir. */
   photos?: SessionPhoto[];
+  /** Las canciones que sonaron durante el entrenamiento. En los antiguos puede no venir. */
+  tracks?: SessionTrack[];
   /** Si tiene un enlace público activo. La API nunca da el código; en respuestas antiguas no viene (= no compartido). */
   shared?: boolean;
 }
@@ -492,4 +501,74 @@ export interface SupplementInput {
   dose?: string;
   reminderTime?: string;
   notes?: string;
+}
+
+export type ReadinessLevel = 'GREEN' | 'YELLOW' | 'RED';
+export type ReadinessRecommendation = 'INCREASE_MODERATE' | 'MAINTAIN' | 'REDUCE';
+export type ReadinessEffect = 'FAVOR' | 'CONTRA' | 'NEUTRAL';
+
+export interface ReadinessSignalUsed {
+  key: 'sleep' | 'hrv' | 'mood' | 'load' | 'meals' | 'weight';
+  value: number;
+  unit: string;
+  effect: ReadinessEffect;
+  reason: string;
+}
+
+export interface Readiness {
+  date: string;
+  level: ReadinessLevel | null;
+  enoughData: boolean;
+  recommendation: ReadinessRecommendation | null;
+  summary: string;
+  signals: ReadinessSignalUsed[];
+  missing: string[];
+  note: string;
+}
+
+export interface ReadinessSignalInput {
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source?: 'MANUAL';
+  date?: string;
+}
+
+export interface ReadinessSignal {
+  _id: string;
+  date: string;
+  sleepHours?: number;
+  hrvMs?: number;
+  mood?: number;
+  source: 'MANUAL' | string;
+}
+
+export type PetStyle = 'masculino' | 'mono';
+
+export interface PetSpecies {
+  id: string;
+  name: string;
+  style: PetStyle;
+}
+
+/** Una playlist de Spotify del usuario (GET /users/me/music/playlists). */
+export interface MusicPlaylist {
+  id: string;
+  name: string;
+  tracks: number;
+}
+
+/** Estado público de la cuenta de música conectada (GET /users/me/music). Nunca trae tokens. */
+export interface MusicConnection {
+  provider: string;
+  accountName: string;
+  playlist: { id: string; name: string } | null;
+}
+
+/** Una medición de pulsaciones: los latidos por minuto y el día (AAAA-MM-DD). */
+export interface HeartRate {
+  _id: string;
+  bpm: number;
+  date: string;
+  createdAt?: string;
 }

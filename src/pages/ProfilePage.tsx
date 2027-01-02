@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { setLoginNotice } from '../auth/loginNotice';
@@ -8,6 +8,8 @@ import { DeleteAccountForm } from '../components/DeleteAccountForm';
 import { EditProfileForm } from '../components/EditProfileForm';
 import { ExportDataForm } from '../components/ExportDataForm';
 import { ImportDataForm } from '../components/ImportDataForm';
+import { MusicCard } from '../components/MusicCard';
+import { PetPickerCard } from '../components/PetPickerCard';
 import { RecentWorkouts } from '../components/RecentWorkouts';
 import { SupplementsCard } from '../components/SupplementsCard';
 import { WeeklyBarsCard } from '../components/WeeklyBarsCard';
@@ -61,6 +63,11 @@ export function ProfilePage() {
   return (
     <>
       <h1 className="display-lg">{t('profile.title')}</h1>
+
+      {/* Solo en el móvil: ahí el menú no tiene sitio para Ajustes */}
+      <Link to="/ajustes" className="button button--secondary profile__settings">
+        {t('nav.settings')}
+      </Link>
 
       {error && (
         <p className="notice notice--error" role="alert">
@@ -121,6 +128,8 @@ export function ProfilePage() {
         />
       )}
       {user && <SupplementsCard />}
+      {user && <PetPickerCard />}
+      {user && <MusicCard />}
       {user && <ExportDataForm />}
       {user && <ImportDataForm />}
       {user && <ChangePasswordForm onChanged={onPasswordChanged} />}
